@@ -99,7 +99,7 @@
 }
 .project-detail .bridge-section .bridge-goal { font-size: 22px; font-weight: 550; color: #333; }
 .project-detail .bridge-section p { color: #555; }
-.project-detail .detail-overview { padding: 24px 28px; border: 1px solid #eaeaea; border-radius: 8px; background: #fafafa; }
+.project-detail .detail-overview { padding: 24px 28px; border: 1px solid var(--accent-line); border-radius: 8px; background: linear-gradient(135deg, #fff9f3, #fff 35%); }
 .project-detail .summary-facts { display: grid; grid-template-columns: 1.1fr 1.5fr .7fr .8fr; gap: 20px 28px; margin: 0; }
 .project-detail .summary-facts > div { min-width: 0; }
 .project-detail .summary-facts dt { margin-bottom: 8px; font-size: 13px; line-height: 1.5; color: #777; }
