@@ -11,8 +11,9 @@ const sectionLabels = [
 
 const storyboardLabels = {summary:'문서 범위', background:'설계 기준', process:'화면 정의', contribution:'작성 내용', result:'문서 결과'};
 
-export function detailIndexButtons(projectId, hasTeamPhotos = true) {
-  const labels = hasTeamPhotos ? sectionLabels : sectionLabels.slice(0, -1);
+export function detailIndexButtons(projectId, hasTeamPhotos = true, hasExperience = false) {
+  const labels = (hasTeamPhotos ? sectionLabels : sectionLabels.slice(0, -1))
+    .flatMap(item => item[0] === 'result' && hasExperience ? [item, ['experience', '프로젝트 체험하기']] : [item]);
   return labels.map(([key, label]) =>
     `<button type="button" data-section="${projectId}-${key}">${projectId.endsWith('-storyboard') ? storyboardLabels[key] || label : label}</button>`).join('');
 }
@@ -61,6 +62,25 @@ function processMedia(step, escape, {loading = 'eager', placeholder = ''} = {}) 
   return `<img class="case-process-media" src="${escape(src)}" alt="${escape(step.title)} 자료" width="1600" height="900" loading="${loading}" decoding="async">`;
 }
 
+export function projectExperienceMarkup(project, escape) {
+  const experience = project.experience;
+  if (!experience) return '';
+  return `<section id="${escape(project.id)}-experience" class="bridge-section project-experience" tabindex="-1">
+    <h2>프로젝트 체험하기</h2>
+    <div class="experience-card">
+      <div class="experience-visual" role="group" aria-label="착! 웹앱 실제 화면 미리보기">
+        ${experience.screens.map((screen, index) => `<div class="experience-device experience-device-${index + 1}"><img src="${escape(screen.src)}" alt="${escape(screen.alt)}" width="390" height="844" loading="lazy" decoding="async"></div>`).join('')}
+      </div>
+      <div class="experience-copy">
+        <h3>${escape(experience.title)}</h3>
+        <p>${escape(experience.description)}</p>
+        <a class="experience-link" href="${escape(experience.url)}" target="_blank" rel="noopener noreferrer" aria-label="착! 체험하기 (새 탭)">착! 체험하기</a>
+        <small>새 탭에서 웹앱이 열립니다.</small>
+      </div>
+    </div>
+  </section>`;
+}
+
 export function caseStudyMarkup(project, hero, escape) {
   const hasTeamPhotos = project.documentType !== 'storyboard' && !['bridge', 'korail'].includes(project.id);
   const label = key => project.documentType === 'storyboard' ? storyboardLabels[key] : sectionLabels.find(([id]) => id === key)[1];
@@ -78,7 +98,7 @@ export function caseStudyMarkup(project, hero, escape) {
   </section>`;
 
   return `<div class="bridge-layout">
-    <nav class="section-index" aria-label="${escape(project.title)} 상세 목차">${detailIndexButtons(project.id, hasTeamPhotos)}</nav>
+    <nav class="section-index" aria-label="${escape(project.title)} 상세 목차">${detailIndexButtons(project.id, hasTeamPhotos, Boolean(project.experience))}</nav>
     <article class="bridge-article">
       <div class="bridge-hero">${hero}</div>
       <section id="${sectionId('summary')}" class="bridge-section" tabindex="-1">
@@ -97,6 +117,7 @@ export function caseStudyMarkup(project, hero, escape) {
         <h2>${label('contribution')}</h2><ul>${project.contributions.map(item => `<li>${escape(item)}</li>`).join('')}</ul>
       </section>
       ${result}
+      ${projectExperienceMarkup(project, escape)}
       ${hasTeamPhotos ? teamPhotosMarkup(project.id, project.teamPhotos, escape) : ''}
     </article>
   </div>`;

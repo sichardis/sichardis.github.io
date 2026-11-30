@@ -1133,6 +1133,15 @@ export const caseStudies = {
     ]
   },
   "chak": {
+    "experience": {
+      "url": "https://chak-page3-review.poket353.chatgpt.site/#splash",
+      "title": "작은 선행을 고르고, 나의 착!을 기록해 보세요.",
+      "description": "미션을 둘러보고 실천한 순간의 감정을 기록하는 흐름을 직접 경험해 보세요. 비회원으로도 체험할 수 있습니다.",
+      "screens": [
+        {"src": "./assets/chak-experience-home.jpg", "alt": "착! 웹앱의 선행 미션 선택 화면"},
+        {"src": "./assets/chak-experience-record.jpg", "alt": "착! 웹앱의 실천 감정 기록 화면"}
+      ]
+    },
     "title": "착! (Chak!)",
     "subtitle": "일상 속 선행을 발견하는 선행 챌린지 서비스",
     "year": "2026",
