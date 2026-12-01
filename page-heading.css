@@ -44,17 +44,53 @@
   .about-profile-grid { margin-top: 32px; }
 }
 
-/* Bring the home profile introduction and planning approach into the hero. */
+/* Portraits and biography share a row; the three principles span the hero. */
+.about-profile .about-profile-grid {
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  grid-template-areas: "portraits copy" "portraits documents";
+  grid-template-rows: 1fr auto;
+  column-gap: clamp(36px, 4vw, 76px);
+  row-gap: 24px;
+  align-items: start;
+}
+.about-profile .about-portraits { gap: 16px; }
+.about-profile .about-portraits img { border-radius: 8px; }
+.about-profile-copy { align-self: center; }
 .about-profile-copy > .about-hero-intro { margin: 0; font-size: 16px; line-height: 1.8; color: #555; word-break: keep-all; }
-.about-profile-copy .about-facts { margin-top: 24px; }
-.about-profile-principles { margin-top: 24px; padding-top: 20px; border-top: 1px solid #e5e5e5; }
-.about-profile-principles > h2 { margin: 0 0 16px; font-size: 14px; font-weight: 500; line-height: 1.5; color: #777; }
-.about-principles-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.about-principles-grid h3 { margin: 0; font-size: 16px; font-weight: 500; line-height: 1.6; word-break: keep-all; }
+.about-profile-copy .about-facts { margin-top: 28px; gap: 0 36px; }
+.about-profile-copy .about-facts > div { display: block; padding: 16px 0; }
+.about-profile-copy .about-facts dt { margin-bottom: 6px; font-size: 13px; line-height: 1.5; }
+.about-profile-copy .about-facts dd { font-size: 16px; line-height: 1.6; }
+.about-profile-copy .about-facts dd small { font-size: 13px; }
+.about-profile .document-links { align-self: end; gap: 12px; }
+.about-profile-principles { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 36px; margin-top: 40px; padding: 28px 32px; border-radius: 8px; background: #fafafa; }
+.about-profile-principles > h2 { margin: 0; padding-top: 2px; font-size: 14px; font-weight: 500; line-height: 1.6; color: #777; word-break: keep-all; }
+.about-principles-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.about-principles-grid article + article { padding-left: 28px; border-left: 1px solid #e5e5e5; }
+.about-principles-grid h3 { margin: 0; font-size: 17px; font-weight: 500; line-height: 1.6; word-break: keep-all; }
 .about-principles-grid h3 span { display: block; margin-bottom: 8px; font-size: 13px; color: var(--accent); }
 .about-principles-grid p { margin: 10px 0 0; font-size: 14px; line-height: 1.7; color: #777; word-break: keep-all; }
-@media (max-width: 1100px) and (min-width: 901px), (max-width: 600px) {
-  .about-principles-grid { grid-template-columns: 1fr; gap: 20px; }
-  .about-principles-grid h3 span { margin-bottom: 4px; }
-  .about-principles-grid p { margin-top: 6px; }
+@media (max-width: 1200px) {
+  .about-profile .about-profile-grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); column-gap: 32px; }
+  .about-profile .about-portraits { gap: 10px; }
+  .about-profile-copy .about-facts { gap: 0 20px; }
+  .about-profile-principles { grid-template-columns: 1fr; gap: 20px; padding: 28px; }
+}
+@media (max-width: 900px) {
+  .about-profile .about-profile-grid { grid-template-columns: 1fr; grid-template-areas: "portraits" "copy" "documents"; grid-template-rows: auto; row-gap: 28px; }
+  .about-profile .about-portraits { max-width: 600px; }
+  .about-profile .about-profile-copy { max-width: none; }
+  .about-profile .document-links { justify-content: flex-start; }
+}
+@media (max-width: 600px) {
+  .about-profile .about-portraits { gap: 12px; }
+  .about-profile-copy .about-facts { grid-template-columns: 1fr; margin-top: 24px; }
+  .about-profile-copy .about-facts > div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 14px 0; }
+  .about-profile-copy .about-facts dt { margin: 0; }
+  .about-profile-copy .about-facts dd { font-size: 15px; }
+  .about-profile .document-links { flex-direction: column; align-items: stretch; }
+  .about-profile .document-button { width: 100%; white-space: normal; }
+  .about-profile-principles { margin-top: 32px; padding: 24px 20px; }
+  .about-principles-grid { grid-template-columns: 1fr; gap: 24px; }
+  .about-principles-grid article + article { border-left: 0; border-top: 1px solid #e5e5e5; padding: 24px 0 0; }
 }

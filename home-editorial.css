@@ -363,3 +363,5 @@
 @media (prefers-reduced-motion: reduce) {
   .home-editorial .profile-photo-swap .profile-photo { transition: none; }
 }
+
+.home-editorial .profile-section .attitudes h3 > span { color: var(--accent); }
