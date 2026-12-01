@@ -43,3 +43,18 @@
   .page-heading .page-lead { font-size: 15px; }
   .about-profile-grid { margin-top: 32px; }
 }
+
+/* Bring the home profile introduction and planning approach into the hero. */
+.about-profile-copy > .about-hero-intro { margin: 0; font-size: 16px; line-height: 1.8; color: #555; word-break: keep-all; }
+.about-profile-copy .about-facts { margin-top: 24px; }
+.about-profile-principles { margin-top: 24px; padding-top: 20px; border-top: 1px solid #e5e5e5; }
+.about-profile-principles > h2 { margin: 0 0 16px; font-size: 14px; font-weight: 500; line-height: 1.5; color: #777; }
+.about-principles-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.about-principles-grid h3 { margin: 0; font-size: 16px; font-weight: 500; line-height: 1.6; word-break: keep-all; }
+.about-principles-grid h3 span { display: block; margin-bottom: 8px; font-size: 13px; color: var(--accent); }
+.about-principles-grid p { margin: 10px 0 0; font-size: 14px; line-height: 1.7; color: #777; word-break: keep-all; }
+@media (max-width: 1100px) and (min-width: 901px), (max-width: 600px) {
+  .about-principles-grid { grid-template-columns: 1fr; gap: 20px; }
+  .about-principles-grid h3 span { margin-bottom: 4px; }
+  .about-principles-grid p { margin-top: 6px; }
+}
