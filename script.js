@@ -62,7 +62,7 @@ function card(project, {featured = false, priority = 'auto', filterOrder} = {}) 
     ? `<img src="${escape(project.coverThumb || project.cover)}" alt="${escape(project.title)} 프로젝트 표지" width="768" height="432" loading="lazy" decoding="async" fetchpriority="${priority}">`
     : `<span class="project-cover-type">${escape(project.word || project.title)}</span>`;
   let title = project.documentType === 'storyboard' ? project.title : project.id === 'chak' ? '착! (Chak!)' : project.id === 'lotte' ? '[롯데시네마] 탐색 및 예매 기능 개선 제안서' : project.title;
-  if (!featured) title = ({bluedog:'블루독 (Blue Dog)',korail:'[코레일톡] 기능 분산 구조 및 탐색 혼란 기능 개선 보고서',rocketfresh:'[쿠팡 로켓프레시] 메인페이지 UX 리뉴얼 제안서',kaywon:'[계원예술대학교] 메인페이지 UX 리뉴얼 제안서'})[project.id] || title;
+  if (!featured) title = ({bluedog:'블루독 (Blue Dog)',korail:'[코레일톡] 예약 승차권 조회 UX 개선 보고서',rocketfresh:'[쿠팡 로켓프레시] 메인페이지 UX 리뉴얼 제안서',kaywon:'[계원예술대학교] 메인페이지 UX 리뉴얼 제안서'})[project.id] || title;
   const documentLabel = filters.find(([id]) => id === project.documentType)?.[1] || '';
   const sourceId = project.id.replace('-storyboard', '');
   const period = {
@@ -106,8 +106,8 @@ const featuredNotes = {
   chak: {
     name: '착! (Chak!)', methods: '서비스 기획 · MVP 검증',
     headline: ['작은 선행이', '다음 참여로 이어지도록'],
-    decision: '미션·인증·공감을 하나의 참여 흐름으로 연결',
-    evidence: '두 차례 웹앱 시험 운영에서 선행 기록 32건·54건 확보',
+    decision: '미션 선택부터 기록과 공감까지 이어지는 참여 흐름 설계',
+    evidence: '두 차례 시험 운영에서 선행 기록 각각 32건·54건 수집',
     period: '2026.09–12',
   },
   bridge: {
