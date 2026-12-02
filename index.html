@@ -20,7 +20,8 @@
   <link rel="stylesheet" href="./page-heading.css?v=profile-layout-20261202">
   <link rel="stylesheet" href="./detail-reading.css?v=experience-white-20261202">
   <link rel="stylesheet" href="./text-flow.css?v=word-wrap-20261202">
-  <script defer src="./app.js?v=chak-award-20261202"></script>
+  <link rel="stylesheet" href="./moments.css?v=photo-knot-20261202">
+  <script defer src="./app.js?v=photo-knot-20261202"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">본문으로 건너뛰기</a>
@@ -30,6 +31,7 @@
       <nav aria-label="주요 메뉴">
         <a href="#/projects" data-nav="projects">전체 프로젝트</a>
         <a href="#/about" data-nav="about">프로필</a>
+        <a href="#/moments" data-nav="moments">모아온 실마리</a>
       </nav>
     </div>
   </header>
@@ -295,6 +297,26 @@
       <section class="about-attitude about-section container" aria-labelledby="about-attitude-title"><div class="about-section-heading"><h2 id="about-attitude-title">실마리에서 매듭으로</h2><p>문제를 발견하고 방향을 정할 때 지키려는 세 가지 태도입니다.</p></div><div class="attitude-rows"><article><span class="attitude-marker" aria-hidden="true"><span>01</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></span><h3>작은 불편의 이유를 묻는 세심함</h3><p>기획을 시작할 때 누가 어떤 상황에서 불편을 겪는지부터 살핍니다.<br>작은 불편도 이유를 짚어보며 어떤 문제를 먼저 해결할지 정합니다.</p></article><article><span class="attitude-marker" aria-hidden="true"><span>02</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4v5h-5M4 20v-5h5M5.7 9a7 7 0 0 1 11.6-3L20 9M4 15l2.7 3a7 7 0 0 0 11.6-3"/></svg></span><h3>근거에 따라 방향을 바꾸는 유연함</h3><p>처음 세운 가정도 조사 결과와 다를 수 있다고 생각합니다.<br>새로운 의견이나 근거를 발견하면 판단을 다시 검토하고 기획의 방향을 조정합니다.</p></article><article><span class="attitude-marker" aria-hidden="true"><span>03</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.3 2.3 4.7-4.6"/></svg></span><h3>우선순위를 정하고 결정하는 태도</h3><p>목표와 사용자 요구를 기준으로 먼저 해결할 문제를 고릅니다.<br>선택한 이유를 팀원들과 공유하고, 그 기준이 기능과 화면 설계에 반영되도록 합니다.</p></article></div></section>
     </div>
 
+    <div data-page="moments" class="moments-page" hidden>
+      <section class="moments-intro container" aria-labelledby="moments-title">
+        <header class="page-heading"><h1 class="section-title page-title" id="moments-title"><span class="section-title-icon" aria-hidden="true"><img src="./assets/section-knot.svg" alt="" width="30" height="30"></span><span class="page-title-text">모아온 실마리</span></h1>
+          <p class="page-lead"><span>함께 고민하고, 현장에서 부딪히며 모아온 장면들입니다.</span><span>사진 속 실마리를 하나씩 풀어보세요.</span></p>
+        </header>
+      </section>
+      <section class="moments-gallery container" aria-label="사진으로 엮은 경험의 매듭">
+        <div class="moments-toolbar" hidden><button type="button" data-moments-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>매듭으로 돌아가기</button><p data-moments-context></p></div>
+        <div class="moments-stage">
+          <svg class="moments-thread" viewBox="0 0 1400 600" fill="none" aria-hidden="true"><path d="M60 505C235 490 325 250 490 242C660 228 730 379 915 345C1060 318 1065 98 1150 118C1255 144 1265 397 1150 458C1040 528 930 424 948 288C968 150 1095 225 1190 267C1270 300 1290 187 1360 155"/></svg>
+          <div class="moments-photos" role="group" aria-label="경험 사진 선택"></div>
+          <figure class="moments-selected" hidden><img width="1050" height="700" alt=""><figcaption><span data-moments-project></span><h2 data-moments-photo-title></h2></figcaption></figure>
+        </div>
+        <div class="moments-gallery-note"><p>사진을 누르면 그 장면의 이야기가 펼쳐집니다.</p><span>3개의 프로젝트 · 9개의 장면</span></div>
+        <p class="moments-scroll-note" hidden>아래로 스크롤해 이 경험에서 찾은 실마리를 읽어보세요.</p>
+        <p class="sr-only" data-moments-status role="status" aria-live="polite"></p>
+      </section>
+      <article class="moments-story container" hidden aria-labelledby="moments-story-title"></article>
+    </div>
+
     <section data-page="detail" class="project-detail container" hidden aria-labelledby="detail-title">
       <div class="detail-toolbar">
         <a class="back-link" href="#/projects">전체 프로젝트 목록</a>
@@ -323,7 +345,7 @@
     <noscript><p class="container noscript-note">프로젝트 목록과 상세 내용을 이용하려면 JavaScript를 활성화해 주세요. 연락: <a href="mailto:richardis6551@naver.com">richardis6551@naver.com</a></p></noscript>
   </main>
 
-  <footer class="site-footer"><div class="container footer-grid"><div class="footer-intro"><a class="brand" href="#/">실마리를 찾아, 근거로 매듭짓는 정서영입니다.</a><p class="footer-viewport-note">이 포트폴리오는 1920*1080에 최적화되어 있습니다.</p></div><div><h2 lang="en">Quick Links</h2><a href="#/projects">전체 프로젝트</a><a href="#/about">프로필</a></div><div><h2 lang="en">Contact</h2><a href="tel:+821091633356" data-footer-contact="전화번호" data-copy-value="+82 10 9163 3356">+82 10 9163 3356</a><a href="mailto:richardis6551@naver.com" data-footer-contact="이메일" data-copy-value="richardis6551@naver.com">richardis6551@naver.com</a><p class="footer-contact-status" data-footer-contact-status role="status" aria-live="polite" aria-atomic="true"></p></div></div></footer>
+  <footer class="site-footer"><div class="container footer-grid"><div class="footer-intro"><a class="brand" href="#/">실마리를 찾아, 근거로 매듭짓는 정서영입니다.</a><p class="footer-viewport-note">이 포트폴리오는 1920*1080에 최적화되어 있습니다.</p></div><div><h2 lang="en">Quick Links</h2><a href="#/projects">전체 프로젝트</a><a href="#/about">프로필</a><a href="#/moments">모아온 실마리</a></div><div><h2 lang="en">Contact</h2><a href="tel:+821091633356" data-footer-contact="전화번호" data-copy-value="+82 10 9163 3356">+82 10 9163 3356</a><a href="mailto:richardis6551@naver.com" data-footer-contact="이메일" data-copy-value="richardis6551@naver.com">richardis6551@naver.com</a><p class="footer-contact-status" data-footer-contact-status role="status" aria-live="polite" aria-atomic="true"></p></div></div></footer>
 
 
   <dialog id="process-dialog" aria-labelledby="process-title"><div class="process-dialog-toolbar"><span class="process-dialog-meta"></span><span class="process-dialog-step"></span><button type="button" class="process-close" aria-label="과정 상세 닫기">×</button></div><div class="process-reader"><nav id="process-navigation" aria-label="과정 단계"></nav><div id="process-content"></div></div></dialog>

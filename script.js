@@ -8,6 +8,7 @@ import { pdfDocuments } from './pdf-documents.js';
 import { loadNamedPdf } from './pdf-reader.js';
 import { initFooterContacts } from './footer-contact.js';
 import { createPhotoRope } from './rope-photo.js';
+import { initMoments } from './moments.js';
 
 const pdfProjectNames = {
   chak: '착!(Chak!)',
@@ -304,14 +305,16 @@ function renderRoute({ focus = false } = {}) {
   const featuredLink = /^#case-(chak|bridge|korail)$/.exec(hash);
   const route = hash.replace(/^#\/?/,'').split('/');
   const detail = route[0] === 'project';
-  const page = detail ? 'detail' : ['projects','about'].includes(route[0]) ? route[0] : 'home';
+  const page = detail ? 'detail' : ['projects','about','moments'].includes(route[0]) ? route[0] : 'home';
   document.querySelectorAll('[data-page]').forEach((element) => { element.hidden = element.dataset.page !== page; });
   $('#contact-section').hidden = !['home', 'about'].includes(page);
   document.querySelectorAll('[data-nav]').forEach((link) => {
     if (link.dataset.nav === page || (detail && link.dataset.nav === 'projects')) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   });
-  let name = page === 'projects' ? '프로젝트' : page === 'about' ? '자기소개' : '정서영';
+  if (page === 'moments') moments.setRoute(route[1]);
+  else moments.leave();
+  let name = page === 'moments' ? '모아온 실마리' : page === 'projects' ? '프로젝트' : page === 'about' ? '자기소개' : '정서영';
   let id;
   if (detail) {
     try { id = decodeURIComponent(route[1] || ''); } catch { id = ''; }
@@ -581,6 +584,7 @@ $('[data-image-size]').addEventListener('click', event => {
   event.currentTarget.setAttribute('aria-pressed', String(original));
   event.currentTarget.textContent = original ? '화면에 맞추기' : '원본 크기';
 });
+const moments = initMoments(document.querySelector('[data-page="moments"]'));
 window.addEventListener('hashchange' , () => renderRoute({focus:true}));
 renderProjects();
 renderRoute();
