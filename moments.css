@@ -7,10 +7,9 @@
 .moment-photo { position:absolute; left:var(--photo-x); top:var(--photo-y); width:clamp(76px,6.1vw,116px); height:clamp(56px,4.5vw,86px); padding:0; border-radius:0; background:#f4f4f4; opacity:.55; transform:translate(-50%,-50%) rotate(var(--photo-turn)); z-index:var(--photo-layer); box-shadow:0 4px 12px #00000012; transition:left .9s cubic-bezier(.22,1,.36,1),top .9s cubic-bezier(.22,1,.36,1),width .9s cubic-bezier(.22,1,.36,1),height .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1),box-shadow .25s,opacity .3s ease; }
 .moment-photo img { width:100%; height:100%; object-fit:cover; border-radius:0; }
 .moment-photo > span { display:none; }
-.moment-photo:is(:hover,:focus-visible) { z-index:40; opacity:1; transform:translate(-50%,-50%) rotate(var(--photo-turn)) scale(1.08); box-shadow:0 12px 32px #0000001e; }
+.moment-photo:is(:hover,:focus-visible) { z-index:40; opacity:1; transform:translate(-50%,-50%) rotate(var(--photo-turn)) scale(1.18); box-shadow:0 12px 32px #0000001e; }
 .moment-photo:focus-visible { outline:2px solid var(--moment-orange); outline-offset:5px; }
 .moments-gallery-note { display:flex; align-items:center; justify-content:space-between; gap:24px; margin-top:26px; color:#6b6b6b; font-size:16px; line-height:1.6; }
-.moments-gallery-note > span { font-size:14px; }
 .moments-toolbar { display:flex; align-items:center; justify-content:space-between; padding-block:28px 20px; gap:20px; font-size:14px; color:#666; }
 .moments-toolbar button { display:flex; align-items:center; gap:8px; padding:8px 0; background:transparent; font-size:16px; }
 .moments-toolbar button:hover { color:var(--moment-orange); }
@@ -19,7 +18,7 @@
 .moments-page.is-reading .moments-photos { overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; scrollbar-width:thin; scrollbar-color:#dedede transparent; }
 .moments-page.is-reading .moments-photos::after { content:""; position:absolute; left:calc(var(--moment-count)*var(--thumb-step) + 12px); top:92%; width:1px; height:1px; }
 .moments-page.is-reading .moment-photo.is-selected { opacity:1; outline:2px solid var(--moment-orange); outline-offset:4px; }
-.moments-page.is-reading .moment-photo:is(:hover,:focus-visible) { opacity:1; transform:translate(-50%,-50%) scale(1.08); }
+.moments-page.is-reading .moment-photo:is(:hover,:focus-visible) { opacity:1; transform:translate(-50%,-50%) scale(1.18); }
 .moments-page.is-reading .moment-photo > span { display:none; }
 .moments-selected { position:absolute; left:15%; top:0; width:70%; height:78%; margin:0; display:flex; flex-direction:column; align-items:center; pointer-events:none; }
 .moments-selected > img { width:100%; min-height:0; flex:1; object-fit:contain; border-radius:0; }

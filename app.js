@@ -2487,7 +2487,6 @@ function initMoments(root) {
   }).join('');
   const buttons = [...photos.querySelectorAll('button')];
   root.style.setProperty('--moment-count', momentsData.length);
-  $('.moments-gallery-note > span').textContent = `프로젝트와 활동 · ${momentsData.length}개의 장면`;
 
   function cancelFlight() {
     cancelAnimationFrame(frame);
