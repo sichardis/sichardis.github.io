@@ -150,9 +150,9 @@ const sectionLabels = [
 
 const storyboardLabels = {summary:'문서 범위', background:'설계 기준', process:'화면 정의', contribution:'작성 내용', result:'문서 결과'};
 
-function detailIndexButtons(projectId, hasTeamPhotos = true, hasExperience = false) {
+function detailIndexButtons(projectId, hasTeamPhotos = true, hasExperience = false, hasVideo = false) {
   const labels = (hasTeamPhotos ? sectionLabels : sectionLabels.slice(0, -1))
-    .flatMap(item => item[0] === 'result' && hasExperience ? [item, ['experience', '프로젝트 체험하기']] : [item]);
+    .flatMap(item => item[0] === 'result' ? [item, ...(hasVideo ? [['video', '소개 영상']] : []), ...(hasExperience ? [['experience', '프로젝트 체험하기']] : [])] : [item]);
   return labels.map(([key, label]) =>
     `<button type="button" data-section="${projectId}-${key}">${projectId.endsWith('-storyboard') ? storyboardLabels[key] || label : label}</button>`).join('');
 }
@@ -213,11 +213,18 @@ function projectExperienceMarkup(project, escape) {
       <div class="experience-copy">
         <h3>${escape(experience.title)}</h3>
         <p>${escape(experience.description)}</p>
+        ${experience.scope ? `<p class="experience-scope"><strong>현재 체험 범위</strong>${escape(experience.scope)}</p>` : ''}
+        ${experience.scenario ? `<ol class="experience-scenario" aria-label="대표 체험 순서">${experience.scenario.map(step => `<li>${escape(step)}</li>`).join('')}</ol>` : ''}
         <a class="experience-link" href="${escape(experience.url)}" target="_blank" rel="noopener noreferrer" aria-label="착! 체험하기 (새 탭)">착! 체험하기</a>
         <small>새 탭에서 웹앱이 열립니다.</small>
       </div>
     </div>
   </section>`;
+}
+
+function projectVideoMarkup(project, escape) {
+  if (!project.video) return '';
+  return `<section id="${escape(project.id)}-video" class="bridge-section project-video" tabindex="-1"><h2>서비스 소개 영상</h2><div class="project-video-card"><h3>${escape(project.video.title)}</h3><p>${escape(project.video.description)}</p><a class="project-video-link" href="${escape(project.video.url)}" target="_blank" rel="noopener noreferrer">소개 영상 보기<span class="sr-only"> (YouTube, 새 탭)</span></a><small>YouTube에서 새 탭으로 열립니다.</small></div></section>`;
 }
 
 function caseStudyMarkup(project, hero, escape) {
@@ -235,11 +242,11 @@ function caseStudyMarkup(project, hero, escape) {
   const paragraphs = items => items.map(item => `<p>${escape(item)}</p>`).join('');
 
   const result = `<section id="${sectionId('result')}" class="bridge-section case-copy" tabindex="-1">
-    <h2>${label('result')}</h2>${paragraphs(project.results)}
+    <h2>${label('result')}</h2>${paragraphs(project.results)}${project.resultNote ? `<p class="result-context">${escape(project.resultNote)}</p>` : ''}
   </section>`;
 
   return `<div class="bridge-layout">
-    <nav class="section-index" aria-label="${escape(project.title)} 상세 목차">${detailIndexButtons(project.id, hasTeamPhotos, Boolean(project.experience))}</nav>
+    <nav class="section-index" aria-label="${escape(project.title)} 상세 목차">${detailIndexButtons(project.id, hasTeamPhotos, Boolean(project.experience), Boolean(project.video))}</nav>
     <article class="bridge-article">
       <div class="bridge-hero">${hero}</div>
       <section id="${sectionId('summary')}" class="bridge-section" tabindex="-1">
@@ -258,6 +265,7 @@ function caseStudyMarkup(project, hero, escape) {
         <h2>${label('contribution')}</h2><ul>${project.contributions.map(item => `<li>${escape(item)}</li>`).join('')}</ul>
       </section>
       ${result}
+      ${projectVideoMarkup(project, escape)}
       ${projectExperienceMarkup(project, escape)}
       ${hasTeamPhotos ? teamPhotosMarkup(project.id, project.teamPhotos, escape) : ''}
     </article>
@@ -276,7 +284,7 @@ function caseProcessMarkup(project, steps, index, escape) {
     ${step.sections.map(([title, text]) => `<section class="process-explanation"><h3>${escape(title)}</h3><p>${escape(text)}</p></section>`).join('')}`;
 }
 
-return {detailIndexButtons, awardMarkup, summaryMarkup, pdfDownloadMarkup, teamPhotosMarkup, projectExperienceMarkup, caseStudyMarkup, caseProcessMarkup};
+return {detailIndexButtons, awardMarkup, summaryMarkup, pdfDownloadMarkup, teamPhotosMarkup, projectExperienceMarkup, projectVideoMarkup, caseStudyMarkup, caseProcessMarkup};
 })();
 
 // bridge.js
@@ -320,6 +328,11 @@ __modules["case-studies.js"] = (() => {
 // 상세 페이지의 문서별 콘텐츠와 과정 자료.
 const caseStudies = {
   "bridge": {
+    "video": {
+      "url": "https://youtu.be/_S4M2Rp4wis",
+      "title": "브릿지 서비스 소개 영상",
+      "description": "사용자의 경험을 커리어 프로필로 연결하는 서비스의 구성을 영상으로 소개합니다."
+    },
     "results": [
       "팀원들과 사용자 조사 결과를 페르소나, 사용자 여정 지도, 정보 구조도와 이용 흐름도에 반영해 시니어 커리어 브랜딩 서비스 기획서를 완성했습니다.",
       "대화로 경험을 정리하고 지원 직무에 맞는 프로필을 만드는 과정을 설계했습니다. 이 프로젝트로 제32회 커뮤니케이션디자인 국제어워드 디지털미디어디자인 부문 특별상을 받았습니다."
@@ -524,6 +537,7 @@ const caseStudies = {
       "예약 기능 통합, 메뉴 이름 통일, 탐색 경로 단순화를 개선안과 프로토타입에 반영했습니다.",
       "2차 테스트의 과제 수행 시간과 탐색 경로를 분석하고, 검증 결과를 보고서에 정리했습니다."
     ],
+    "resultNote": "원본 보고서의 전후 수행 시간 비교에는 1차 평가에서 예약 내역을 벗어났다가 다시 찾은 참가자의 데이터가 사용됐습니다.",
     "results": [
       "팀원들과 예약 정보를 ‘나의 티켓’에 모은 프로토타입을 제작하고, 사용성 테스트와 아이트래킹으로 2차 평가를 진행했습니다.",
       "참가자 5명의 2차 평가에서 예약 내역 확인은 평균 6.4초, 결제 화면 진입은 평균 3.6초가 걸렸습니다. 수행 시간과 탐색 경로를 분석해 개선안의 검증 결과를 보고서로 완성했습니다."
@@ -1455,7 +1469,9 @@ const caseStudies = {
     "experience": {
       "url": "https://chak-page3-review.poket353.chatgpt.site/#splash",
       "title": "작은 선행을 고르고, 나의 착!을 기록해 보세요.",
-      "description": "미션을 둘러보고 실천한 순간의 감정을 기록하는 흐름을 직접 경험해 보세요. 비회원으로도 체험할 수 있습니다.",
+      "description": "비회원으로 미션을 고르고 감정과 메모를 입력하는 흐름을 체험할 수 있습니다. 사진 첨부는 선택 사항입니다.",
+      "scope": "화면설계서의 감정·글·사진 입력 동작을 현재 체험에서는 두 화면으로 보여줍니다. 첫 화면에서 감정을 선택하고, 다음 화면에서 메모 작성과 선택적 사진 첨부를 진행합니다.",
+      "scenario": ["비회원으로 체험하기", "미션 선택", "감정 선택", "메모 작성 · 사진 선택", "기록 완료"],
       "screens": [
         {
           "src": "./assets/chak-experience-home.jpg",
@@ -1488,6 +1504,7 @@ const caseStudies = {
       "화면설계서를 공동 작성하며 미션 수락부터 인증과 기록 완료까지의 화면 동작을 정의했습니다.",
       "웹앱 시험 운영에서 기록·재방문·공감 데이터를 분석하고, 운영 조건에 따라 결과를 어디까지 해석할 수 있는지 검토했습니다."
     ],
+    "resultNote": "두 시험 운영은 기간과 화면·입력 조건이 다릅니다. 기록·재방문·공감은 서로 다른 지표로 살펴봤으며, 기록 수의 변화만으로 특정 기능의 개선 효과를 단정하지 않았습니다.",
     "results": [
       "팀원들과 두 차례 웹앱을 시험 운영해 각각 32건과 54건의 선행 기록을 모았습니다. 한강 현장 캠페인에서는 참여자가 미션을 고르고 실천하는 과정을 운영했습니다.",
       "기록·재방문·공감 데이터를 검토해 그룹 스티커판과 캘린더, 월간 리포트를 반영한 최종 프로토타입을 설계했습니다. 이 프로젝트는 제33회 계원예술대학교 조형예술제에서 학과 우수작으로 선정됐습니다."
@@ -1584,7 +1601,8 @@ const caseStudies = {
         "image": "chak-plan-process-06.webp"
       }
     ],
-    "pdf": "./assets/chak-plan.pdf",
+    "pdf": null,
+    "pdfParts": {"folder": "./assets/pdf/chak-reviewed", "count": 17},
     "pdfLabel": "착! 기획서 전체 보기",
     "teamPhotos": [
       {
@@ -2129,9 +2147,9 @@ __modules["pdf-documents.js"] = (() => {
 const pdfDocuments = {
   "chak": {
     "filename": "착!(Chak!)_정서영.pdf",
-    "sourceSize": 7960137,
-    "sourceSha256": "d4d753ae532ea86f629ae7b362c27feb1b0e25174e26a334de5f4797603c62fb",
-    "append": "MTUzMzIgMCBvYmoKPDwKL01vZERhdGUgKERcMDcyMjAyNjEwMjYxMDM5MzVaKQovUHJvZHVjZXIgKEZpZ21hKQovQ3JlYXRpb25EYXRlIChEXDA3MjIwMjYxMDI2MTAzOTM1WikKL0NyZWF0b3IgKEZpZ21hKQovVGl0bGUgKFwzNzZcMzc3XDMxNFwwNTFcMDAwXDA0MVwwMDBcMDUwXDAwMENcMDAwaFwwMDBhXDAwMGtcMDAwXDA0MVwwMDBcMDUxXDAwMFwxMzdcMzEwXDAyNVwzMDFcMDM0XDMwNlwwMDFcMDAwXDA1NlwwMDBwXDAwMGRcMDAwZikKPj4KZW5kb2JqCjE1MzMzIDAgb2JqPDwKL1R5cGUgL1hSZWYKL1NpemUgMTUzMzQKL1Jvb3QgMTUzMzEgMCBSCi9GaWx0ZXIgL0ZsYXRlRGVjb2RlCi9JbmRleCBbIDE1MzMyIDEgXQovVyBbIDEgNCAxIF0KL0luZm8gMTUzMzIgMCBSCi9QcmV2IDc2NTMzNDIKL0lEIFsgPDM1MzUzYTMzMzIzOT4gPDM1MzUzYTMzMzIzOT4gXQovTGVuZ3RoIDE0Cj4+CnN0cmVhbQp4nGNkqCzzZAAAA+QBOgplbmRzdHJlYW0KZW5kb2JqCnN0YXJ0eHJlZgo3OTYwMzk5CiUlRU9GCg=="
+    "sourceSize": 7383089,
+    "sourceSha256": "20f2b496a970981b73c0a241e9f0e0ebebff74e651b5979c5b620e74b2dd51d6",
+    "append": "ODM0MSAwIG9iago8PAovTW9kRGF0ZSAoRFwwNzIyMDI2MTAyNjEwMzkzNVopCi9Qcm9kdWNlciAoRmlnbWEpCi9DcmVhdGlvbkRhdGUgKERcMDcyMjAyNjEwMjYxMDM5MzVaKQovQ3JlYXRvciAoRmlnbWEpCi9UaXRsZSAoXDM3NlwzNzdcMzE0XDA1MVwwMDBcMDQxXDAwMFwwNTBcMDAwQ1wwMDBoXDAwMGFcMDAwa1wwMDBcMDQxXDAwMFwwNTFcMDAwXDEzN1wzMTBcMDI1XDMwMVwwMzRcMzA2XDAwMVwwMDBcMDU2XDAwMHBcMDAwZFwwMDBmKQo+PgplbmRvYmoKODM1OCAwIG9iajw8Ci9UeXBlIC9YUmVmCi9TaXplIDgzNTkKL1Jvb3QgODM0MCAwIFIKL0ZpbHRlciAvRmxhdGVEZWNvZGUKL0luZGV4IFsgODM0MSAxIF0KL1cgWyAxIDQgMSBdCi9JbmZvIDgzNDEgMCBSCi9QcmV2IDcyMTU3OTQKL0lEIFsgPDM1MzUzYTMzMzIzOT4gPDQ5MzYxMmMyZTQ0MDY5Nzg4NjU5YmYxZDBmZDk1OWRmPiBdCi9MZW5ndGggMTQKPj4Kc3RyZWFtCnicY2QoWGHIAAAEJgFLCmVuZHN0cmVhbQplbmRvYmoKc3RhcnR4cmVmCjczODMzNTAKJSVFT0YK"
   },
   "bridge": {
     "filename": "브릿지(Bridge)_정서영.pdf",
@@ -3228,6 +3246,8 @@ const threadScene = $('.identity-stage');
 const threadSteps = [...threadScene.querySelectorAll('.identity-step')];
 const threadArtwork = threadScene.querySelector('.thread-artwork');
 const reducedThreadMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const threadMotionToggle = $('[data-motion-toggle]');
+let threadManuallyPaused = false;
 let threadPlaying = !reducedThreadMotion.matches;
 let threadInView = false;
 let threadStep = -1;
@@ -3236,11 +3256,26 @@ let threadImageReady = false;
 const ropePhoto = createPhotoRope(threadArtwork.querySelector('[data-rope-canvas]'), './assets/identity-rope.png', './assets/identity-rope-flow.png?v=single-photo-stroke-20261128');
 ropePhoto.ready.then(() => {
   threadImageReady = true;
+  syncThreadMotionControl();
   startThreadCycle();
 }).catch(() => {
   // The unchanged photograph remains visible if canvas preparation fails.
   threadArtwork.querySelector('[data-rope-canvas]').hidden = true;
   threadArtwork.querySelector('[data-rope-fallback]').hidden = false;
+  threadMotionToggle.hidden = true;
+});
+
+function syncThreadMotionControl() {
+  threadPlaying = !reducedThreadMotion.matches && !threadManuallyPaused;
+  threadMotionToggle.disabled = !threadImageReady || reducedThreadMotion.matches;
+  threadMotionToggle.setAttribute('aria-pressed', String(!threadPlaying));
+  threadMotionToggle.textContent = reducedThreadMotion.matches ? '모션 감소 설정 사용 중' : threadPlaying ? '모션 멈추기' : '모션 재생하기';
+  threadScene.dataset.motionState = threadPlaying ? 'playing' : 'paused';
+}
+threadMotionToggle.addEventListener('click', () => {
+  threadManuallyPaused = !threadManuallyPaused;
+  syncThreadMotionControl();
+  startThreadCycle();
 });
 
 function showThreadStep(step) {
@@ -3261,7 +3296,11 @@ function startThreadCycle() {
   ropePhoto.cancel();
   showThreadStep(-1);
   if (!threadImageReady) return;
-  if (!threadPlaying || !threadInView || document.hidden) { ropePhoto.render(1); return; }
+  if (!threadPlaying || !threadInView || document.hidden) {
+    ropePhoto.render(1);
+    if (!threadPlaying) showThreadStep(threadSteps.length - 1);
+    return;
+  }
   ropePhoto.play();
   scheduleThreadStep(4500);
 }
@@ -3281,7 +3320,7 @@ function scheduleThreadStep(delay) {
 }
 
 reducedThreadMotion.addEventListener('change', event => {
-  threadPlaying = !event.matches;
+  syncThreadMotionControl();
   startThreadCycle();
   if (event.matches) showThreadStep(threadSteps.length - 1);
 });

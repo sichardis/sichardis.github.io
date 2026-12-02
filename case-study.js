@@ -11,9 +11,9 @@ const sectionLabels = [
 
 const storyboardLabels = {summary:'문서 범위', background:'설계 기준', process:'화면 정의', contribution:'작성 내용', result:'문서 결과'};
 
-export function detailIndexButtons(projectId, hasTeamPhotos = true, hasExperience = false) {
+export function detailIndexButtons(projectId, hasTeamPhotos = true, hasExperience = false, hasVideo = false) {
   const labels = (hasTeamPhotos ? sectionLabels : sectionLabels.slice(0, -1))
-    .flatMap(item => item[0] === 'result' && hasExperience ? [item, ['experience', '프로젝트 체험하기']] : [item]);
+    .flatMap(item => item[0] === 'result' ? [item, ...(hasVideo ? [['video', '소개 영상']] : []), ...(hasExperience ? [['experience', '프로젝트 체험하기']] : [])] : [item]);
   return labels.map(([key, label]) =>
     `<button type="button" data-section="${projectId}-${key}">${projectId.endsWith('-storyboard') ? storyboardLabels[key] || label : label}</button>`).join('');
 }
@@ -74,11 +74,18 @@ export function projectExperienceMarkup(project, escape) {
       <div class="experience-copy">
         <h3>${escape(experience.title)}</h3>
         <p>${escape(experience.description)}</p>
+        ${experience.scope ? `<p class="experience-scope"><strong>현재 체험 범위</strong>${escape(experience.scope)}</p>` : ''}
+        ${experience.scenario ? `<ol class="experience-scenario" aria-label="대표 체험 순서">${experience.scenario.map(step => `<li>${escape(step)}</li>`).join('')}</ol>` : ''}
         <a class="experience-link" href="${escape(experience.url)}" target="_blank" rel="noopener noreferrer" aria-label="착! 체험하기 (새 탭)">착! 체험하기</a>
         <small>새 탭에서 웹앱이 열립니다.</small>
       </div>
     </div>
   </section>`;
+}
+
+export function projectVideoMarkup(project, escape) {
+  if (!project.video) return '';
+  return `<section id="${escape(project.id)}-video" class="bridge-section project-video" tabindex="-1"><h2>서비스 소개 영상</h2><div class="project-video-card"><h3>${escape(project.video.title)}</h3><p>${escape(project.video.description)}</p><a class="project-video-link" href="${escape(project.video.url)}" target="_blank" rel="noopener noreferrer">소개 영상 보기<span class="sr-only"> (YouTube, 새 탭)</span></a><small>YouTube에서 새 탭으로 열립니다.</small></div></section>`;
 }
 
 export function caseStudyMarkup(project, hero, escape) {
@@ -96,11 +103,11 @@ export function caseStudyMarkup(project, hero, escape) {
   const paragraphs = items => items.map(item => `<p>${escape(item)}</p>`).join('');
 
   const result = `<section id="${sectionId('result')}" class="bridge-section case-copy" tabindex="-1">
-    <h2>${label('result')}</h2>${paragraphs(project.results)}
+    <h2>${label('result')}</h2>${paragraphs(project.results)}${project.resultNote ? `<p class="result-context">${escape(project.resultNote)}</p>` : ''}
   </section>`;
 
   return `<div class="bridge-layout">
-    <nav class="section-index" aria-label="${escape(project.title)} 상세 목차">${detailIndexButtons(project.id, hasTeamPhotos, Boolean(project.experience))}</nav>
+    <nav class="section-index" aria-label="${escape(project.title)} 상세 목차">${detailIndexButtons(project.id, hasTeamPhotos, Boolean(project.experience), Boolean(project.video))}</nav>
     <article class="bridge-article">
       <div class="bridge-hero">${hero}</div>
       <section id="${sectionId('summary')}" class="bridge-section" tabindex="-1">
@@ -119,6 +126,7 @@ export function caseStudyMarkup(project, hero, escape) {
         <h2>${label('contribution')}</h2><ul>${project.contributions.map(item => `<li>${escape(item)}</li>`).join('')}</ul>
       </section>
       ${result}
+      ${projectVideoMarkup(project, escape)}
       ${projectExperienceMarkup(project, escape)}
       ${hasTeamPhotos ? teamPhotosMarkup(project.id, project.teamPhotos, escape) : ''}
     </article>

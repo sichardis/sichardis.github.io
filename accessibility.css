@@ -1,0 +1,58 @@
+/* Orange remains the brand color; text gets its own darker, readable ink. */
+:root { --accent-ink: #a64b00; }
+.project-card-tags > span,
+.project-card--panel .project-card-description,
+.project-card-award,
+.project-detail .bridge-section .summary-award,
+.home-editorial .featured-award,
+.home-editorial .featured-leader,
+.home-editorial .featured-index [role="tab"][aria-selected="true"],
+.home-editorial .featured-case h3 a:hover,
+.home-editorial .profile-section .attitudes h3 > span,
+[data-page="about"] .about-records .leadership-chip,
+.about-principles-grid h3 span,
+.project-detail .section-index button:is(:hover, :focus-visible, [aria-current="location"]),
+.site-footer [data-footer-contact]:is(:hover, :focus-visible),
+.footer-contact-status,
+.contact-direct-links a:hover,
+.contact-form label span,
+.moments-selected figcaption > span,
+.moments-story-heading p,
+.moments-story-body h3,
+.moments-toolbar button:hover { color: var(--accent-ink); }
+
+/* Dark labels also remain readable on the original orange button fills. */
+.document-button:is(:hover, :focus-visible),
+.document-button:is(:hover, :focus-visible)::after,
+.home-editorial .featured-index [role="tab"]:is(:hover, :focus-visible),
+.home-editorial .featured-case-footer a:is(:hover, :focus-visible),
+.project-detail .detail-toolbar .detail-pdf:is(:hover, :focus-visible),
+.project-detail .detail-download-row .bridge-download:is(:hover, :focus-visible),
+.project-detail .experience-link,
+.project-detail .experience-link:is(:hover, :focus-visible),
+.filters button[aria-pressed="true"],
+.filters button[aria-pressed="true"]:is(:hover, :focus-visible),
+.contact-cards a:is(:hover, :focus-visible),
+.contact-cards a:is(:hover, :focus-visible) .contact-label { color: #1a1a1a !important; }
+.contact-form :is(input, textarea):focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
+
+.home-editorial .hero-visual-meta .motion-toggle { flex: 0 0 auto; min-height: 36px; padding: 6px 12px; border: 1px solid #d8d8d8; border-radius: 6px; background: #fff; color: #444; font-size: 14px; line-height: 1.5; }
+.home-editorial .hero-visual-meta .motion-toggle:hover { background: #fff1e3; color: var(--accent-ink); }
+.home-editorial .hero-visual-meta .motion-toggle:disabled { color: #666; cursor: default; }
+.experience-copy .experience-scope { padding: 16px; border-left: 2px solid var(--accent); background: #fff8f1; font-size: 15px; }
+.experience-scope strong { display: block; margin-bottom: 6px; color: #333; }
+.experience-scenario { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 24px; padding-inline-start: 22px; color: #444; font-size: 14px; line-height: 1.7; }
+.experience-scenario li { padding-inline-start: 2px; }
+.project-video-card { padding: 28px; border: 1px solid #e5e5e5; border-radius: 8px; background: #fafafa; }
+.project-detail .project-video-card h3 { margin: 0 0 12px; color: #222; font-size: 22px; }
+.project-video-card p { color: #555; }
+.project-video-link { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 24px; padding: 12px 20px; border: 1px solid var(--accent-line); border-radius: 6px; background: var(--accent-soft); color: #222; font-size: 16px; }
+.project-video-link:is(:hover, :focus-visible) { background: var(--accent); }
+.project-video-card small { display: block; margin-top: 10px; font-size: 14px; color: #666; }
+@media (min-width: 1100px) {
+  .home-editorial .hero-visual-meta .motion-toggle { font-size: calc(14 * var(--desktop-unit)); min-height: calc(36 * var(--desktop-unit)); }
+  .experience-copy .experience-scope { font-size: calc(15 * var(--desktop-unit)); }
+  .experience-scenario { font-size: calc(14 * var(--desktop-unit)); }
+  .project-detail .project-video-card h3 { font-size: calc(22 * var(--desktop-unit)); }
+  .project-video-link { font-size: calc(16 * var(--desktop-unit)); }
+}
