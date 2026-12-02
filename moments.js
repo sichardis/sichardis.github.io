@@ -38,19 +38,17 @@ export const momentsData = [
     connection:'지역 환경 조사와 이용 시나리오를 함께 검토하며, 활동 전 준비부터 참여 이후 기록까지 이어지는 서비스의 범위를 정리했습니다.' },
 ];
 
-// Samples follow the silhouette of the existing rope: rising tail, crossing, loop, right tail.
+// Nine distinct photos mark the original rope's rising tail, crest, loop and exit.
+// The loop keeps an open centre; tangent angles replace the previous random scatter.
 const knotPositions = [
-  [5,83,-10],[14,76,7],[23,61,-9],[32,44,8],[42,39,-5],
-  [51,46,9],[60,54,-7],[70,58,6],[80,48,-8],[85,30,10],
-  [80,13,-7],[70,19,5],[65,38,-9],[67,65,7],[76,82,-6],
-  [87,73,8],[91,49,-8],[94,32,5],[98,21,-7],
+  [10,82,-24],[24,56,-34],[38,34,4],[51,46,19],
+  [65,71,-14],[78,49,-48],[70,22,34],[61,47,-42],[92,17,-22],
 ];
-const photoOrder = [6,7,8,0,1,2,3,4,5,0,1,2,3,4,5,6,7,8,0];
+const photoOrder = [6,7,0,1,4,3,2,5,8];
 const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 export function initMoments(root) {
   const $ = selector => root.querySelector(selector);
-  const stage = $('.moments-stage');
   const photos = $('.moments-photos');
   const figure = $('.moments-selected');
   const hero = figure.querySelector('img');
@@ -61,13 +59,9 @@ export function initMoments(root) {
   let flight = null;
   let frame = 0;
   const route = id => id ? `#/moments/${id}` : '#/moments';
-  // Keep the first occurrence as the corresponding thumbnail in reading mode.
-  const seen = new Set();
   photos.innerHTML = knotPositions.map(([x,y,rotation],index) => {
     const item = momentsData[photoOrder[index]];
-    const echo = seen.has(item.id);
-    seen.add(item.id);
-    return `<button class="moment-photo${echo ? ' moment-photo-echo' : ''}" type="button" data-moment="${item.id}" data-order="${photoOrder[index]}" style="--photo-x:${x}%;--photo-y:${y}%;--photo-turn:${rotation}deg;--photo-layer:${index + 1};--thumb-slot:${photoOrder[index]}" aria-label="${esc(item.project + ' · ' + item.title)}"><img src="./assets/optimized/${item.image}.webp" width="1050" height="700" alt="${esc(item.alt)}" decoding="async" ${echo ? 'style="object-position:65% 40%"' : ''}><span>${esc(item.project)}</span></button>`;
+    return `<button class="moment-photo" type="button" data-moment="${item.id}" data-order="${photoOrder[index]}" style="--photo-x:${x}%;--photo-y:${y}%;--photo-turn:${rotation}deg;--photo-layer:${index + 1};--thumb-slot:${photoOrder[index]}" aria-label="${esc(item.project + ' · ' + item.title)}"><img src="./assets/optimized/${item.image}.webp" width="1050" height="700" alt="${esc(item.alt)}" decoding="async"><span>${esc(item.project)}</span></button>`;
   }).join('');
   const buttons = [...photos.querySelectorAll('button')];
 
@@ -87,8 +81,8 @@ export function initMoments(root) {
     document.body.append(image); flight = image;
     hero.style.visibility = 'hidden';
     const animation = image.animate([
-      {transform:`translate(${source.left-destination.left}px,${source.top-destination.top}px) scale(${source.width/destination.width},${source.height/destination.height})`,borderRadius:'8px'},
-      {transform:'translate(0,0) scale(1,1)',borderRadius:'8px'},
+      {transform:`translate(${source.left-destination.left}px,${source.top-destination.top}px) scale(${source.width/destination.width},${source.height/destination.height})`,borderRadius:'0px'},
+      {transform:'translate(0,0) scale(1,1)',borderRadius:'0px'},
     ],{duration:800,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
     animation.finished.then(() => {if (flight !== image) return; hero.style.visibility=''; image.remove(); flight=null; onFinish?.();}).catch(()=>{});
   }
@@ -113,7 +107,6 @@ export function initMoments(root) {
     buttons.forEach(button => {
       button.classList.toggle('is-selected', button.dataset.moment === nextId);
       button.setAttribute('aria-pressed',String(button.dataset.moment === nextId));
-      button.hidden = Boolean(item) && button.classList.contains('moment-photo-echo');
     });
     if (item) {
       hero.src = `./assets/optimized/${item.image}.webp`; hero.alt = item.alt;
