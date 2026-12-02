@@ -1,5 +1,5 @@
-/* Orange remains the brand color; text gets its own darker, readable ink. */
-:root { --accent-ink: #a64b00; }
+/* Accent text uses the same orange as the site's brand color. */
+:root { --accent-ink: var(--accent); }
 .project-card-tags > span,
 .project-card--panel .project-card-description,
 .project-card-award,
