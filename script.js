@@ -513,7 +513,6 @@ function openProcess(index) {
   processIndex = Math.max(0, Math.min(count - 1, index));
   const name = `${detailProject.title} 과정`;
   $('.process-dialog-meta').textContent = name;
-  $('.process-dialog-step').textContent = `${String(processIndex + 1).padStart(2, '0')} / ${String(count).padStart(2, '0')}`;
   $('#process-content').innerHTML = caseProcessMarkup(detailProject, steps, processIndex, escape);
   $('#process-navigation').innerHTML = `<p class="process-navigation-label">${detailProject.documentType === 'storyboard' ? '문서의 흐름' : '기획의 흐름'}</p>${steps.map((step, i) => `<button type="button" data-process-select="${i}"${i === processIndex ? ' aria-current="step"' : ''}><span class="process-step-node" aria-hidden="true"></span><span>${escape(step.title)}</span></button>`).join('')}`;
   if (processDialog.open && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
