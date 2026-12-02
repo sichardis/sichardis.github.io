@@ -183,12 +183,12 @@ function pdfDownloadMarkup(project, escape) {
 }
 
 function teamPhotosMarkup(projectId, photos, escape) {
+  const availablePhotos = (photos || []).filter(photo => photo.src?.trim());
+  if (!availablePhotos.length) return '';
   return `<section id="${projectId}-team-photos" class="bridge-section" tabindex="-1">
     <h2>${teamPhotosLabel}</h2>
     <div class="team-photo-grid">
-      ${photos
-        ? photos.map(({src, alt}) => `<img src="${escape(src)}" alt="${escape(alt)}" width="1050" height="700" loading="lazy" decoding="async">`).join('')
-        : '<div class="team-photo-placeholder" lang="en">Image</div>'.repeat(3)}
+      ${availablePhotos.map(({src, alt}) => `<img src="${escape(src)}" alt="${escape(alt)}" width="1050" height="700" loading="lazy" decoding="async">`).join('')}
     </div>
   </section>`;
 }
@@ -221,7 +221,9 @@ function projectExperienceMarkup(project, escape) {
 }
 
 function caseStudyMarkup(project, hero, escape) {
-  const hasTeamPhotos = project.documentType !== 'storyboard' && !['bridge', 'korail'].includes(project.id);
+  const hasTeamPhotos = project.documentType !== 'storyboard'
+    && !['bridge', 'korail'].includes(project.id)
+    && Boolean(project.teamPhotos?.some(photo => photo.src?.trim()));
   const label = key => project.documentType === 'storyboard' ? storyboardLabels[key] : sectionLabels.find(([id]) => id === key)[1];
   const sectionId = key => `${project.id}-${key}`;
   const cards = project.steps.map((step, i) => {
