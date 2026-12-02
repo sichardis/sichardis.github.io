@@ -1,0 +1,170 @@
+/* Keep the MacBook composition and scale its parts together on wider desktops.
+   One unit is one CSS pixel at a 1512px viewport; no page zoom is applied. */
+@media (min-width: 1100px) {
+  :root {
+    --desktop-unit: clamp(1px, .066137566vw, 1.4px);
+    --header-height: clamp(76px, calc(84 * var(--desktop-unit)), 118px);
+    --page-scroll-padding: calc(var(--header-height) + 24px);
+  }
+  .site-header { height: var(--header-height); }
+  .site-header .brand,
+  .site-header .brand span:last-child { font-size: clamp(16px, calc(16 * var(--desktop-unit)), 23px) !important; }
+  .site-header .brand { gap: calc(16 * var(--desktop-unit)); }
+  .site-header nav { gap: calc(40 * var(--desktop-unit)); }
+  .site-header nav a { font-size: clamp(16px, calc(16 * var(--desktop-unit)), 23px); }
+  .site-header nav a,
+  .site-header .brand { padding: calc(10 * var(--desktop-unit)) calc(14 * var(--desktop-unit)); }
+  .site-header .brand { margin-inline-start: calc(-14 * var(--desktop-unit)); }
+
+  #content { --home-section-space: calc(160 * var(--desktop-unit)); }
+  .home-editorial .identity-hero {
+    display: grid;
+    align-content: center;
+    min-height: calc(94svh - var(--header-height) - var(--home-section-space));
+    padding-block: calc(48 * var(--desktop-unit));
+  }
+  .home-editorial .hero-layout.identity-stage {
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+    grid-template-areas: "copy visual" "copy steps";
+    grid-template-rows: auto auto;
+    gap: calc(20 * var(--desktop-unit)) calc(48 * var(--desktop-unit));
+    min-height: 0;
+    align-items: center;
+  }
+  .home-editorial .hero h1 { font-size: clamp(38px, calc(50 * var(--desktop-unit)), 70px); line-height: 1.2; }
+  .home-editorial .hero-description { margin-top: calc(22 * var(--desktop-unit)); font-size: clamp(16px, calc(16 * var(--desktop-unit)), 23px); }
+  .home-editorial .hero .document-links { gap: calc(10 * var(--desktop-unit)); margin-top: calc(28 * var(--desktop-unit)); }
+  .home-editorial .hero .document-button {
+    min-height: calc(44 * var(--desktop-unit));
+    padding: calc(10 * var(--desktop-unit)) calc(16 * var(--desktop-unit));
+    font-size: clamp(14px, calc(14 * var(--desktop-unit)), 20px);
+  }
+  .home-editorial .hero .document-button::after { font-size: inherit; }
+  .home-editorial .hero-visual-group { min-height: 0; justify-content: center; }
+  .home-editorial .hero-visual.thread-scene { padding: calc(8 * var(--desktop-unit)) 0; }
+  .home-editorial .identity-steps { gap: calc(14 * var(--desktop-unit)) calc(20 * var(--desktop-unit)); }
+  .home-editorial .hero-visual-meta p { font-size: clamp(14px, calc(14 * var(--desktop-unit)), 20px); }
+  .home-editorial .identity-step { padding-top: calc(16 * var(--desktop-unit)); }
+  .home-editorial .identity-step h2 { font-size: clamp(16px, calc(17 * var(--desktop-unit)), 24px); gap: calc(8 * var(--desktop-unit)); }
+  .home-editorial .identity-step-icon { flex-basis: calc(22 * var(--desktop-unit)); width: calc(22 * var(--desktop-unit)); height: calc(22 * var(--desktop-unit)); }
+  .home-editorial .identity-step p { margin-top: calc(10 * var(--desktop-unit)); font-size: clamp(14px, calc(14 * var(--desktop-unit)), 20px); line-height: 1.65; }
+
+  /* Project previews and the profile use the same scale as the opening. */
+  .home-editorial .featured-heading { padding-bottom: calc(24 * var(--desktop-unit)); }
+  .home-editorial .featured-heading h2,
+  .home-editorial .profile-portrait h2,
+  [data-page] .page-heading .page-title,
+  .contact-heading h2 { font-size: calc(30 * var(--desktop-unit)); }
+  .home-editorial .featured-heading .section-description,
+  .home-editorial .profile-portrait .section-description,
+  .page-heading .page-lead { margin-top: calc(12 * var(--desktop-unit)); font-size: calc(16 * var(--desktop-unit)); }
+  .home-editorial .featured-index { gap: calc(4 * var(--desktop-unit)); padding-block: calc(10 * var(--desktop-unit)); }
+  .home-editorial .featured-index [role="tab"] { gap: calc(10 * var(--desktop-unit)); padding: calc(10 * var(--desktop-unit)) calc(18 * var(--desktop-unit)); font-size: calc(16 * var(--desktop-unit)); }
+  .home-editorial .featured-index [role="tab"] span { font-size: calc(14 * var(--desktop-unit)); }
+  .home-editorial .featured-case { gap: calc(64 * var(--desktop-unit)); padding-block: calc(48 * var(--desktop-unit)) calc(64 * var(--desktop-unit)); }
+  .home-editorial .featured-case-context p { font-size: calc(18 * var(--desktop-unit)); }
+  .home-editorial .featured-case-context > span,
+  .home-editorial .featured-leader,
+  .home-editorial .featured-case-footer p { font-size: calc(14 * var(--desktop-unit)); }
+  .home-editorial .featured-case h3 { margin-top: calc(18 * var(--desktop-unit)); font-size: calc(35 * var(--desktop-unit)); }
+  .home-editorial .featured-case-intro { margin-top: calc(18 * var(--desktop-unit)); font-size: calc(16 * var(--desktop-unit)); }
+  .home-editorial .featured-reasoning { gap: calc(15 * var(--desktop-unit)); margin-top: calc(25 * var(--desktop-unit)); }
+  .home-editorial .featured-reasoning > div { grid-template-columns: calc(74 * var(--desktop-unit)) minmax(0, 1fr); gap: calc(16 * var(--desktop-unit)); }
+  .home-editorial .featured-reasoning dt { font-size: calc(14 * var(--desktop-unit)); }
+  .home-editorial .featured-reasoning dd { font-size: calc(16 * var(--desktop-unit)); }
+  .home-editorial .featured-award,
+  .home-editorial .featured-case-footer a { font-size: calc(15 * var(--desktop-unit)); }
+  .home-editorial .featured-case-footer { gap: calc(16 * var(--desktop-unit)); margin-top: calc(24 * var(--desktop-unit)); padding-top: calc(20 * var(--desktop-unit)); }
+  .home-editorial .featured-case-footer a { min-height: calc(44 * var(--desktop-unit)); padding: calc(8 * var(--desktop-unit)) calc(14 * var(--desktop-unit)); }
+  .home-editorial .section-end .arrow-link { font-size: calc(16 * var(--desktop-unit)); }
+  .home-editorial .profile-section { grid-template-columns: minmax(0, .85fr) minmax(0, 1.75fr); gap: calc(80 * var(--desktop-unit)); }
+  .home-editorial .profile-content { padding-top: calc(106 * var(--desktop-unit)); }
+  .home-editorial .profile-content .profile-slogan { font-size: calc(30 * var(--desktop-unit)); }
+  .home-editorial .profile-intro { font-size: calc(16 * var(--desktop-unit)); margin-top: calc(20 * var(--desktop-unit)); }
+  .home-editorial .profile-facts { column-gap: calc(30 * var(--desktop-unit)); margin-top: calc(36 * var(--desktop-unit)); }
+  .home-editorial .profile-facts > div { grid-template-columns: calc(60 * var(--desktop-unit)) minmax(0, 1fr); gap: calc(16 * var(--desktop-unit)); padding-block: calc(18 * var(--desktop-unit)); font-size: calc(16 * var(--desktop-unit)); }
+  .home-editorial .profile-facts dt,
+  .home-editorial .profile-facts dd small,
+  .home-editorial .attitudes-label,
+  .home-editorial .attitudes article p { font-size: clamp(14px, calc(14 * var(--desktop-unit)), 20px); }
+  .home-editorial .attitudes { grid-template-columns: calc(80 * var(--desktop-unit)) repeat(3, minmax(0, 1fr)); gap: calc(20 * var(--desktop-unit)); }
+  .home-editorial .attitudes h3 { font-size: calc(16 * var(--desktop-unit)); }
+
+  /* Shared route introductions, catalogue cards and profile records. */
+  [data-page="projects"] .page-intro,
+  .about-profile,
+  .moments-intro { padding-top: calc(56 * var(--desktop-unit)); }
+  [data-page="projects"] .page-intro { padding-bottom: calc(40 * var(--desktop-unit)); }
+  .filters button { font-size: calc(15 * var(--desktop-unit)); padding: calc(10 * var(--desktop-unit)) calc(18 * var(--desktop-unit)); }
+  .work-grid { gap: calc(32 * var(--desktop-unit)) calc(24 * var(--desktop-unit)); margin-top: calc(28 * var(--desktop-unit)); }
+  .project-card-body { padding: calc(22 * var(--desktop-unit)); }
+  .project-card--panel h3 { font-size: calc(19 * var(--desktop-unit)); }
+  .project-card--panel .project-card-description { font-size: calc(15 * var(--desktop-unit)); }
+  .project-card-introduction,
+  .project-card-award,
+  .project-card--panel .project-card-meta,
+  .project-card-tags > span { font-size: clamp(14px, calc(14 * var(--desktop-unit)), 20px); }
+  .about-profile .about-profile-grid { column-gap: calc(60 * var(--desktop-unit)); row-gap: calc(24 * var(--desktop-unit)); margin-top: calc(40 * var(--desktop-unit)); }
+  .about-profile-copy > .about-hero-intro,
+  .about-profile-copy .about-facts dd { font-size: calc(16 * var(--desktop-unit)); }
+  .about-profile-copy .about-facts dt,
+  .about-profile-copy .about-facts dd small { font-size: calc(14 * var(--desktop-unit)); }
+  .about-profile-copy .about-facts > div { padding-block: calc(16 * var(--desktop-unit)); }
+  .about-profile .document-button { min-height: calc(44 * var(--desktop-unit)); padding: calc(10 * var(--desktop-unit)) calc(16 * var(--desktop-unit)); font-size: calc(14 * var(--desktop-unit)); }
+  .about-section { margin-top: calc(140 * var(--desktop-unit)); }
+  .about-section-heading h2 { font-size: calc(30 * var(--desktop-unit)); }
+  .about-section-heading p,
+  .record-row,
+  .about-skills p,
+  .attitude-rows p { font-size: calc(16 * var(--desktop-unit)); }
+  .about-records h3,
+  .about-skills h3 { font-size: calc(22 * var(--desktop-unit)); }
+  .record-row { grid-template-columns: calc(125 * var(--desktop-unit)) minmax(0, 1fr); gap: calc(22 * var(--desktop-unit)); padding-block: calc(23 * var(--desktop-unit)); }
+  .record-row dt,
+  .record-row small { font-size: calc(14 * var(--desktop-unit)); }
+  .record-columns { gap: calc(64 * var(--desktop-unit)); }
+
+  /* Reading pages remain constrained; their text stays proportional to cards. */
+  .case-study-page .project-detail,
+  .project-detail { max-width: calc(1180 * var(--desktop-unit)); }
+  .project-detail .detail-toolbar { margin-bottom: calc(36 * var(--desktop-unit)); padding-bottom: calc(20 * var(--desktop-unit)); }
+  .project-detail .detail-toolbar a,
+  .project-detail .detail-toolbar button { font-size: calc(14 * var(--desktop-unit)); }
+  .project-detail .bridge-layout { grid-template-columns: calc(136 * var(--desktop-unit)) minmax(0, 1fr); gap: calc(56 * var(--desktop-unit)); }
+  .project-detail .section-index { top: calc(var(--header-height) + 24px); }
+  .project-detail .section-index button { font-size: calc(14 * var(--desktop-unit)); }
+  .project-detail .bridge-article h1 { font-size: calc(34 * var(--desktop-unit)); }
+  .project-detail .bridge-subtitle,
+  .project-detail .detail-subtitle { font-size: calc(18 * var(--desktop-unit)); }
+  .project-detail .bridge-section > h2 { font-size: calc(22 * var(--desktop-unit)); }
+  .project-detail .bridge-section h3 { font-size: calc(18 * var(--desktop-unit)); }
+  .project-detail .bridge-hero > .detail-lead,
+  .project-detail .bridge-section p,
+  .project-detail .bridge-section li,
+  .project-detail .detail-story p,
+  .project-detail .bridge-facts dd { font-size: calc(16 * var(--desktop-unit)); }
+  .project-detail .bridge-facts dt { font-size: calc(14 * var(--desktop-unit)); }
+
+  .moments-page { --thumb-step: calc(80 * var(--desktop-unit)); --thumb-width: calc(64 * var(--desktop-unit)); }
+  .moments-gallery-note,
+  .moments-story-body p { font-size: calc(17 * var(--desktop-unit)); }
+  .moments-toolbar,
+  .moments-toolbar button,
+  .moments-scroll-note { font-size: calc(15 * var(--desktop-unit)); }
+  .moments-page.is-reading .moment-photo { height: calc(48 * var(--desktop-unit)); }
+
+  .contact-section { column-gap: calc(80 * var(--desktop-unit)); }
+  .contact-heading > p,
+  .contact-form label,
+  .contact-form input,
+  .contact-form textarea { font-size: calc(16 * var(--desktop-unit)); }
+  .contact-form { padding: calc(28 * var(--desktop-unit)); }
+  .contact-form h3 { font-size: calc(20 * var(--desktop-unit)); }
+  #contact-form-note,
+  .contact-direct-links a,
+  .contact-submit { font-size: calc(14 * var(--desktop-unit)); }
+  .site-footer { --footer-meta-size: calc(14 * var(--desktop-unit)); margin-top: calc(90 * var(--desktop-unit)); }
+  .footer-grid { grid-template-columns: 1fr calc(170 * var(--desktop-unit)) calc(260 * var(--desktop-unit)); gap: calc(44 * var(--desktop-unit)); }
+  .site-footer .footer-intro .brand { font-size: calc(20 * var(--desktop-unit)) !important; }
+  .site-footer .footer-grid > div a { font-size: calc(14 * var(--desktop-unit)); }
+}
