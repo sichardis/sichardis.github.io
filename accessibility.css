@@ -21,7 +21,7 @@
 .moments-story-body h3,
 .moments-toolbar button:hover { color: var(--accent-ink); }
 
-/* Dark labels also remain readable on the original orange button fills. */
+/* Solid orange controls use white labels, including nested text and icons. */
 .document-button:is(:hover, :focus-visible),
 .document-button:is(:hover, :focus-visible)::after,
 .home-editorial .featured-index [role="tab"]:is(:hover, :focus-visible),
@@ -32,8 +32,14 @@
 .project-detail .experience-link:is(:hover, :focus-visible),
 .filters button[aria-pressed="true"],
 .filters button[aria-pressed="true"]:is(:hover, :focus-visible),
+.project-video-link:is(:hover, :focus-visible),
+.contact-submit:is(:hover, :focus-visible),
 .contact-cards a:is(:hover, :focus-visible),
-.contact-cards a:is(:hover, :focus-visible) .contact-label { color: #1a1a1a !important; }
+.contact-cards a:is(:hover, :focus-visible) .contact-label { color: #fff !important; }
+:is(.document-button, .home-editorial .featured-index [role="tab"],
+    .home-editorial .featured-case-footer a, .detail-pdf, .bridge-download,
+    .experience-link, .project-video-link, .contact-submit, .contact-cards a,
+    .solid-link):is(:hover, :focus-visible) :is(span, strong, small, em, svg) { color: #fff !important; }
 .contact-form :is(input, textarea):focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
 
 .home-editorial .hero-visual-meta .motion-toggle { flex: 0 0 auto; min-height: 36px; padding: 6px 12px; border: 1px solid #d8d8d8; border-radius: 6px; background: #fff; color: #444; font-size: 14px; line-height: 1.5; }
