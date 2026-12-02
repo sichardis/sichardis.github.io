@@ -1,0 +1,38 @@
+/* Keep Korean words together across pages, cards, controls and dialogs. */
+body {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+/* Replace the base paragraph rule that permitted breaks at every character. */
+p, dd {
+  overflow-wrap: break-word;
+}
+.attitudes article p {
+  word-break: keep-all;
+}
+
+/* Flex labels need a shrinkable text column, separate from their icons. */
+#process-navigation button > span:last-child {
+  min-width: 0;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+/* Distribute short titles over complete words rather than a dangling syllable. */
+h1, h2, h3, h4,
+.process-card > span {
+  text-wrap: balance;
+}
+
+/* Avoid splitting the footer sentence while allowing long contact addresses. */
+.site-footer .footer-intro .brand {
+  overflow-wrap: break-word;
+}
+.contact-direct-links a,
+.footer-grid [data-footer-contact],
+.detail-download-row > p > span {
+  overflow-wrap: anywhere;
+}
