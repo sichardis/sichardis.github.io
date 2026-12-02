@@ -2754,21 +2754,21 @@ function card(project, {featured = false, priority = 'auto', filterOrder} = {}) 
 // Home presents the reasoning and evidence; the full catalogue retains comparable cards.
 const featuredNotes = {
   chak: {
-    name: '착! (Chak!)', methods: '서비스 기획 · MVP 검증',
+    name: '착! (Chak!)',
     headline: ['작은 선행이', '다음 참여로 이어지도록'],
     decision: '미션 선택부터 기록과 공감까지 이어지는 참여 흐름 설계',
     evidence: '두 차례 시험 운영에서 선행 기록 각각 32건·54건 수집',
     period: '2026.09–12',
   },
   bridge: {
-    name: '브릿지 (Bridge)', methods: '사용자 조사 · 정보 구조',
+    name: '브릿지 (Bridge)',
     headline: ['수십 년의 경험이', '채용 시장에서 읽히도록'],
     decision: '대화로 경험을 정리하고 직무 맞춤 프로필로 전환',
     evidence: '사용자 조사부터 정보 구조·이용 흐름까지 기획서 완성',
     period: '2026.03–06',
   },
   korail: {
-    name: '코레일톡', methods: '사용성 테스트 · 아이트래킹',
+    name: '코레일톡',
     headline: ['예약한 승차권을', '헤매지 않고 찾도록'],
     decision: '분산된 예약 정보를 ‘나의 티켓’으로 통합',
     evidence: '참가자 5명의 2차 평가에서 예약 내역 확인 평균 6.4초',
@@ -2787,7 +2787,7 @@ function featuredCase(project) {
       <img src="${escape(project.cover)}" alt="${escape(note.name)} 프로젝트 대표 이미지" width="1920" height="1080" loading="lazy" decoding="async">
     </div>
     <div class="featured-case-copy">
-      <div class="featured-case-context"><p>${escape(note.name)}</p><span>${escape(note.methods)}</span></div>
+      <div class="featured-case-context"><p>${escape(note.name)}</p></div>
       <h3 id="case-title-${escape(project.id)}" tabindex="-1"><a href="${projectUrl(project.id)}">${note.headline.map(line => `<span>${escape(line)}</span>`).join('')}</a></h3>
       <p class="featured-case-intro">${escape(study.lead || project.lead)}</p>
       ${award ? `<p class="featured-award"><span class="project-award-trophy" aria-hidden="true">🏆</span>${escape(award)}</p>` : ''}
