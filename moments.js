@@ -55,24 +55,59 @@ const knotPositions = [[5.0, 86.0, -2.6], [12.5, 83.14, -13.2], [19.41, 73.73, -
 const photoOrder = [6,7,8,0,1,11,13,14,15,16,2,9,10,12,4,3,17,18,19,5];
 const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+// Wait for every decode, including on failure, before changing the group state.
+export async function prepareMomentImages(images) {
+  const results = await Promise.allSettled(images.map(image => image.decode()));
+  if (results.some(result => result.status === 'rejected')) throw new Error('Photo preparation failed');
+}
+
 export function initMoments(root) {
   const $ = selector => root.querySelector(selector);
   const photos = $('.moments-photos');
   const figure = $('.moments-selected');
   const hero = figure.querySelector('img');
   const story = $('.moments-story');
+  const loadingText = $('[data-moments-loading-text]');
+  const retry = $('[data-moments-retry]');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let currentId = null;
   let pendingSource = null;
   let flight = null;
   let frame = 0;
+  let selectionVersion = 0;
   const route = id => id ? `#/moments/${id}` : '#/moments';
+  root.dataset.photosState = 'loading';
+  photos.inert = true;
   photos.innerHTML = knotPositions.map(([x,y,rotation],index) => {
     const item = momentsData[photoOrder[index]];
-    return `<button class="moment-photo" type="button" data-moment="${item.id}" data-order="${photoOrder[index]}" style="--photo-x:${x}%;--photo-y:${y}%;--photo-turn:${rotation}deg;--photo-layer:${index + 1};--thumb-slot:${photoOrder[index]}" aria-label="${esc(item.project + ' · ' + item.title)}"><img src="./assets/optimized/${item.image}.webp" width="1050" height="700" alt="${esc(item.alt)}" decoding="async" style="object-position:${item.position || '50% 50%'}"><span>${esc(item.project)}</span></button>`;
+    return `<button class="moment-photo" type="button" data-moment="${item.id}" data-order="${photoOrder[index]}" style="--photo-x:${x}%;--photo-y:${y}%;--photo-turn:${rotation}deg;--photo-layer:${index + 1};--thumb-slot:${photoOrder[index]}" aria-label="${esc(item.project + ' · ' + item.title)}"><img src="./assets/optimized/moments/thumbs/${item.id}.webp" width="420" height="280" alt="${esc(item.alt)}" loading="eager" decoding="async" fetchpriority="low" style="object-position:${item.position || '50% 50%'}"><span>${esc(item.project)}</span></button>`;
   }).join('');
   const buttons = [...photos.querySelectorAll('button')];
+  const thumbnails = buttons.map(button => button.querySelector('img'));
   root.style.setProperty('--moment-count', momentsData.length);
+
+  async function preparePhotos(reload = false) {
+    root.dataset.photosState = 'loading';
+    photos.setAttribute('aria-busy', 'true');
+    photos.inert = true;
+    loadingText.textContent = '사진을 준비하고 있어요.';
+    retry.hidden = true;
+    if (reload) thumbnails.forEach(image => {
+      if (!image.complete || !image.naturalWidth) image.src = image.src.split('?')[0] + '?retry=' + Date.now();
+    });
+    try {
+      await prepareMomentImages(thumbnails);
+      root.dataset.photosState = 'ready';
+      photos.inert = false;
+    } catch {
+      root.dataset.photosState = 'error';
+      loadingText.textContent = '사진을 불러오지 못했어요.';
+      retry.hidden = false;
+    }
+    photos.setAttribute('aria-busy', 'false');
+  }
+  retry.addEventListener('click', () => preparePhotos(true));
+  preparePhotos();
 
   function cancelFlight() {
     cancelAnimationFrame(frame);
@@ -96,16 +131,19 @@ export function initMoments(root) {
     animation.finished.then(() => {if (flight !== image) return; hero.style.visibility=''; image.remove(); flight=null; onFinish?.();}).catch(()=>{});
   }
   function setRoute(id) {
+    thumbnails.forEach(image => { image.fetchPriority = 'high'; });
     const item = momentsData.find(record => record.id === id);
     const nextId = item?.id ?? null;
     if (nextId === currentId && root.dataset.initialized) return;
     root.dataset.initialized = 'true';
     const wasReading = Boolean(currentId);
+    const previousId = currentId;
     const source = pendingSource ?? (wasReading ? hero.getBoundingClientRect() : null);
     const previousSrc = hero.currentSrc || hero.src;
     pendingSource = null;
     cancelFlight();
     currentId = nextId;
+    const version = ++selectionVersion;
     root.classList.toggle('is-reading', Boolean(item));
     $('.moments-intro').hidden = Boolean(item);
     $('.moments-toolbar').hidden = !item;
@@ -118,7 +156,15 @@ export function initMoments(root) {
       button.setAttribute('aria-pressed',String(button.dataset.moment === nextId));
     });
     if (item) {
-      hero.src = `./assets/optimized/${item.image}.webp`; hero.alt = item.alt;
+      const thumbnail = buttons.find(button => button.dataset.moment === item.id).querySelector('img');
+      const previewSrc = thumbnail.currentSrc || thumbnail.src;
+      hero.src = previewSrc; hero.alt = item.alt;
+      // Keep the already prepared photo visible while its large version downloads.
+      const original = new Image();
+      original.src = `./assets/optimized/${item.image}.webp`;
+      original.decode().then(() => {
+        if (version === selectionVersion) hero.src = original.src;
+      }).catch(() => {});
       $('[data-moments-project]').textContent = `${item.project} · ${item.category}`;
       $('[data-moments-photo-title]').textContent = item.title;
       $('[data-moments-context]').textContent = `${momentsData.indexOf(item)+1} / ${momentsData.length} · ${item.project}`;
@@ -130,13 +176,13 @@ export function initMoments(root) {
         const step = parseFloat(getComputedStyle(root).getPropertyValue('--thumb-step'));
         const selectedLeft = Number(active.dataset.order) * step;
         photos.scrollTo({left:Math.max(0, selectedLeft - photos.clientWidth / 2 + step / 2),behavior:'instant'});
-        flyImage(source,hero.getBoundingClientRect(),hero.src);
+        flyImage(source,hero.getBoundingClientRect(),previewSrc);
       });
     } else {
       photos.scrollLeft = 0;
       $('[data-moments-status]').textContent = '사진들이 다시 경험의 매듭으로 모였습니다.';
       if (wasReading && source) {
-        const oldButton = buttons.find(button => button.querySelector('img').src === previousSrc);
+        const oldButton = buttons.find(button => button.dataset.moment === previousId);
         frame = requestAnimationFrame(() => {
           if (oldButton) flyImage(source,oldButton.querySelector('img').getBoundingClientRect(),previousSrc);
         });

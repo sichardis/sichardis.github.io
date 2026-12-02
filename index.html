@@ -20,8 +20,8 @@
   <link rel="stylesheet" href="./page-heading.css?v=profile-layout-20261202">
   <link rel="stylesheet" href="./detail-reading.css?v=experience-white-20261202">
   <link rel="stylesheet" href="./text-flow.css?v=word-wrap-20261202">
-  <link rel="stylesheet" href="./moments.css?v=photo-selected-scale-20261202">
-  <script defer src="./app.js?v=photo-hover-18-20261202"></script>
+  <link rel="stylesheet" href="./moments.css?v=photos-together-20261202">
+  <script defer src="./app.js?v=photos-together-20261202"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">본문으로 건너뛰기</a>
@@ -297,7 +297,7 @@
       <section class="about-attitude about-section container" aria-labelledby="about-attitude-title"><div class="about-section-heading"><h2 id="about-attitude-title">실마리에서 매듭으로</h2><p>문제를 발견하고 방향을 정할 때 지키려는 세 가지 태도입니다.</p></div><div class="attitude-rows"><article><span class="attitude-marker" aria-hidden="true"><span>01</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></span><h3>작은 불편의 이유를 묻는 세심함</h3><p>기획을 시작할 때 누가 어떤 상황에서 불편을 겪는지부터 살핍니다.<br>작은 불편도 이유를 짚어보며 어떤 문제를 먼저 해결할지 정합니다.</p></article><article><span class="attitude-marker" aria-hidden="true"><span>02</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4v5h-5M4 20v-5h5M5.7 9a7 7 0 0 1 11.6-3L20 9M4 15l2.7 3a7 7 0 0 0 11.6-3"/></svg></span><h3>근거에 따라 방향을 바꾸는 유연함</h3><p>처음 세운 가정도 조사 결과와 다를 수 있다고 생각합니다.<br>새로운 의견이나 근거를 발견하면 판단을 다시 검토하고 기획의 방향을 조정합니다.</p></article><article><span class="attitude-marker" aria-hidden="true"><span>03</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.3 2.3 4.7-4.6"/></svg></span><h3>우선순위를 정하고 결정하는 태도</h3><p>목표와 사용자 요구를 기준으로 먼저 해결할 문제를 고릅니다.<br>선택한 이유를 팀원들과 공유하고, 그 기준이 기능과 화면 설계에 반영되도록 합니다.</p></article></div></section>
     </div>
 
-    <div data-page="moments" class="moments-page" hidden>
+    <div data-page="moments" class="moments-page" data-photos-state="loading" hidden>
       <section class="moments-intro container" aria-labelledby="moments-title">
         <header class="page-heading"><h1 class="section-title page-title" id="moments-title"><span class="section-title-icon" aria-hidden="true"><img src="./assets/section-knot.svg" alt="" width="30" height="30"></span><span class="page-title-text">모아온 실마리</span></h1>
           <p class="page-lead"><span>함께 고민하고, 현장에서 부딪히며 모아온 장면들입니다.</span><span>사진 속 실마리를 하나씩 풀어보세요.</span></p>
@@ -307,6 +307,7 @@
         <div class="moments-toolbar" hidden><button type="button" data-moments-close>매듭으로 돌아가기</button><p data-moments-context></p></div>
         <div class="moments-stage">
           <div class="moments-photos" role="group" aria-label="경험 사진 선택"></div>
+          <div class="moments-loading" role="status" aria-live="polite"><p data-moments-loading-text>사진을 준비하고 있어요.</p><button type="button" data-moments-retry hidden>다시 불러오기</button></div>
           <figure class="moments-selected" hidden><img width="1050" height="700" alt=""><figcaption><span data-moments-project></span><h2 data-moments-photo-title></h2></figcaption></figure>
         </div>
         <div class="moments-gallery-note"><p>사진을 누르면 그 장면의 이야기가 펼쳐집니다.</p></div>
