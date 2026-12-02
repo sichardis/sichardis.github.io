@@ -79,8 +79,8 @@ const projects = [
     "question": "선행에 관심이 있어도 무엇부터 할지 떠올리기 어렵고, 실천한 일을 꾸준히 기록하는 데도 부담이 있었습니다.",
     "approach": "팀장으로서 팀원들과 참여 흐름과 서비스 구조를 설계하고, 웹앱 시험 운영 결과를 최종 프로토타입에 반영했습니다.",
     "outcome": "기록·재방문·공감 데이터를 검토해 그룹 스티커판과 캘린더, 월간 리포트를 반영한 최종 프로토타입을 설계했습니다. 이 프로젝트는 제33회 계원예술대학교 조형예술제에서 학과 우수작으로 선정됐습니다.",
-    "coverThumb": "./assets/optimized/cards/chak.webp",
-    "cover": "./assets/optimized/covers/chak.webp"
+    "coverThumb": "./assets/optimized/cards/chak-20261202.jpg",
+    "cover": "./assets/optimized/covers/chak-20261202.jpg"
   },
   {
     "id": "rocketfresh",
