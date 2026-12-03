@@ -2573,11 +2573,15 @@ const momentsData = [
   {"id": "freshman-orientation", "project": "신입생 OT", "profile": true, "image": "moments/freshman-orientation", "position": "35% 42%", "alt": "신입생 OT 스태프로 무대에서 프로그램을 안내하는 모습", "title": "처음 만나는 사람들에게 활동을 전하기", "category": "신입생 OT 스태프", "scene": "신입생 OT 스태프로 참여했습니다. 무대에서 프로그램을 안내하는 사진은 새로운 구성원들을 맞이한 활동의 한 장면입니다.", "clue": "처음 참여하는 사람에게는 익숙하지 않은 환경과 안내가 한꺼번에 주어집니다. 진행하는 사람의 관점뿐 아니라 처음 듣는 사람의 입장에서 전달할 내용을 살피는 일이 중요하다고 생각합니다.", "connection": "서비스의 첫 이용 흐름을 설계할 때도 사용자가 이미 알고 있을 것이라 가정하지 않고, 필요한 안내를 순서대로 정리하려고 합니다."},
   {"id": "chak-second-review", "project": "착!", "projectId": "chak", "image": "moments/chak-second-review", "alt": "착! 2차 심사에서 서비스 소개 화면을 띄우고 발표하는 모습", "title": "기획의 의도를 발표로 전하기", "category": "착! · 2차 심사", "scene": "착! 2차 심사에서 서비스의 의도와 구성을 발표했습니다. 선행이 서로에게 이어지는 순간을 서비스 소개 화면과 함께 설명한 장면입니다.", "clue": "프로젝트를 모르는 사람에게 설명하려면 세부 기능에 앞서 해결하려는 문제와 서비스의 방향을 전달해야 합니다. 발표 역시 기획의 흐름을 정리하는 과정이라고 생각합니다.", "connection": "문제와 근거, 제안한 방법이 연결되도록 내용을 구성하고, 선택한 이유를 이해할 수 있는 설명을 만들려고 합니다."},
 
+  { id:'chak-dalant-award', project:'착!', projectId:'chak', image:'moments/chak-dalant-award', position:'60% 58%', alt:'2026 달란트 창업경진대회 장려상 상장을 들고 남긴 수상 기념사진', title:'작은 선행의 아이디어가 수상으로', category:'달란트 창업경진대회 · 장려상',
+    scene:'착! 프로젝트로 2026 계원예술대학교 달란트 창업경진대회에서 장려상을 수상했습니다. 팀원들과 함께 준비한 서비스의 기획과 발표를 하나의 결과로 기록한 장면입니다.',
+    clue:'하나의 서비스를 제안하려면 좋은 아이디어뿐 아니라, 누구의 어떤 문제를 풀고 어떻게 참여를 이어갈지 설명할 수 있어야 합니다. 수상이라는 결과와 함께 그 과정에서 내린 선택들도 돌아보게 되었습니다.',
+    connection:'성과를 소개할 때 수상 사실에 더해 조사와 설계, 검증을 거쳐 방향을 구체화한 과정을 함께 전달하려고 합니다.' },
 ];
 
-// Eighteen unique photographs follow the original rope centreline in arc-length order.
-const knotPositions = [[5.0, 86.0, -2.6], [13.3, 81.99, -14.4], [20.66, 69.84, -23.96], [26.73, 52.09, -22.51], [33.69, 39.8, -11.35], [41.75, 39.58, 9.95], [49.8, 45.7, 9.61], [57.58, 44.43, -12.39], [64.6, 36.35, -12.71], [68.85, 40.02, -1.41], [66.67, 54.05, -2.99], [60.6, 54.8, -9.33], [58.98, 41.89, 3.81], [64.1, 39.62, 13.84], [72.03, 41.18, -9.51], [79.54, 31.68, -22.53], [86.79, 18.98, -19.71], [95.0, 15.33, 3.5]];
-const photoOrder = [5, 6, 7, 0, 1, 11, 12, 13, 14, 2, 8, 9, 10, 3, 15, 16, 17, 4];
+// Photographs follow the original rope centreline in arc-length order.
+const knotPositions = [[5.0, 86.0, -2.6], [13.3, 81.99, -14.4], [20.66, 69.84, -23.96], [26.73, 52.09, -22.51], [33.69, 39.8, -11.35], [41.75, 39.58, 9.95], [49.8, 45.7, 9.61], [57.58, 44.43, -12.39], [64.6, 36.35, -12.71], [68.85, 40.02, -1.41], [66.67, 54.05, -2.99], [60.6, 54.8, -9.33], [58.98, 41.89, 3.81], [64.1, 39.62, 13.84], [72.03, 41.18, -9.51], [79.54, 31.68, -22.53], [86.79, 18.98, -19.71], [90.9, 17.15, -8.1], [95.0, 15.33, 3.5]];
+const photoOrder = [5, 6, 7, 0, 1, 11, 12, 13, 14, 2, 8, 9, 10, 3, 15, 16, 17, 18, 4];
 const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // Wait for every decode, including on failure, before changing the group state.
@@ -2698,9 +2702,13 @@ function initMoments(root) {
       frame = requestAnimationFrame(() => {
         // Route scrolling is synchronous; measure the destination afterwards.
         const active = buttons.find(button => button.dataset.moment === item.id);
-        const step = parseFloat(getComputedStyle(root).getPropertyValue('--thumb-step'));
-        const selectedLeft = Number(active.dataset.order) * step;
-        photos.scrollTo({left:Math.max(0, selectedLeft - photos.clientWidth / 2 + step / 2),behavior:'instant'});
+        const revealSelection = () => {
+          if (version !== selectionVersion) return;
+          photos.scrollTo({left:Math.max(0, active.offsetLeft - photos.clientWidth / 2),behavior:'instant'});
+        };
+        revealSelection();
+        // Position transitions can change the scroll range after the first frame.
+        Promise.allSettled(active.getAnimations().map(animation => animation.finished)).then(revealSelection);
         flyImage(source,hero.getBoundingClientRect(),previewSrc);
       });
     } else {
