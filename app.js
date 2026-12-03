@@ -2676,8 +2676,17 @@ for (const id of ['chak','lotte','bluedog','rocketfresh','kaywon']) {
   const storyboard = caseStudies[storyboardId];
   allProjects.push({...original, pdf:null, detail:null, question:'', approach:'', outcome:'', ...storyboard, id:storyboardId, title:storyboard?.title || `[${original.title}] 화면설계서`, documentType:'storyboard', award:null, pending:!storyboard?.pdf && !storyboard?.pdfParts});
 }
+allProjects.push({
+  id: 'portfolio-storyboard',
+  title: '[포트폴리오] 화면설계서',
+  subtitle: '포트폴리오 웹사이트 화면 설계',
+  lead: '화면설계서 자료를 추가할 예정입니다.',
+  word: 'Portfolio',
+  documentType: 'storyboard',
+  cardOnly: true,
+});
 const projects = allProjects.filter(project => !project.hidden);
-const documentOrder = ['chak','bridge','korail','bluedog','lotte','rocketfresh','kaywon','chak-storyboard','lotte-storyboard','bluedog-storyboard','rocketfresh-storyboard','kaywon-storyboard'];
+const documentOrder = ['chak','bridge','korail','bluedog','lotte','rocketfresh','kaywon','chak-storyboard','lotte-storyboard','bluedog-storyboard','rocketfresh-storyboard','kaywon-storyboard','portfolio-storyboard'];
 projects.sort((a,b)=>documentOrder.indexOf(a.id)-documentOrder.indexOf(b.id));
 const filters = [['all','전체'],['featured','대표'],['plan','기획서'],['report','보고서'],['proposal','제안서'],['storyboard','화면설계서']];
 let listScroll = 0;
@@ -2738,7 +2747,8 @@ function card(project, {featured = false, priority = 'auto', filterOrder} = {}) 
     const icon = kind => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${kind === 'calendar'
       ? '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18"/>'
       : '<circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-17a3 3 0 0 1 0 6m3 11v-3a6 6 0 0 0-2-4"/>'}</svg>`;
-    return `<article class="project-card project-card--panel"${animationStyle}><a class="project-card-link" href="${projectUrl(project.id)}">
+    const cardTag = project.cardOnly ? 'div' : 'a';
+    return `<article class="project-card project-card--panel"${animationStyle}><${cardTag} class="project-card-link"${project.cardOnly ? '' : ` href="${projectUrl(project.id)}"`}>
       <div class="project-image">${image}</div>
       <div class="project-card-body">
         <div class="project-card-tags">${tags.map(tag => `<span>${escape(tag)}</span>`).join('')}</div>
@@ -2746,9 +2756,9 @@ function card(project, {featured = false, priority = 'auto', filterOrder} = {}) 
         <p class="project-card-description">${description}</p>
         <p class="project-card-introduction">${escape(introduction)}</p>
         ${award ? `<p class="project-card-award"><span class="project-award-trophy" aria-hidden="true">🏆</span><span>${escape(award)}</span></p>` : ''}
-        <div class="project-card-meta">${date ? `<span>${icon('calendar')}<span>${escape(date)}</span></span>` : ''}${team ? `<span>${icon('team')}<span>${escape(team)}</span></span>` : ''}</div>
+        <div class="project-card-meta">${project.cardOnly ? '<span>자료 준비 중</span>' : ''}${date ? `<span>${icon('calendar')}<span>${escape(date)}</span></span>` : ''}${team ? `<span>${icon('team')}<span>${escape(team)}</span></span>` : ''}</div>
       </div>
-    </a></article>`;
+    </${cardTag}></article>`;
 }
 
 // Home presents the reasoning and evidence; the full catalogue retains comparable cards.
