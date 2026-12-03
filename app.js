@@ -12,6 +12,7 @@ const projects = [
       "title": "제32회 커뮤니케이션디자인 국제어워드 디지털미디어디자인 부문 특별상 수상"
     },
     "title": "브릿지 (Bridge)",
+    "course": "디지털 콘텐츠 제작",
     "subtitle": "시니어의 경험을 직무 언어로 번역하는 커리어 브랜딩 서비스",
     "year": "2026",
     "period": "2026.03.03–2026.06.09",
@@ -30,6 +31,7 @@ const projects = [
   {
     "id": "bluedog",
     "title": "블루독",
+    "course": "프로젝트 기획",
     "subtitle": "과천 지역사회 은퇴견 보호 서비스",
     "year": "2026",
     "type": "서비스 기획",
@@ -47,6 +49,7 @@ const projects = [
   {
     "id": "korail",
     "title": "코레일톡",
+    "course": "미디어프로토타이핑",
     "subtitle": "예약 내역 탐색 혼란 개선",
     "year": "2026",
     "type": "UX 개선",
@@ -87,6 +90,7 @@ const projects = [
     "coverThumb": "./assets/optimized/cards/rocketfresh.webp",
     "cover": "./assets/optimized/covers/rocketfresh.webp",
     "title": "로켓프레시",
+    "course": "콘텐츠 기획",
     "subtitle": "메인페이지 UX 리뉴얼 제안",
     "year": "2025",
     "type": "UX 개선 · 1학년 작업",
@@ -104,6 +108,7 @@ const projects = [
     "coverThumb": "./assets/optimized/cards/kaywon.webp",
     "cover": "./assets/optimized/covers/kaywon.webp",
     "title": "계원예술대학교 웹사이트",
+    "course": "콘텐츠 기획",
     "subtitle": "웹사이트 UX 리뉴얼 제안",
     "year": "2025",
     "type": "UX 개선 · 1학년 작업",
@@ -2940,7 +2945,7 @@ function setProjectFilter(filter) {
 function detailHero(project) {
   const coverClass = project.documentType === 'storyboard' ? 'detail-cover storyboard-cover' : 'detail-cover';
   const isStoryboard = project.documentType === 'storyboard';
-  const detailType = isStoryboard ? '화면설계' : project.id === 'chak' ? project.type.replace(' · 진행 중', '') : project.type;
+  const detailType = project.course || (isStoryboard ? '화면설계' : project.id === 'chak' ? project.type.replace(' · 진행 중', '') : project.type);
   return `
     <div class="detail-heading"><p class="eyebrow">${[project.year,detailType].filter(Boolean).map(escape).join(' <span class="detail-meta-divider">|</span> ')}</p><h1 id="detail-title">${escape(project.title)}</h1><p class="detail-subtitle">${escape(project.subtitle)}</p></div>
     <p class="detail-lead">${escape(project.lead)}</p>
