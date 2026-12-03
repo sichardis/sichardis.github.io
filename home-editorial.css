@@ -261,7 +261,7 @@
 .home-editorial .featured-case-footer p { display: flex; gap: 20px; color: #777; font-size: 13px; line-height: 1.5; }
 .home-editorial .featured-case-footer a { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 13px; border: 1px solid #dedad6; border-radius: 6px; font-size: 14px; line-height: 1.5; transition: background 180ms ease, color 180ms ease, border-color 180ms ease; }
 .home-editorial .featured-case-footer a:is(:hover, :focus-visible) { background: var(--accent); border-color: var(--accent); color: #fff; }
-.home-editorial .featured-section .section-end { margin-top: 0; padding-top: 26px; border-top: 1px solid var(--home-rule); }
+.home-editorial .featured-section .section-end { margin-top: 0; padding-top: 26px; border-top: 0; }
 
 @media (min-width: 901px) and (max-height: 800px) {
   .home-editorial .identity-hero { padding-block: 20px 0; }
