@@ -59,7 +59,8 @@ export const projects = [
   {
     "id": "chak",
     "award": {
-      "title": "제33회 계원예술대학교 조형예술제 학과 우수작 선정"
+      "title": "제33회 계원예술대학교 조형예술제 학과 우수작 선정",
+      "additionalTitles": ["2026 계원예술대학교 달란트 창업경진대회 장려상"]
     },
     "title": "착!",
     "subtitle": "일상 속 선행을 발견하는 선행 챌린지 서비스",

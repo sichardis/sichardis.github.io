@@ -20,7 +20,7 @@ export function detailIndexButtons(projectId, hasTeamPhotos = true, hasExperienc
 
 export function awardMarkup(award, escape) {
   if (!award) return '';
-  return `<p class="summary-award" aria-label="수상 내역"><span class="project-award-trophy" aria-hidden="true">🏆</span><span>${escape(award.title)}</span></p>`;
+  return [award.title, ...(award.additionalTitles || [])].map(title => `<p class="summary-award" aria-label="수상 내역"><span class="project-award-trophy" aria-hidden="true">🏆</span><span>${escape(title)}</span></p>`).join('');
 }
 
 export function summaryMarkup(project, escape) {
