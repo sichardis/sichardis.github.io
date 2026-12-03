@@ -2054,7 +2054,7 @@ const { summaryMarkup, processCardsMarkup, pdfDownloadMarkup, projectExperienceM
 // Sources: the published Chak plan (pp. 3–17, 20) and screen specification.
 // Keep exploratory findings, observed operations and untested final designs distinct.
 function chakDetailMarkup(project, hero, escape) {
-  const nav = [['summary','요약'],['background','실마리 찾기'],['design','실을 엮기'],['result','매듭 짓기'],['contribution','기여'],['process','과정 자료'],['experience','체험하기'],['team-photos','팀 활동 사진']];
+  const nav = [['summary','요약'],['background','실마리 찾기'],['design','실을 엮기'],['result','매듭 짓기'],['contribution','기여'],['process','전체 과정'],['experience','체험하기'],['team-photos','팀 활동 사진']];
   const source = text => `<p class="chak-source">${text}</p>`;
   const decisions = [
     ['시작의 망설임', '무엇을 할지 막막하고, 상대에게 부담이 될까 걱정했습니다.', '지금 할 수 있는 작은 미션을 제안하고 사용자가 직접 선택하게 했습니다.', '미션 선택 · 자발적 참여'],
@@ -2124,7 +2124,7 @@ function chakDetailMarkup(project, hero, escape) {
       </section>
 
       <section id="chak-contribution" class="bridge-section" tabindex="-1"><h2>프로젝트에서 맡은 역할</h2><p>6인 팀에서 서비스 기획을 총괄하고 화면설계서와 발표 자료를 작성했습니다. 아이디어 제안과 사용성 검증은 팀원들과 함께 진행했습니다.</p><div class="chak-role-grid"><div><h3>담당한 업무</h3><ul>${project.contributions.slice(0,3).map(text=>`<li>${escape(text)}</li>`).join('')}</ul></div><div><h3>팀원과 공동으로 진행</h3><ul>${project.contributions.slice(3).map(text=>`<li>${escape(text)}</li>`).join('')}</ul></div></div></section>
-      <section id="chak-process" class="bridge-section" tabindex="-1"><h2>과정 자료 자세히 보기</h2><p>조사부터 운영·개선·전시 기획까지의 원본 화면과 설명을 확인할 수 있습니다.</p><div class="process-grid">${processCardsMarkup(project,escape)}</div>${pdfDownloadMarkup(project,escape)}</section>
+      <section id="chak-process" class="bridge-section" tabindex="-1"><h2>전체 과정</h2><p>조사부터 운영·개선·전시 기획까지의 원본 화면과 설명을 확인할 수 있습니다.</p><div class="process-grid">${processCardsMarkup(project,escape)}</div>${pdfDownloadMarkup(project,escape)}</section>
       ${projectExperienceMarkup(project,escape)}
       ${teamPhotosMarkup(project.id,project.teamPhotos,escape)}
     </article>
