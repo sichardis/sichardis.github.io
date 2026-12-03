@@ -1,7 +1,7 @@
 import { projects as sourceProjects, featuredIds } from './data.js?v=project-awards';
 import { bridgeMarkup, steps as bridgeSteps } from './bridge.js?v=unified-trophy-20261124';
 import { caseStudies } from './case-studies.js?v=storyboard-authors-20261118';
-import { caseStudyMarkup, caseProcessMarkup } from './case-study.js?v=unified-trophy-20261124';
+import { caseStudyMarkup, caseProcessMarkup, awardMarkup } from './case-study.js?v=unified-trophy-20261124';
 import { chakDetailMarkup } from './chak-detail.js';
 import { contactConfig } from './contact-config.js';
 import { initContactForm } from './contact.js';
@@ -95,7 +95,6 @@ function card(project, {featured = false, priority = 'auto', filterOrder} = {}) 
     const tags = [featuredIds.includes(project.id) ? '대표' : '', documentLabel, ...methods].filter(Boolean);
     const team = study.team || (project.id === 'bridge' ? '3인' : '');
     const introduction = study.lead || project.lead;
-    const award = project.award?.shortTitle ?? project.award?.title;
     const icon = kind => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${kind === 'calendar'
       ? '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18"/>'
       : '<circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-17a3 3 0 0 1 0 6m3 11v-3a6 6 0 0 0-2-4"/>'}</svg>`;
@@ -107,7 +106,7 @@ function card(project, {featured = false, priority = 'auto', filterOrder} = {}) 
         <h3>${escape(title)}</h3>
         <p class="project-card-description">${description}</p>
         <p class="project-card-introduction">${escape(introduction)}</p>
-        ${award ? `<p class="project-card-award"><span class="project-award-trophy" aria-hidden="true">🏆</span><span>${escape(award)}</span></p>` : ''}
+        ${project.award ? `<div class="project-card-awards">${awardMarkup(project.award, escape, 'project-card-award')}</div>` : ''}
         <div class="project-card-meta">${project.cardOnly ? '<span>자료 준비 중</span>' : ''}${date ? `<span>${icon('calendar')}<span>${escape(date)}</span></span>` : ''}${team ? `<span>${icon('team')}<span>${escape(team)}</span></span>` : ''}</div>
       </div>
     </${cardTag}></article>`;
@@ -142,7 +141,6 @@ function featuredCase(project) {
   const study = caseStudies[project.id] || {};
   const role = study.role || project.role;
   const leader = role.includes('팀장');
-  const award = project.award?.shortTitle ?? project.award?.title;
   const team = study.team || (project.id === 'bridge' ? '3인' : '');
   return `<article class="featured-case featured-case--${escape(project.id)}" id="case-${escape(project.id)}" role="tabpanel" aria-labelledby="featured-tab-${escape(project.id)}">
     <div class="featured-case-visual">
@@ -152,7 +150,7 @@ function featuredCase(project) {
       <div class="featured-case-context"><p>${escape(note.name)}</p></div>
       <h3 id="case-title-${escape(project.id)}" tabindex="-1"><a href="${projectUrl(project.id)}">${note.headline.map(line => `<span>${escape(line)}</span>`).join('')}</a></h3>
       <p class="featured-case-intro">${escape(study.lead || project.lead)}</p>
-      ${award ? `<p class="featured-award"><span class="project-award-trophy" aria-hidden="true">🏆</span>${escape(award)}</p>` : ''}
+      ${project.award ? `<div class="featured-awards">${awardMarkup(project.award, escape, 'featured-award')}</div>` : ''}
       <dl class="featured-reasoning">
         <div><dt>담당 역할</dt><dd>${leader ? '<span class="featured-leader">팀장</span>' : ''}${escape(role.replace('팀장 · ', ''))}</dd></div>
         <div><dt>핵심 선택</dt><dd>${escape(note.decision)}</dd></div>
@@ -202,7 +200,7 @@ function detailHero(project) {
   const isStoryboard = project.documentType === 'storyboard';
   const detailType = isStoryboard ? '화면설계' : project.id === 'chak' ? project.type.replace(' · 진행 중', '') : project.type;
   return `
-    <div class="detail-heading"><p class="eyebrow">${escape([project.year,detailType].filter(Boolean).join(' / '))}</p><h1 id="detail-title">${escape(project.title)}</h1><p class="detail-subtitle">${escape(project.subtitle)}</p></div>
+    <div class="detail-heading"><p class="eyebrow">${escape([project.year,detailType].filter(Boolean).join(' | '))}</p><h1 id="detail-title">${escape(project.title)}</h1><p class="detail-subtitle">${escape(project.subtitle)}</p></div>
     <p class="detail-lead">${escape(project.lead)}</p>
     ${project.cover ? `<img class="${coverClass}" src="${escape(project.cover)}" alt="${escape(project.title)} 프로젝트 표지" width="1920" height="1080" fetchpriority="high" decoding="async">` : ''}`;
 }

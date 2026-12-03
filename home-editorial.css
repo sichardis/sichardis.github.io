@@ -254,7 +254,8 @@
   font-weight: 600;
   line-height: 1.5;
 }
-.home-editorial .featured-award { display: flex; align-items: center; gap: 9px; margin-top: 20px; color: var(--accent); font-size: 14px; font-weight: 600; line-height: 1.5; }
+.home-editorial .featured-awards { display: grid; gap: 10px; margin-top: 20px; }
+.home-editorial .featured-award { display: flex; align-items: flex-start; gap: 9px; margin: 0; color: var(--accent); font-size: 14px; font-weight: 600; line-height: 1.5; }
 .home-editorial .featured-award .project-award-trophy { font-size: 22px; }
 .home-editorial .featured-case-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--home-rule); }
 .home-editorial .featured-case-footer p { display: flex; gap: 20px; color: #777; font-size: 13px; line-height: 1.5; }

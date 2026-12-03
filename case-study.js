@@ -18,9 +18,9 @@ export function detailIndexButtons(projectId, hasTeamPhotos = true, hasExperienc
     `<button type="button" data-section="${projectId}-${key}">${projectId.endsWith('-storyboard') ? storyboardLabels[key] || label : label}</button>`).join('');
 }
 
-export function awardMarkup(award, escape) {
+export function awardMarkup(award, escape, className = 'summary-award') {
   if (!award) return '';
-  return [award.title, ...(award.additionalTitles || [])].map(title => `<p class="summary-award" aria-label="수상 내역"><span class="project-award-trophy" aria-hidden="true">🏆</span><span>${escape(title)}</span></p>`).join('');
+  return [award.title, ...(award.additionalTitles || [])].map(title => `<p class="${className}" aria-label="수상 내역"><span class="project-award-trophy" aria-hidden="true">🏆</span><span>${escape(title)}</span></p>`).join('');
 }
 
 export function summaryMarkup(project, escape) {
