@@ -88,18 +88,22 @@ export function projectVideoMarkup(project, escape) {
   return `<section id="${escape(project.id)}-video" class="bridge-section project-video" tabindex="-1"><h2>서비스 소개 영상</h2><div class="project-video-card"><h3>${escape(project.video.title)}</h3><p>${escape(project.video.description)}</p><a class="project-video-link" href="${escape(project.video.url)}" target="_blank" rel="noopener noreferrer">소개 영상 보기<span class="sr-only"> (YouTube, 새 탭)</span></a><small>YouTube에서 새 탭으로 열립니다.</small></div></section>`;
 }
 
+export function processCardsMarkup(project, escape) {
+  return project.steps.map((step, i) => {
+    const label = `${String(i + 1).padStart(2, '0')} ${escape(step.title)}`;
+    return `<button type="button" class="process-card" data-process="${i}" aria-label="${label} 상세 보기">
+      ${processMedia(step, escape, {loading:'lazy', placeholder:project.processImagePlaceholder})}<span>${label}</span>
+    </button>`;
+  }).join('');
+}
+
 export function caseStudyMarkup(project, hero, escape) {
   const hasTeamPhotos = project.documentType !== 'storyboard'
     && !['bridge', 'korail'].includes(project.id)
     && Boolean(project.teamPhotos?.some(photo => photo.src?.trim()));
   const label = key => project.documentType === 'storyboard' ? storyboardLabels[key] : sectionLabels.find(([id]) => id === key)[1];
   const sectionId = key => `${project.id}-${key}`;
-  const cards = project.steps.map((step, i) => {
-    const label = `${String(i + 1).padStart(2, '0')} ${escape(step.title)}`;
-    return `<button type="button" class="process-card" data-process="${i}" aria-label="${label} 상세 보기">
-      ${processMedia(step, escape, {loading:'lazy', placeholder:project.processImagePlaceholder})}<span>${label}</span>
-    </button>`;
-  }).join('');
+  const cards = processCardsMarkup(project, escape);
   const paragraphs = items => items.map(item => `<p>${escape(item)}</p>`).join('');
 
   const result = `<section id="${sectionId('result')}" class="bridge-section case-copy" tabindex="-1">

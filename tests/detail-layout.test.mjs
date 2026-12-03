@@ -5,6 +5,7 @@ import {caseStudies} from '../case-studies.js';
 import {pdfDocuments} from '../pdf-documents.js';
 import {caseStudyMarkup, pdfDownloadMarkup} from '../case-study.js';
 import {bridgeMarkup} from '../bridge.js';
+import {chakDetailMarkup} from '../chak-detail.js';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 const project = id => ({
@@ -18,7 +19,7 @@ const project = id => ({
 for (const id of Object.keys(pdfDocuments)) {
   test(`${id}: one overview and one lower download action`, () => {
     const p = project(id);
-    const html = id === 'bridge' ? bridgeMarkup('hero', p, escape) : caseStudyMarkup(p, 'hero', escape);
+    const html = id === 'bridge' ? bridgeMarkup('hero', p, escape) : id === 'chak' ? chakDetailMarkup(p, 'hero', escape) : caseStudyMarkup(p, 'hero', escape);
     assert.equal((html.match(/class="summary-facts"/g) || []).length, 1);
     assert.equal((html.match(/class="detail-download-row"/g) || []).length, 1);
     assert.equal((html.match(/>PDF 다운로드</g) || []).length, 1);
@@ -48,4 +49,15 @@ test('screen design document authors and PDF page guidance remain visible', () =
 
 test('projects without an available PDF do not show a download action', () => {
   assert.equal(pdfDownloadMarkup({}, escape), '');
+});
+
+test('Chak story navigation and evidence controls resolve to available sections and process steps', () => {
+  const p = project('chak');
+  const html = chakDetailMarkup(p, 'hero', escape);
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const [,target] of html.matchAll(/data-section="([^"]+)"/g)) assert(ids.includes(target), target);
+  for (const [,index] of html.matchAll(/data-process="(\d+)"/g)) assert(p.steps[Number(index)], index);
+  assert(html.includes('2026 계원예술대학교 달란트 창업경진대회 장려상'));
+  assert.doesNotMatch(html, /15\.1%/);
 });
