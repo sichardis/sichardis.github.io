@@ -2477,8 +2477,16 @@ const momentsData = [
 
 ];
 
-// Eighteen unique photographs follow the original rope centreline in arc-length order.
-const knotPositions = [[5.0, 86.0, -2.6], [13.3, 81.99, -14.4], [20.66, 69.84, -23.96], [26.73, 52.09, -22.51], [33.69, 39.8, -11.35], [41.75, 39.58, 9.95], [49.8, 45.7, 9.61], [57.58, 44.43, -12.39], [64.6, 36.35, -12.71], [68.85, 40.02, -1.41], [66.67, 54.05, -2.99], [60.6, 54.8, -9.33], [58.98, 41.89, 3.81], [64.1, 39.62, 13.84], [72.03, 41.18, -9.51], [79.54, 31.68, -22.53], [86.79, 18.98, -19.71], [95.0, 15.33, 3.5]];
+// A wider open knot gives every photograph room while keeping one continuous thread.
+const knotPath = 'M50 350 C170 350 270 150 420 90 C560 5 750 95 735 280 C725 440 530 455 450 330 C365 195 520 130 650 210 C790 330 885 260 950 70';
+const knotPositions = [
+  [5,70,-7,.94], [16.02,60.13,5,1.05], [24.99,43.37,-6,.92],
+  [34.08,27.2,7,1.07], [44.71,15.19,-3,.98], [56.72,12.07,6,1.08],
+  [67.62,22.73,-8,.94], [74.5,43,4,.92], [74,73,-5,.94],
+  [62.59,82.15,7,1.08], [50.83,77.49,-4,.97], [43.23,58.82,6,1.04],
+  [46.94,37.88,-7,.94], [56.5,35.5,5,.98], [65.5,47,-4,.94],
+  [81.2,52.66,7,.95], [90.02,36.24,-5,1.04], [95,14,3,.92],
+];
 const photoOrder = [5, 6, 7, 0, 1, 11, 12, 13, 14, 2, 8, 9, 10, 3, 15, 16, 17, 4];
 const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -2505,9 +2513,9 @@ function initMoments(root) {
   const route = id => id ? `#/moments/${id}` : '#/moments';
   root.dataset.photosState = 'loading';
   photos.inert = true;
-  photos.innerHTML = knotPositions.map(([x,y,rotation],index) => {
+  photos.innerHTML = `<svg class="moments-knot-thread" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><path d="${knotPath}"/><path class="moments-thread-crossing" d="M650 210 C700 253 746 272 790 270"/><path d="M650 210 C700 253 746 272 790 270"/></svg>` + knotPositions.map(([x,y,rotation,size],index) => {
     const item = momentsData[photoOrder[index]];
-    return `<button class="moment-photo" type="button" data-moment="${item.id}" data-order="${photoOrder[index]}" style="--photo-x:${x}%;--photo-y:${y}%;--photo-turn:${rotation}deg;--photo-layer:${index + 1};--thumb-slot:${photoOrder[index]}" aria-label="${esc(item.project + ' · ' + item.title)}"><img src="./assets/optimized/moments/thumbs/${item.id}.webp" width="420" height="280" alt="${esc(item.alt)}" loading="eager" decoding="async" fetchpriority="low" style="object-position:${item.position || '50% 50%'}"><span>${esc(item.project)}</span></button>`;
+    return `<button class="moment-photo" type="button" data-moment="${item.id}" data-order="${photoOrder[index]}" style="--photo-x:${x}%;--photo-y:${y}%;--photo-turn:${rotation}deg;--photo-size:${size};--photo-layer:${index + 1};--thumb-slot:${photoOrder[index]}" aria-label="${esc(item.project + ' · ' + item.title)}"><img src="./assets/optimized/moments/thumbs/${item.id}.webp" width="420" height="280" alt="${esc(item.alt)}" loading="eager" decoding="async" fetchpriority="low" style="object-position:${item.position || '50% 50%'}"><span>${esc(item.project)}</span></button>`;
   }).join('');
   const buttons = [...photos.querySelectorAll('button')];
   const thumbnails = buttons.map(button => button.querySelector('img'));
