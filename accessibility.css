@@ -42,9 +42,6 @@
     .solid-link):is(:hover, :focus-visible) :is(span, strong, small, em, svg) { color: #fff !important; }
 .contact-form :is(input, textarea):focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
 
-.home-editorial .hero-visual-meta .motion-toggle { flex: 0 0 auto; min-height: 36px; padding: 6px 12px; border: 1px solid #d8d8d8; border-radius: 6px; background: #fff; color: #444; font-size: 14px; line-height: 1.5; }
-.home-editorial .hero-visual-meta .motion-toggle:hover { background: #fff1e3; color: var(--accent-ink); }
-.home-editorial .hero-visual-meta .motion-toggle:disabled { color: #666; cursor: default; }
 .experience-copy .experience-scope { padding: 16px; border-left: 2px solid var(--accent); background: #fff8f1; font-size: 15px; }
 .experience-scope strong { display: block; margin-bottom: 6px; color: #333; }
 .experience-scenario { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 24px; padding-inline-start: 22px; color: #444; font-size: 14px; line-height: 1.7; }
@@ -56,7 +53,6 @@
 .project-video-link:is(:hover, :focus-visible) { background: var(--accent); }
 .project-video-card small { display: block; margin-top: 10px; font-size: 14px; color: #666; }
 @media (min-width: 1100px) {
-  .home-editorial .hero-visual-meta .motion-toggle { font-size: calc(14 * var(--desktop-unit)); min-height: calc(36 * var(--desktop-unit)); }
   .experience-copy .experience-scope { font-size: calc(15 * var(--desktop-unit)); }
   .experience-scenario { font-size: calc(14 * var(--desktop-unit)); }
   .project-detail .project-video-card h3 { font-size: calc(22 * var(--desktop-unit)); }

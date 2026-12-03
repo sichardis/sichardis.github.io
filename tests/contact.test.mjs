@@ -18,11 +18,18 @@ test('sends the complete message with the expected field names and JSON response
     assert.equal(options.method, 'POST');
     assert.equal(options.headers.Accept, 'application/json');
     assert.deepEqual(Object.fromEntries(options.body), {
-      name: '테스트', email: 'visitor@example.com', message: '한글 & 문의\n두 번째 줄', _subject: '정서영 포트폴리오 문의',
+      name: '테스트', email: 'visitor@example.com', message: '한글 & 문의\n두 번째 줄', _gotcha: '', _subject: '정서영 포트폴리오 문의',
     });
     return Response.json({ok: true});
   }});
   assert.deepEqual(result, {ok: true});
+});
+
+test('bot-filled honeypot reaches server-side filtering without being dropped by the AJAX form', async () => {
+  await sendContactMessage(endpoint, {...message, _gotcha: 'spam bot value'}, {fetcher: async (_url, options) => {
+    assert.equal(options.body.get('_gotcha'), 'spam bot value');
+    return Response.json({ok: true});
+  }});
 });
 
 test('server rejection and rate limits never report success', async () => {

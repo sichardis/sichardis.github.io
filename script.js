@@ -606,8 +606,6 @@ const threadScene = $('.identity-stage');
 const threadSteps = [...threadScene.querySelectorAll('.identity-step')];
 const threadArtwork = threadScene.querySelector('.thread-artwork');
 const reducedThreadMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const threadMotionToggle = $('[data-motion-toggle]');
-let threadManuallyPaused = false;
 let threadPlaying = !reducedThreadMotion.matches;
 let threadInView = false;
 let threadStep = -1;
@@ -616,27 +614,18 @@ let threadImageReady = false;
 const ropePhoto = createPhotoRope(threadArtwork.querySelector('[data-rope-canvas]'), './assets/identity-rope.png', './assets/identity-rope-flow.png?v=single-photo-stroke-20261128');
 ropePhoto.ready.then(() => {
   threadImageReady = true;
-  syncThreadMotionControl();
+  syncThreadMotionState();
   startThreadCycle();
 }).catch(() => {
   // The unchanged photograph remains visible if canvas preparation fails.
   threadArtwork.querySelector('[data-rope-canvas]').hidden = true;
   threadArtwork.querySelector('[data-rope-fallback]').hidden = false;
-  threadMotionToggle.hidden = true;
 });
 
-function syncThreadMotionControl() {
-  threadPlaying = !reducedThreadMotion.matches && !threadManuallyPaused;
-  threadMotionToggle.disabled = !threadImageReady || reducedThreadMotion.matches;
-  threadMotionToggle.setAttribute('aria-pressed', String(!threadPlaying));
-  threadMotionToggle.textContent = reducedThreadMotion.matches ? '모션 감소 설정 사용 중' : threadPlaying ? '모션 멈추기' : '모션 재생하기';
+function syncThreadMotionState() {
+  threadPlaying = !reducedThreadMotion.matches;
   threadScene.dataset.motionState = threadPlaying ? 'playing' : 'paused';
 }
-threadMotionToggle.addEventListener('click', () => {
-  threadManuallyPaused = !threadManuallyPaused;
-  syncThreadMotionControl();
-  startThreadCycle();
-});
 
 function showThreadStep(step) {
   threadStep = step;
@@ -680,7 +669,7 @@ function scheduleThreadStep(delay) {
 }
 
 reducedThreadMotion.addEventListener('change', event => {
-  syncThreadMotionControl();
+  syncThreadMotionState();
   startThreadCycle();
   if (event.matches) showThreadStep(threadSteps.length - 1);
 });

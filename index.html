@@ -15,15 +15,15 @@
   <link rel="stylesheet" href="./about.css?v=orange-profile-20261124">
   <link rel="stylesheet" href="./typography.css?v=process-no-numbers-20261202">
   <link rel="stylesheet" href="./process-reader.css?v=storyboard-review-20261125">
-  <link rel="stylesheet" href="./contact.css?v=orange-profile-20261124">
+  <link rel="stylesheet" href="./contact.css?v=honeypot-20261203">
   <link rel="stylesheet" href="./home-editorial.css?v=profile-step-colors-20261202">
   <link rel="stylesheet" href="./page-heading.css?v=profile-layout-20261202">
   <link rel="stylesheet" href="./detail-reading.css?v=experience-white-20261202">
   <link rel="stylesheet" href="./text-flow.css?v=word-wrap-20261202">
   <link rel="stylesheet" href="./moments.css?v=photos-together-20261202">
   <link rel="stylesheet" href="./desktop-layout.css?v=balanced-desktop-20261202">
-  <link rel="stylesheet" href="./accessibility.css?v=orange-text-20261202">
-  <script defer src="./app.js?v=portfolio-storyboard-card-20261203"></script>
+  <link rel="stylesheet" href="./accessibility.css?v=identity-no-control-20261203">
+  <script defer src="./app.js?v=contact-protection-20261203"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">본문으로 건너뛰기</a>
@@ -61,7 +61,7 @@
             </div>
           </div>
             <div class="identity-steps">
-            <div class="hero-visual-meta"><p>실마리에서 매듭까지</p><button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false" aria-controls="identity-step-1 identity-step-2 identity-step-3" disabled>모션 멈추기</button>
+            <div class="hero-visual-meta"><p>실마리에서 매듭까지</p>
             </div>
               <article class="identity-step" id="identity-step-1"><h2><svg class="identity-step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>실마리를 찾고</span></h2><p>사용자가 어떤 상황에서 불편을 겪는지 살펴보고, 해결할 문제를 찾습니다.</p></article>
               <article class="identity-step" id="identity-step-2"><h2><svg class="identity-step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4v5h-5M4 20v-5h5M5.7 9A7 7 0 0 1 17.3 6L20 9M4 15l2.7 3A7 7 0 0 0 18.3 15"/></svg><span>실을 엮어서</span></h2><p>조사 결과와 여러 의견을 비교해 기획의 방향과 이용 흐름을 정리합니다.</p></article>
@@ -332,6 +332,7 @@
         <p>다음 매듭을 함께 짓고 싶다면 편하게 연락해 주세요.</p>
       </div>
       <form class="contact-form" id="contact-form" action="https://formspree.io/f/xeagpwkq" method="post" aria-describedby="contact-form-note">
+        <input class="contact-honeypot" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
         <h3>메시지 남기기</h3>
         <p id="contact-form-note">아래 양식에 남겨주시면 입력하신 이메일로 답변드리겠습니다.</p>
         <div class="contact-fields">

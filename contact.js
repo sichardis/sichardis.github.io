@@ -13,6 +13,8 @@ export async function sendContactMessage(endpoint, fields, {fetcher = fetch, tim
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   const body = new FormData();
   for (const name of ['name', 'email', 'message']) body.set(name, String(fields[name] || '').trim());
+  // Forward the honeypot to Formspree so its server can discard bot submissions.
+  body.set('_gotcha', String(fields._gotcha || '').trim());
   body.set('_subject', '정서영 포트폴리오 문의');
   try {
     const response = await fetcher(endpoint, {
