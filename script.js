@@ -305,6 +305,20 @@ window.addEventListener('resize', () => {
   if (previousPage === 'about') observeSkillMeters();
 });
 
+let headerSurfaceFrame = 0;
+function queueHeaderSurfaceUpdate() {
+  if (headerSurfaceFrame) return;
+  headerSurfaceFrame = requestAnimationFrame(() => {
+    headerSurfaceFrame = 0;
+    const home = $('.home-editorial');
+    const header = $('.site-header');
+    const hero = home.querySelector('.identity-hero');
+    header.classList.toggle('is-over-identity', !home.hidden && hero.getBoundingClientRect().bottom > header.getBoundingClientRect().bottom);
+  });
+}
+window.addEventListener('scroll', queueHeaderSurfaceUpdate, {passive: true});
+window.addEventListener('resize', queueHeaderSurfaceUpdate, {passive: true});
+
 function renderRoute({ focus = false } = {}) {
   if (previousPage === 'projects') listScroll = window.scrollY;
   if (imageDialog.open) imageDialog.close();
@@ -320,6 +334,7 @@ function renderRoute({ focus = false } = {}) {
   const detail = route[0] === 'project';
   const page = detail ? 'detail' : ['projects','about','moments'].includes(route[0]) ? route[0] : 'home';
   document.querySelectorAll('[data-page]').forEach((element) => { element.hidden = element.dataset.page !== page; });
+  queueHeaderSurfaceUpdate();
   $('#contact-section').hidden = !['home', 'about'].includes(page);
   document.querySelectorAll('[data-nav]').forEach((link) => {
     if (link.dataset.nav === page || (detail && link.dataset.nav === 'projects')) link.setAttribute('aria-current','page');

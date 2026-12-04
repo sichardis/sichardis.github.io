@@ -4,10 +4,22 @@
   --home-rule: #e8e6e3;
 }
 body:has(.home-editorial:not([hidden])) {
-  background: linear-gradient(145deg, #fff9f3 0%, #fff9f3 12%, #fff 72%) top center / 100% clamp(640px, 85svh, 1000px) no-repeat #fff;
+  --home-top-gradient: linear-gradient(145deg, #fff9f3 0%, #fff9f3 12%, #fff 72%);
+  --home-top-gradient-height: clamp(640px, 85svh, 1000px);
+  background: var(--home-top-gradient) top center / 100% var(--home-top-gradient-height) no-repeat #fff;
 }
-body:has(.home-editorial:not([hidden])) > .site-header {
-  background: inherit;
+body:has(.home-editorial:not([hidden])) > .site-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--home-top-gradient) top center / 100% var(--home-top-gradient-height) no-repeat #fff;
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+body:has(.home-editorial:not([hidden])) > .site-header.is-over-identity::before {
+  opacity: 1;
 }
 body:has(.home-editorial:not([hidden])) > #content {
   background: transparent;
