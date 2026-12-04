@@ -87,7 +87,7 @@ const projects = [
   },
   {
     "id": "rocketfresh",
-    "coverThumb": "./assets/optimized/cards/rocketfresh.webp",
+    "coverThumb": "./assets/optimized/cards/rocketfresh-20261204.webp",
     "cover": "./assets/optimized/covers/rocketfresh.webp",
     "title": "로켓프레시",
     "course": "콘텐츠 기획",
