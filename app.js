@@ -71,7 +71,7 @@ const projects = [
       "additionalTitles": ["2026 계원예술대학교 달란트 창업경진대회 장려상 수상"]
     },
     "title": "착!",
-    "subtitle": "일상 속 선행을 발견하는 선행 챌린지 서비스",
+    "subtitle": "일상 속 선행을 발견하는 선행 캠페인 서비스",
     "year": "2026",
     "type": "캡스톤 디자인",
     "filter": "ongoing",
@@ -1493,7 +1493,7 @@ const caseStudies = {
       ]
     },
     "title": "착! (Chak!)",
-    "subtitle": "일상 속 선행을 발견하는 선행 챌린지 서비스",
+    "subtitle": "일상 속 선행을 발견하는 선행 캠페인 서비스",
     "year": "2026",
     "type": "캡스톤 디자인 · 진행 중",
     "role": "팀장 · 서비스 기획 총괄",
@@ -2807,7 +2807,7 @@ const projectUrl = (id) => `#/project/${encodeURIComponent(id)}`;
 let activeFilter = 'all';
 
 const summaries = {
-  chak: '일상 속 선행을 발견하는 선행 챌린지 서비스',
+  chak: '일상 속 선행을 발견하는 선행 캠페인 서비스',
   bridge: '시니어의 직무 맞춤 커리어 브랜딩 서비스',
   bluedog: '은퇴견과 시민을 잇는 산책·입양·돌봄',
   korail: '코레일톡 예약 승차권 조회 개선',

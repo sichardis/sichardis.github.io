@@ -1157,7 +1157,7 @@ export const caseStudies = {
       ]
     },
     "title": "착! (Chak!)",
-    "subtitle": "일상 속 선행을 발견하는 선행 챌린지 서비스",
+    "subtitle": "일상 속 선행을 발견하는 선행 캠페인 서비스",
     "year": "2026",
     "type": "캡스톤 디자인 · 진행 중",
     "role": "팀장 · 서비스 기획 총괄",

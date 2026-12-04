@@ -65,7 +65,7 @@ export const projects = [
       "additionalTitles": ["2026 계원예술대학교 달란트 창업경진대회 장려상 수상"]
     },
     "title": "착!",
-    "subtitle": "일상 속 선행을 발견하는 선행 챌린지 서비스",
+    "subtitle": "일상 속 선행을 발견하는 선행 캠페인 서비스",
     "year": "2026",
     "type": "캡스톤 디자인",
     "filter": "ongoing",
