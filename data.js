@@ -82,7 +82,7 @@ export const projects = [
   {
     "id": "rocketfresh",
     "coverThumb": "./assets/optimized/cards/rocketfresh-20261204.webp",
-    "cover": "./assets/optimized/covers/rocketfresh.webp",
+    "cover": "./assets/optimized/covers/rocketfresh-20261204.webp",
     "title": "로켓프레시",
     "course": "콘텐츠 기획",
     "subtitle": "메인페이지 UX 리뉴얼 제안",
