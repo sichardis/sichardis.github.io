@@ -32,3 +32,20 @@
 @media(max-width:480px){.process-grid{grid-template-columns:1fr}.section-index{gap:16px}}
 
 [data-page=projects] .page-intro>.eyebrow{display:none}
+
+/* Alternate artwork stays in the thumbnail frame and crossfades on interaction. */
+.work-grid .project-image .project-image-hover {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  filter: none;
+  pointer-events: none;
+  transition: opacity 240ms ease;
+}
+.work-grid .project-card-link:focus-visible .project-image-hover { opacity: 1; }
+@media (hover: hover) {
+  .work-grid .project-card-link:hover .project-image-hover { opacity: 1; }
+}
+.work-grid .project-card-link:is(:hover, :focus-visible) .project-image--swap img {
+  transform: none;
+}

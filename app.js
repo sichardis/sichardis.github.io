@@ -19,6 +19,7 @@ const projects = [
     "type": "서비스 기획",
     "filter": "service",
     "coverThumb": "./assets/optimized/cards/bridge-20261118.jpg",
+    "coverHover": "./assets/optimized/cards/bridge-hover-20261205.webp",
     "cover": "./assets/optimized/covers/bridge-20261118.jpg",
     "detail": "./assets/bridge-detail.jpg",
     "pdf": "./assets/bridge.pdf",
@@ -37,6 +38,7 @@ const projects = [
     "type": "서비스 기획",
     "filter": "service",
     "coverThumb": "./assets/optimized/cards/bluedog-20261205.webp",
+    "coverHover": "./assets/optimized/cards/bluedog-hover-20261205.webp",
     "cover": "./assets/optimized/covers/bluedog-20261205.webp",
     "detail": "./assets/bluedog-detail.jpg",
     "pdf": "./assets/bluedog.pdf",
@@ -55,6 +57,7 @@ const projects = [
     "type": "UX 개선",
     "filter": "ux",
     "coverThumb": "./assets/optimized/cards/korail-20261205.webp",
+    "coverHover": "./assets/optimized/cards/korail-hover-20261205.webp",
     "cover": "./assets/optimized/covers/korail-20261205.webp",
     "detail": "./assets/korail-detail.jpg",
     "pdf": "./assets/korail.pdf",
@@ -83,11 +86,13 @@ const projects = [
     "approach": "팀장으로서 팀원들과 참여 흐름과 서비스 구조를 설계하고, 웹앱 시험 운영 결과를 최종 프로토타입에 반영했습니다.",
     "outcome": "기록·재방문·공감 데이터를 검토해 그룹 스티커판과 캘린더, 월간 리포트를 반영한 최종 프로토타입을 설계했습니다. 이 프로젝트는 제33회 계원예술대학교 조형예술제에서 학과 우수작으로 선정됐습니다.",
     "coverThumb": "./assets/optimized/cards/chak-20261202.jpg",
+    "coverHover": "./assets/optimized/cards/chak-hover-20261205.webp",
     "cover": "./assets/optimized/covers/chak-20261202.jpg"
   },
   {
     "id": "rocketfresh",
     "coverThumb": "./assets/optimized/cards/rocketfresh-20261204.webp",
+    "coverHover": "./assets/optimized/cards/rocketfresh-hover-20261205.webp",
     "cover": "./assets/optimized/covers/rocketfresh-20261204.webp",
     "title": "로켓프레시",
     "course": "콘텐츠 기획",
@@ -2824,6 +2829,9 @@ const summaries = {
 function card(project, {featured = false, priority = 'auto', filterOrder} = {}) {
   const study = caseStudies[project.id] || {};
   const description = escape(study.cardSummary || summaries[project.id] || project.subtitle);
+  const hoverImage = project.documentType !== 'storyboard' && project.coverHover
+    ? `<img class="project-image-hover" src="${escape(project.coverHover)}" alt="" aria-hidden="true" width="1200" height="675" loading="lazy" decoding="async">`
+    : '';
   const image = project.cover
     ? `<img src="${escape(project.coverThumb || project.cover)}" alt="${escape(project.title)} 프로젝트 표지" width="768" height="432" loading="lazy" decoding="async" fetchpriority="${priority}">`
     : `<span class="project-cover-type">${escape(project.word || project.title)}</span>`;
@@ -2855,7 +2863,7 @@ function card(project, {featured = false, priority = 'auto', filterOrder} = {}) 
       : '<circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-17a3 3 0 0 1 0 6m3 11v-3a6 6 0 0 0-2-4"/>'}</svg>`;
     const cardTag = project.cardOnly ? 'div' : 'a';
     return `<article class="project-card project-card--panel"${animationStyle}><${cardTag} class="project-card-link"${project.cardOnly ? '' : ` href="${projectUrl(project.id)}"`}>
-      <div class="project-image">${image}</div>
+      <div class="project-image${hoverImage ? ' project-image--swap' : ''}">${image}${hoverImage}</div>
       <div class="project-card-body">
         <div class="project-card-tags">${tags.map(tag => `<span>${escape(tag)}</span>`).join('')}</div>
         <h3>${escape(title)}</h3>

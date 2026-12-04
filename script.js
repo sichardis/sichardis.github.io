@@ -69,6 +69,9 @@ const summaries = {
 function card(project, {featured = false, priority = 'auto', filterOrder} = {}) {
   const study = caseStudies[project.id] || {};
   const description = escape(study.cardSummary || summaries[project.id] || project.subtitle);
+  const hoverImage = project.documentType !== 'storyboard' && project.coverHover
+    ? `<img class="project-image-hover" src="${escape(project.coverHover)}" alt="" aria-hidden="true" width="1200" height="675" loading="lazy" decoding="async">`
+    : '';
   const image = project.cover
     ? `<img src="${escape(project.coverThumb || project.cover)}" alt="${escape(project.title)} 프로젝트 표지" width="768" height="432" loading="lazy" decoding="async" fetchpriority="${priority}">`
     : `<span class="project-cover-type">${escape(project.word || project.title)}</span>`;
@@ -100,7 +103,7 @@ function card(project, {featured = false, priority = 'auto', filterOrder} = {}) 
       : '<circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-17a3 3 0 0 1 0 6m3 11v-3a6 6 0 0 0-2-4"/>'}</svg>`;
     const cardTag = project.cardOnly ? 'div' : 'a';
     return `<article class="project-card project-card--panel"${animationStyle}><${cardTag} class="project-card-link"${project.cardOnly ? '' : ` href="${projectUrl(project.id)}"`}>
-      <div class="project-image">${image}</div>
+      <div class="project-image${hoverImage ? ' project-image--swap' : ''}">${image}${hoverImage}</div>
       <div class="project-card-body">
         <div class="project-card-tags">${tags.map(tag => `<span>${escape(tag)}</span>`).join('')}</div>
         <h3>${escape(title)}</h3>
