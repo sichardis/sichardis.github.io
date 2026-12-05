@@ -110,8 +110,9 @@ const projects = [
   },
   {
     "id": "kaywon",
-    "coverThumb": "./assets/optimized/cards/kaywon.webp",
-    "cover": "./assets/optimized/covers/kaywon.webp",
+    "coverThumb": "./assets/optimized/cards/kaywon-20261205.webp",
+    "cover": "./assets/optimized/covers/kaywon-20261205.webp",
+    "coverHover": "./assets/optimized/cards/kaywon-hover-20261205.webp",
     "title": "계원예술대학교 웹사이트",
     "course": "콘텐츠 기획",
     "subtitle": "웹사이트 UX 리뉴얼 제안",
