@@ -26,7 +26,7 @@ for (const id of ['chak','lotte','bluedog','rocketfresh','kaywon']) {
   const original = allProjects.find(p => p.id === id);
   const storyboardId = id + '-storyboard';
   const storyboard = caseStudies[storyboardId];
-  allProjects.push({...original, pdf:null, detail:null, question:'', approach:'', outcome:'', ...storyboard, id:storyboardId, title:storyboard?.title || `[${original.title}] 화면설계서`, documentType:'storyboard', award:null, pending:!storyboard?.pdf && !storyboard?.pdfParts});
+  allProjects.push({...original, coverHover:undefined, pdf:null, detail:null, question:'', approach:'', outcome:'', ...storyboard, id:storyboardId, title:storyboard?.title || `[${original.title}] 화면설계서`, documentType:'storyboard', award:null, pending:!storyboard?.pdf && !storyboard?.pdfParts});
 }
 allProjects.push({
   id: 'portfolio-storyboard',
@@ -69,7 +69,7 @@ const summaries = {
 function card(project, {featured = false, priority = 'auto', filterOrder} = {}) {
   const study = caseStudies[project.id] || {};
   const description = escape(study.cardSummary || summaries[project.id] || project.subtitle);
-  const hoverImage = project.documentType !== 'storyboard' && project.coverHover
+  const hoverImage = project.coverHover
     ? `<img class="project-image-hover" src="${escape(project.coverHover)}" alt="" aria-hidden="true" width="1200" height="675" loading="lazy" decoding="async">`
     : '';
   const image = project.cover

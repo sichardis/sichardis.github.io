@@ -632,6 +632,7 @@ export const caseStudies = {
     "pdf": "./assets/kaywon-proposal.pdf"
   },
   "bluedog-storyboard": {
+    "coverHover": "./assets/optimized/cards/bluedog-storyboard-hover-20261205.webp",
     "title": "블루독 (Blue Dog) 화면설계서",
     "subtitle": "입양 신청·산책 예약의 입력 조건과 화면 상태를 정의한 화면설계서",
     "year": "2026",
@@ -799,6 +800,7 @@ export const caseStudies = {
     ]
   },
   "rocketfresh-storyboard": {
+    "coverHover": "./assets/optimized/cards/rocketfresh-storyboard-hover-20261205.webp",
     "pdfLabel": "쿠팡 로켓프레시 화면설계서 전체 보기",
     "pdfParts": {
       "folder": "./assets/rocketfresh-storyboard-pdf",
@@ -969,6 +971,7 @@ export const caseStudies = {
     ]
   },
   "kaywon-storyboard": {
+    "coverHover": "./assets/optimized/cards/kaywon-storyboard-hover-20261205.webp",
     "pdfLabel": "계원예술대학교 화면설계서 전체 보기",
     "pdfParts": {
       "folder": "./assets/kaywon-storyboard-pdf",
@@ -1294,6 +1297,7 @@ export const caseStudies = {
     ]
   },
   "chak-storyboard": {
+    "coverHover": "./assets/optimized/cards/chak-storyboard-hover-20261205.webp",
     "coverThumb": "./assets/optimized/cards/chak-storyboard-20261205.webp",
     "cover": "./assets/optimized/covers/chak-storyboard-20261205.webp",
     "pdfParts": {

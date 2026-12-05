@@ -974,6 +974,7 @@ const caseStudies = {
     "pdf": "./assets/kaywon-proposal.pdf"
   },
   "bluedog-storyboard": {
+    "coverHover": "./assets/optimized/cards/bluedog-storyboard-hover-20261205.webp",
     "title": "블루독 (Blue Dog) 화면설계서",
     "subtitle": "입양 신청·산책 예약의 입력 조건과 화면 상태를 정의한 화면설계서",
     "year": "2026",
@@ -1141,6 +1142,7 @@ const caseStudies = {
     ]
   },
   "rocketfresh-storyboard": {
+    "coverHover": "./assets/optimized/cards/rocketfresh-storyboard-hover-20261205.webp",
     "pdfLabel": "쿠팡 로켓프레시 화면설계서 전체 보기",
     "pdfParts": {
       "folder": "./assets/rocketfresh-storyboard-pdf",
@@ -1311,6 +1313,7 @@ const caseStudies = {
     ]
   },
   "kaywon-storyboard": {
+    "coverHover": "./assets/optimized/cards/kaywon-storyboard-hover-20261205.webp",
     "pdfLabel": "계원예술대학교 화면설계서 전체 보기",
     "pdfParts": {
       "folder": "./assets/kaywon-storyboard-pdf",
@@ -1636,6 +1639,7 @@ const caseStudies = {
     ]
   },
   "chak-storyboard": {
+    "coverHover": "./assets/optimized/cards/chak-storyboard-hover-20261205.webp",
     "coverThumb": "./assets/optimized/cards/chak-storyboard-20261205.webp",
     "cover": "./assets/optimized/covers/chak-storyboard-20261205.webp",
     "pdfParts": {
@@ -2829,7 +2833,7 @@ for (const id of ['chak','lotte','bluedog','rocketfresh','kaywon']) {
   const original = allProjects.find(p => p.id === id);
   const storyboardId = id + '-storyboard';
   const storyboard = caseStudies[storyboardId];
-  allProjects.push({...original, pdf:null, detail:null, question:'', approach:'', outcome:'', ...storyboard, id:storyboardId, title:storyboard?.title || `[${original.title}] 화면설계서`, documentType:'storyboard', award:null, pending:!storyboard?.pdf && !storyboard?.pdfParts});
+  allProjects.push({...original, coverHover:undefined, pdf:null, detail:null, question:'', approach:'', outcome:'', ...storyboard, id:storyboardId, title:storyboard?.title || `[${original.title}] 화면설계서`, documentType:'storyboard', award:null, pending:!storyboard?.pdf && !storyboard?.pdfParts});
 }
 allProjects.push({
   id: 'portfolio-storyboard',
@@ -2872,7 +2876,7 @@ const summaries = {
 function card(project, {featured = false, priority = 'auto', filterOrder} = {}) {
   const study = caseStudies[project.id] || {};
   const description = escape(study.cardSummary || summaries[project.id] || project.subtitle);
-  const hoverImage = project.documentType !== 'storyboard' && project.coverHover
+  const hoverImage = project.coverHover
     ? `<img class="project-image-hover" src="${escape(project.coverHover)}" alt="" aria-hidden="true" width="1200" height="675" loading="lazy" decoding="async">`
     : '';
   const image = project.cover
