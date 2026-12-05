@@ -213,7 +213,7 @@ function renderDetail(id) {
   const project = baseProject && {
     ...baseProject,
     ...caseStudies[id],
-    pdfFilename: pdfDocuments[id]?.filename || `${baseProject.pdfProjectName}_정서영.pdf`,
+    pdfFilename: pdfDocuments[id]?.filename || `${baseProject.pdfProjectName}${baseProject.documentType === 'storyboard' ? '화면설계서' : ''}_정서영.pdf`,
   };
   detailProject = project;
   const preview = $('.detail-toolbar [data-pdf-file-view]');

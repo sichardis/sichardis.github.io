@@ -52,7 +52,7 @@ def build():
     for project_id, sources in load_sources():
         original = b"".join((ROOT / path).read_bytes() for path in sources)
         name = PROJECT_NAMES[project_id.removesuffix("-storyboard")]
-        filename = f"{name}_정서영.pdf"
+        filename = f"{name}{'화면설계서' if project_id.endswith('-storyboard') else ''}_정서영.pdf"
         reader = PdfReader(BytesIO(original))
         writer = PdfWriter(BytesIO(original), incremental=True)
         writer.add_metadata({"/Title": filename})

@@ -15,6 +15,8 @@ for (const [id, document] of Object.entries(pdfDocuments)) {
     const project = {...source, ...caseStudies[id]};
     const file = await loadNamedPdf(project, document, {fetcher});
     assert.equal(file.name, document.filename);
+    if (id.endsWith('-storyboard')) assert.match(file.name, /화면설계서_정서영\.pdf$/);
+    else assert.doesNotMatch(file.name, /화면설계서_정서영\.pdf$/);
     assert.equal(file.type, 'application/pdf');
     const original = await file.slice(0, document.sourceSize).arrayBuffer();
     assert.equal(createHash('sha256').update(Buffer.from(original)).digest('hex'), document.sourceSha256);
