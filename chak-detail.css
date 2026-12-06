@@ -78,3 +78,6 @@
   .chak-case-story .chak-comparison table { min-width:540px; }
   .chak-case-story :is(.chak-decisions,.chak-improvements) dl { grid-template-columns:1fr; gap:18px; }
 }
+
+/* Keep the section spacing while removing separators in the Chak case study. */
+.project-detail .chak-case-story .bridge-section + .bridge-section { border-top: 0; }
