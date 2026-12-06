@@ -4,8 +4,8 @@
   --home-rule: #e8e6e3;
 }
 body:has(.home-editorial:not([hidden])) {
-  --home-top-gradient: linear-gradient(145deg, #fff9f3 0%, #fff9f3 12%, #fff 72%);
-  --home-top-gradient-height: clamp(640px, 85svh, 1000px);
+  --home-top-gradient: linear-gradient(180deg, rgba(255, 249, 243, 1) 0%, rgba(255, 249, 243, .86) 22%, rgba(255, 249, 243, .45) 55%, rgba(255, 249, 243, .12) 80%, rgba(255, 249, 243, 0) 100%);
+  --home-top-gradient-height: clamp(900px, 125svh, 1800px);
   background: var(--home-top-gradient) top center / 100% var(--home-top-gradient-height) no-repeat #fff;
 }
 body:has(.home-editorial:not([hidden])) > .site-header::before {
@@ -158,7 +158,7 @@ body:has(.home-editorial:not([hidden])) > #content {
 .home-editorial .identity-step h2 { font-size: 17px; font-weight: 600; gap: 8px; }
 .home-editorial .identity-step-icon { width: 22px; height: 22px; flex-basis: 22px; }
 .home-editorial .identity-step p { margin: 8px 0 0; font-size: 14px; line-height: 1.6; }
-.home-editorial .featured-section { margin-top: var(--home-section-space); padding-block: 0; }
+.home-editorial .featured-section { margin-top: var(--home-section-space); padding-block: 0; background: transparent; }
 .home-editorial .profile-section { margin-top: var(--home-section-space); padding-block: 0; }
 #content:has(> .home-editorial:not([hidden])) > .contact-section { margin-top: var(--home-section-space); padding-top: 0; }
 .home-editorial .featured-heading {
@@ -415,17 +415,18 @@ body:has(.home-editorial:not([hidden])) > #content {
 .home-editorial .featured-case-visual {
   grid-column: 1;
   grid-row: 1 / span 7;
-  align-self: stretch;
+  align-self: start;
   min-height: 0;
-  height: 100%;
+  height: auto;
+  aspect-ratio: 550 / 310;
 }
 .home-editorial .featured-case-visual img {
   position: absolute;
   inset: 0;
   display: block;
   height: 100%;
-  object-fit: cover;
-  object-position: left center;
+  object-fit: contain;
+  object-position: center;
 }
 @media (max-width: 800px) {
   .home-editorial .featured-section #featured-grid { grid-template-rows: repeat(9, auto); }
@@ -437,7 +438,7 @@ body:has(.home-editorial:not([hidden])) > #content {
     grid-column: 1;
     grid-row: 1;
     height: auto;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 550 / 310;
     margin-bottom: 26px;
   }
   .home-editorial .featured-case-context { grid-column: 1; grid-row: 2; }
@@ -454,8 +455,8 @@ body:has(.home-editorial:not([hidden])) > #content {
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: left center;
+  object-fit: contain;
+  object-position: center;
   opacity: 0;
   pointer-events: none;
   transition: opacity 240ms ease;
