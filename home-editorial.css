@@ -415,7 +415,7 @@ body:has(.home-editorial:not([hidden])) > #content {
 .home-editorial .featured-case-visual {
   grid-column: 1;
   grid-row: 1 / span 7;
-  align-self: start;
+  align-self: end;
   min-height: 0;
   height: auto;
   aspect-ratio: 550 / 310;
@@ -427,6 +427,14 @@ body:has(.home-editorial:not([hidden])) > #content {
   height: 100%;
   object-fit: contain;
   object-position: center;
+}
+/* Enlarge the image by assigning it more width, keeping the gallery ratio.
+   Its bottom shares the result row even when the copy needs more space. */
+@media (min-width: 801px) {
+  .home-editorial .featured-cases .featured-case {
+    grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr);
+    column-gap: calc(24 * var(--desktop-unit, 1px));
+  }
 }
 @media (max-width: 800px) {
   .home-editorial .featured-section #featured-grid { grid-template-rows: repeat(9, auto); }
