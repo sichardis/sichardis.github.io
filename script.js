@@ -132,8 +132,8 @@ const featuredNotes = {
     period: '2026.03–06',
   },
   korail: {
-    name: '코레일톡',
-    headline: ['코레일톡 예약 승차권 조회', 'UX 개선 보고서'],
+    name: '코레일톡 예약 승차권 조회 UX 개선 보고서',
+    headline: ['예약한 승차권을', '헤매지 않고 찾도록'],
     decision: '분산된 예약 정보를 ‘나의 티켓’으로 통합',
     evidence: '참가자 5명의 2차 평가에서 예약 내역 확인 평균 6.4초',
     period: '2026.03–06',
