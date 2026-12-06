@@ -37,11 +37,6 @@
 .home-editorial .home-ai-preview-pair figcaption { margin-top: 10px; color: #777; font-size: 12px; line-height: 1.7; }
 .home-editorial .profile-facts.home-role-facts { display: block; }
 .home-editorial .profile-facts.home-role-facts > div { grid-template-columns: 76px minmax(0,1fr); }
-.home-editorial .home-team-experience { display: grid; grid-template-columns: 115px minmax(0,1fr); gap: 24px; margin-top: 30px; padding-top: 28px; border-top: 1px solid var(--home-rule); }
-.home-editorial .home-team-experience h3 { margin: 0; font-size: 16px; font-weight: 550; line-height: 1.7; }
-.home-editorial .home-team-experience ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.home-editorial .home-team-experience li { display: grid; grid-template-columns: 1fr auto; gap: 14px; color: #626262; font-size: 14px; line-height: 1.65; }
-.home-editorial .home-team-experience li strong { color: var(--accent); font-weight: 550; }
 @media (min-width:1100px) {
   .home-editorial .hero-specialty { margin-bottom: calc(18 * var(--desktop-unit)); font-size: calc(14 * var(--desktop-unit)); }
   .home-editorial .home-section-heading { gap: calc(64 * var(--desktop-unit)); margin-bottom: calc(36 * var(--desktop-unit)); }
@@ -61,8 +56,6 @@
   .home-editorial .home-ai-tools dt { font-size: calc(17 * var(--desktop-unit)); }
   .home-editorial .home-ai-tools dt span, .home-editorial .home-ai-preview-pair figcaption { font-size: calc(12 * var(--desktop-unit)); }
   .home-editorial .home-ai-example-heading h3 { font-size: calc(29 * var(--desktop-unit)); }
-  .home-editorial .home-team-experience h3 { font-size: calc(16 * var(--desktop-unit)); }
-  .home-editorial .home-team-experience li { font-size: calc(14 * var(--desktop-unit)); }
 }
 @media (max-width:1099px) {
   .home-editorial .home-section-heading { grid-template-columns: 1fr; gap: 20px; }
@@ -85,8 +78,30 @@
   .home-editorial .home-ai-tools dt { font-size: 16px; }
   .home-editorial .home-ai-example-heading h3 { font-size: 26px; }
   .home-editorial .home-ai-preview-pair { gap: 10px; }
-  .home-editorial .home-team-experience { grid-template-columns: 1fr; gap: 16px; }
-  .home-editorial .home-team-experience h3 br { display: none; }
-  .home-editorial .home-team-experience li { font-size: 13px; }
   .home-editorial .profile-facts.home-role-facts > div { grid-template-columns: 60px minmax(0,1fr); }
+}
+
+/* Align the remaining profile copy with the portrait rather than a fixed offset. */
+.home-editorial .profile-section .profile-content { padding-top: 0; }
+@media (min-width: 801px) {
+  .home-editorial .profile-section {
+    grid-template-rows: auto auto auto;
+    row-gap: 0;
+    align-items: stretch;
+  }
+  .home-editorial .profile-portrait { display: contents; }
+  .home-editorial .profile-portrait > h2 { grid-column: 1; grid-row: 1; }
+  .home-editorial .profile-portrait > .section-description { grid-column: 1; grid-row: 2; }
+  .home-editorial .profile-portrait > .profile-photo-swap { grid-column: 1; grid-row: 3; align-self: start; }
+  .home-editorial .profile-section .profile-content {
+    grid-column: 2;
+    grid-row: 3;
+    display: flex;
+    flex-direction: column;
+    margin-top: 24px;
+  }
+  .home-editorial .profile-content > .section-end { margin-top: auto; padding-top: 28px; }
+}
+@media (max-width: 800px) {
+  .home-editorial .profile-section { grid-template-columns: minmax(0, 1fr); gap: 32px; }
 }
