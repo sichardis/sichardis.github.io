@@ -2966,8 +2966,8 @@ function featuredCase(project) {
         <div><dt>핵심 선택</dt><dd>${escape(note.decision)}</dd></div>
         <div class="featured-evidence"><dt>이뤄낸 결과</dt><dd>${escape(note.evidence)}</dd></div>
       </dl>
-      <div class="featured-case-footer"><p>${escape(note.period)}<span>${escape(team)}</span></p><a href="${projectUrl(project.id)}">기획 과정 살펴보기</a></div>
     </div>
+    <div class="featured-case-footer"><p>${escape(note.period)}<span>${escape(team)}</span></p><a href="${projectUrl(project.id)}">기획 과정 살펴보기</a></div>
   </article>`;
 }
 

@@ -387,3 +387,28 @@ body:has(.home-editorial:not([hidden])) > #content {
 }
 
 .home-editorial .profile-section .attitudes h3 > span { color: var(--accent); }
+
+/* End the image at the result row; keep the period and detail action below it. */
+@media (min-width: 801px) {
+  .home-editorial .featured-cases .featured-case { row-gap: 0; }
+  .home-editorial .featured-case-visual {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: stretch;
+    min-height: 0;
+    height: 100%;
+  }
+  .home-editorial .featured-case-visual img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    height: 100%;
+    object-fit: cover;
+    object-position: left center;
+  }
+  .home-editorial .featured-case-copy { grid-column: 2; grid-row: 1; }
+  .home-editorial .featured-case-footer { grid-column: 2; grid-row: 2; }
+}
+@media (max-width: 800px) {
+  .home-editorial .featured-case > .featured-case-footer { margin-top: 0; }
+}
