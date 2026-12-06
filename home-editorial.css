@@ -412,3 +412,24 @@ body:has(.home-editorial:not([hidden])) > #content {
 @media (max-width: 800px) {
   .home-editorial .featured-case > .featured-case-footer { margin-top: 0; }
 }
+
+/* Share the project gallery's alternate artwork without changing the image layout. */
+.home-editorial .featured-case-visual .featured-case-hover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms ease;
+}
+.home-editorial .featured-case-visual:focus-visible .featured-case-hover { opacity: 1; }
+.home-editorial .featured-case-visual:focus-visible { outline-offset: 4px; }
+@media (hover: hover) {
+  .home-editorial .featured-case-visual:hover .featured-case-hover { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-editorial .featured-case-visual .featured-case-hover { transition: none; }
+}

@@ -2953,9 +2953,10 @@ function featuredCase(project) {
   const leader = role.includes('팀장');
   const team = study.team || (project.id === 'bridge' ? '3인' : '');
   return `<article class="featured-case featured-case--${escape(project.id)}" id="case-${escape(project.id)}" role="tabpanel" aria-labelledby="featured-tab-${escape(project.id)}">
-    <div class="featured-case-visual">
+    <a class="featured-case-visual" href="${projectUrl(project.id)}" aria-label="${escape(note.name)} 프로젝트 상세 보기">
       <img src="${escape(project.cover)}" alt="${escape(note.name)} 프로젝트 대표 이미지" width="1920" height="1080" loading="lazy" decoding="async">
-    </div>
+      ${project.coverHover ? `<img class="featured-case-hover" src="${escape(project.coverHover)}" alt="" aria-hidden="true" width="1200" height="675" loading="lazy" decoding="async">` : ''}
+    </a>
     <div class="featured-case-copy">
       <div class="featured-case-context"><p>${escape(note.name)}</p></div>
       <h3 id="case-title-${escape(project.id)}" tabindex="-1"><a href="${projectUrl(project.id)}">${note.headline.map(line => `<span>${escape(line)}</span>`).join('')}</a></h3>
