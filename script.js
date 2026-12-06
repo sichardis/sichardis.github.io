@@ -2,7 +2,7 @@ import { projects as sourceProjects, featuredIds } from './data.js?v=project-awa
 import { bridgeMarkup, steps as bridgeSteps } from './bridge.js?v=unified-trophy-20261124';
 import { caseStudies } from './case-studies.js?v=storyboard-authors-20261118';
 import { caseStudyMarkup, caseProcessMarkup, awardMarkup } from './case-study.js?v=unified-trophy-20261124';
-import { chakDetailMarkup } from './chak-detail.js';
+import { chakDetailMarkup, initChakDetails } from './chak-detail.js';
 import { contactConfig } from './contact-config.js';
 import { initContactForm } from './contact.js';
 import { pdfDocuments } from './pdf-documents.js';
@@ -233,6 +233,7 @@ function renderDetail(id) {
   }
   if (id === 'chak') {
     $('#detail-content').innerHTML = chakDetailMarkup(project, detailHero(project), escape);
+    initChakDetails($('#detail-content'));
     return project.title;
   }
   $('#detail-content').innerHTML = caseStudyMarkup(project, detailHero(project), escape);

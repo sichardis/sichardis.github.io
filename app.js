@@ -2115,7 +2115,6 @@ function chakDetailMarkup(project, hero, escape) {
     heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/>',
     pen: '<path d="m15 4 5 5M4 20l5-1L20 8a3.5 3.5 0 0 0-5-5L4 14l-1 7Z"/>',
     people: '<circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 5"/>',
-    trophy: '<path d="M7 3h10v5a5 5 0 0 1-10 0V3Zm5 10v5m-4 3h8M7 5H3v2a4 4 0 0 0 5 4m9-6h4v2a4 4 0 0 1-5 4"/>',
     arrow: '<path d="M4 12h16m-6-6 6 6-6 6"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
   };
@@ -2145,7 +2144,7 @@ function chakDetailMarkup(project, hero, escape) {
       <section id="chak-summary" class="bridge-section" tabindex="-1">
         <h2>프로젝트 요약</h2>
         <dl class="chak-facts">${[['기간','2026.09–12'],['팀 구성',project.team],['역할',project.role]].map(([key,value])=>`<div><dt>${key}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
-        <ul class="chak-awards">${awards.map(title=>`<li>${icon('trophy')}<span>${escape(title)}</span></li>`).join('')}</ul>
+        <ul class="chak-awards">${awards.map(title=>`<li><span class="project-award-trophy" aria-hidden="true">🏆</span><span>${escape(title)}</span></li>`).join('')}</ul>
         <div class="chak-story-map" aria-label="실마리에서 매듭까지">
           ${[['search','실마리 찾기','작은 배려를 망설이는 이유'],['route','실을 엮기','실천·기록·공감의 참여 흐름'],['knot','매듭 짓기','시험 운영에서 최종 설계로']].map(([symbol,title,copy])=>`<div>${icon(symbol)}<span>${title}</span><p>${copy}</p></div>`).join('')}
         </div>
@@ -2157,9 +2156,7 @@ function chakDetailMarkup(project, hero, escape) {
           <div class="chak-research-count"><span>자체 온라인 설문</span><strong>44<small>명</small></strong><p>2030세대 응답자</p></div>
           <div class="chak-barriers">${[['시작의 망설임','강요 없이 직접 선택하는 참여'],['기록의 부담','짧게 남기는 실천 기록'],['경험의 비가시화','쌓인 실천을 확인하는 경험']].map(([title,copy])=>`<div><h3>${title}</h3><p>${copy}</p></div>`).join('')}</div>
         </div>
-        <p class="chak-note">응답자의 요구를 살핀 탐색 조사이며, 전체 2030세대를 대표하는 결과는 아닙니다.</p>
         ${details('조사 해석과 사용자 정의 보기', `<p>작은 배려를 시작할 때의 망설임과, 실천한 경험이 기록 없이 잊히는 순간에 주목했습니다. 자체 온라인 설문에서는 강요 없는 참여, 짧은 기록, 쌓인 실천을 확인하려는 요구가 나타났습니다.</p><div class="chak-user-grid"><article><span>주 사용자 · 의미 지속형</span><h3>이미 한 배려를 이어가고 싶은 사람</h3><p>작은 배려를 실천하지만 바쁜 일상에서 그 의미를 돌아볼 계기가 필요한 사용자입니다. 짧은 기록과 감정 회고, 가까운 사람의 공감과 응원에 주목했습니다.</p></article><article><span>부 사용자 · 실천 계기형</span><h3>마음은 있지만 시작이 막막한 사람</h3><p>무엇을 할지 떠오르지 않거나 상대의 반응이 걱정되는 사용자입니다. 지금 해볼 수 있는 작은 행동을 제안하고, 참여 여부를 스스로 선택하게 했습니다.</p></article></div>`)}
-        ${source('근거 · 기획서 3–8쪽: 프로젝트 범위, 자체 설문, 문제·사용자 정의')}
       </section>
 
       <section id="chak-design" class="bridge-section" tabindex="-1">
@@ -2168,8 +2165,7 @@ function chakDetailMarkup(project, hero, escape) {
         <p class="chak-status">최종 프로토타입 설계안</p>
         <div class="chak-screen-grid">${screens.map(([file,symbol,title,copy,label,w,h])=>`<figure><button type="button" class="chak-screen-button" data-process="4" aria-label="${label} 원본 화면과 설계 설명 보기"><img src="./assets/case-studies/chak-screens/${file}.webp" alt="${label} 최종 프로토타입 화면" width="${w}" height="${h}" loading="lazy" decoding="async"><span>${label} ${icon('arrow')}</span></button><figcaption><h3>${icon(symbol)}${title}</h3><p>${copy}</p></figcaption></figure>`).join('')}</div>
         <ol class="chak-user-flow" aria-label="최종 설계안의 공동 착 대표 이용 흐름">${['미션 고르기','실천하기','감정·글 남기기','사진 선택 첨부','완료·기록 확인'].map(step=>`<li><span>${step}</span>${icon('arrow')}</li>`).join('')}</ol>
-        <p class="chak-note">기획서 17쪽의 최종 설계 화면입니다. 현재 체험 가능한 웹앱의 화면·범위와는 차이가 있습니다.</p>
-        ${details('문제와 설계의 연결 · 접점별 역할 보기', `<div class="chak-decisions">${decisions.map(([title,finding,decision])=>`<article><h3>${title}</h3><dl><div><dt>발견한 문제</dt><dd>${finding}</dd></div><div><dt>설계한 대응</dt><dd>${decision}</dd></div></dl></article>`).join('')}</div><h3>현장·앱·SNS가 각각 맡은 역할</h3><p>하나의 시작 경로를 강제하기보다 어느 접점에서든 참여를 시작할 수 있도록 설계했습니다.</p><div class="chak-touchpoints"><div><strong>현장 캠페인</strong><p>실천할 계기 · 미션 쪽지 선택 · 실천 · 하이파이브와 꽃</p></div><div><strong>앱 서비스</strong><p>미션 선택 · 경험과 감정 기록 · 다른 기록에 공감 · 회고</p></div><div><strong>SNS</strong><p>선행 사례 · 캠페인 소식 · 현장 참여 기록</p></div></div>`)}
+        ${details('문제와 설계의 연결 · 접점별 역할 보기', `<p>기획서 17쪽의 최종 설계 화면입니다. 현재 체험 가능한 웹앱의 화면·범위와는 차이가 있습니다.</p><div class="chak-decisions">${decisions.map(([title,finding,decision])=>`<article><h3>${title}</h3><dl><div><dt>발견한 문제</dt><dd>${finding}</dd></div><div><dt>설계한 대응</dt><dd>${decision}</dd></div></dl></article>`).join('')}</div><h3>현장·앱·SNS가 각각 맡은 역할</h3><p>하나의 시작 경로를 강제하기보다 어느 접점에서든 참여를 시작할 수 있도록 설계했습니다.</p><div class="chak-touchpoints"><div><strong>현장 캠페인</strong><p>실천할 계기 · 미션 쪽지 선택 · 실천 · 하이파이브와 꽃</p></div><div><strong>앱 서비스</strong><p>미션 선택 · 경험과 감정 기록 · 다른 기록에 공감 · 회고</p></div><div><strong>SNS</strong><p>선행 사례 · 캠페인 소식 · 현장 참여 기록</p></div></div>`)}
         ${source('근거 · 기획서 7–13, 17쪽: 참여 설계와 최종 프로토타입. 원본 GUI를 추출해 사용했습니다.')}
       </section>
 
@@ -2196,7 +2192,47 @@ function chakDetailMarkup(project, hero, escape) {
   </div>`;
 }
 
-return {chakDetailMarkup};
+
+// Animate the native disclosure height; its summary keeps keyboard activation.
+// Measure each panel so long evidence and a quick reversal both remain smooth.
+function initChakDetails(root) {
+  root.querySelectorAll('.chak-details').forEach(panel => {
+    const summary = panel.querySelector('summary');
+    let animation = null;
+    let expanded = panel.open;
+    const settle = () => {
+      const finished = animation;
+      animation = null;
+      panel.open = expanded;
+      panel.classList.remove('is-closing');
+      panel.style.overflow = '';
+      finished?.cancel();
+    };
+    summary.addEventListener('click', event => {
+      event.preventDefault();
+      const startHeight = panel.getBoundingClientRect().height;
+      expanded = !expanded;
+      animation?.cancel();
+      animation = null;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || !panel.animate) {
+        settle();
+        return;
+      }
+      panel.open = true;
+      panel.classList.toggle('is-closing', !expanded);
+      const endHeight = expanded ? panel.getBoundingClientRect().height : summary.getBoundingClientRect().height;
+      panel.style.overflow = 'hidden';
+      animation = panel.animate(
+        [{ height: `${startHeight}px` }, { height: `${endHeight}px` }],
+        { duration: 360, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'both' },
+      );
+      const current = animation;
+      animation.onfinish = () => { if (animation === current) settle(); };
+    });
+  });
+}
+
+return {chakDetailMarkup, initChakDetails};
 })();
 
 // contact-config.js
@@ -2823,7 +2859,7 @@ const { projects: sourceProjects, featuredIds } = __modules["data.js"];
 const { bridgeMarkup, steps: bridgeSteps } = __modules["bridge.js"];
 const { caseStudies } = __modules["case-studies.js"];
 const { caseStudyMarkup, caseProcessMarkup, awardMarkup } = __modules["case-study.js"];
-const { chakDetailMarkup } = __modules["chak-detail.js"];
+const { chakDetailMarkup, initChakDetails } = __modules["chak-detail.js"];
 const { contactConfig } = __modules["contact-config.js"];
 const { initContactForm } = __modules["contact.js"];
 const { pdfDocuments } = __modules["pdf-documents.js"];
@@ -3053,6 +3089,7 @@ function renderDetail(id) {
   }
   if (id === 'chak') {
     $('#detail-content').innerHTML = chakDetailMarkup(project, detailHero(project), escape);
+    initChakDetails($('#detail-content'));
     return project.title;
   }
   $('#detail-content').innerHTML = caseStudyMarkup(project, detailHero(project), escape);
