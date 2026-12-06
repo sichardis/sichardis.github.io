@@ -4,7 +4,7 @@
   --home-rule: #e8e6e3;
 }
 body:has(.home-editorial:not([hidden])) {
-  --home-top-gradient: linear-gradient(135deg, #fff9f3, #fff 35%);
+  --home-top-gradient: linear-gradient(135deg, #ffecd8, #fff 35%);
   --home-top-gradient-height: max(clamp(900px, 125svh, 1800px), 60vw);
   background: var(--home-top-gradient) top center / 100% var(--home-top-gradient-height) no-repeat #fff;
 }
