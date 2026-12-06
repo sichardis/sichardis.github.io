@@ -388,29 +388,64 @@ body:has(.home-editorial:not([hidden])) > #content {
 
 .home-editorial .profile-section .attitudes h3 > span { color: var(--accent); }
 
-/* End the image at the result row; keep the period and detail action below it. */
-@media (min-width: 801px) {
-  .home-editorial .featured-cases .featured-case { row-gap: 0; }
+/* All featured slides share the Bridge composition and content row sizes.
+   Awards can grow their shared row without shifting another slide's text. */
+.home-editorial .featured-section #featured-grid {
+  grid-template-rows: repeat(8, auto);
+  row-gap: 0;
+  align-items: stretch;
+}
+.home-editorial .featured-cases .featured-case {
+  grid-row: 1 / span 8;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  align-items: stretch;
+}
+.home-editorial .featured-case-copy { display: contents; }
+.home-editorial .featured-case-context { grid-column: 2; grid-row: 1; }
+.home-editorial .featured-case h3 { grid-column: 2; grid-row: 2; }
+.home-editorial .featured-case-intro { grid-column: 2; grid-row: 3; }
+.home-editorial .featured-awards { grid-column: 2; grid-row: 4; align-content: start; }
+.home-editorial .featured-reasoning {
+  grid-column: 2;
+  grid-row: 5 / span 3;
+  grid-template-rows: subgrid;
+}
+.home-editorial .featured-case-footer { grid-column: 2; grid-row: 8; }
+.home-editorial .featured-case-visual {
+  grid-column: 1;
+  grid-row: 1 / span 7;
+  align-self: stretch;
+  min-height: 0;
+  height: 100%;
+}
+.home-editorial .featured-case-visual img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
+}
+@media (max-width: 800px) {
+  .home-editorial .featured-section #featured-grid { grid-template-rows: repeat(9, auto); }
+  .home-editorial .featured-cases .featured-case {
+    grid-template-columns: minmax(0, 1fr);
+    grid-row: 1 / span 9;
+  }
   .home-editorial .featured-case-visual {
     grid-column: 1;
     grid-row: 1;
-    align-self: stretch;
-    min-height: 0;
-    height: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    margin-bottom: 26px;
   }
-  .home-editorial .featured-case-visual img {
-    position: absolute;
-    inset: 0;
-    display: block;
-    height: 100%;
-    object-fit: cover;
-    object-position: left center;
-  }
-  .home-editorial .featured-case-copy { grid-column: 2; grid-row: 1; }
-  .home-editorial .featured-case-footer { grid-column: 2; grid-row: 2; }
-}
-@media (max-width: 800px) {
-  .home-editorial .featured-case > .featured-case-footer { margin-top: 0; }
+  .home-editorial .featured-case-context { grid-column: 1; grid-row: 2; }
+  .home-editorial .featured-case h3 { grid-column: 1; grid-row: 3; }
+  .home-editorial .featured-case-intro { grid-column: 1; grid-row: 4; }
+  .home-editorial .featured-awards { grid-column: 1; grid-row: 5; }
+  .home-editorial .featured-reasoning { grid-column: 1; grid-row: 6 / span 3; }
+  .home-editorial .featured-case > .featured-case-footer { grid-column: 1; grid-row: 9; }
 }
 
 /* Share the project gallery's alternate artwork without changing the image layout. */
