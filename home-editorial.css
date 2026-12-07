@@ -362,8 +362,8 @@ body:has(.home-editorial:not([hidden])) > #content {
   .home-editorial *, .home-editorial *::before { animation: none !important; transition: none !important; }
 }
 
-/* The home portrait previews the second profile photo on hover or keyboard focus. */
-.home-editorial .profile-photo-swap {
+/* The home portrait stays unchanged and links to the profile page. */
+.home-editorial .profile-photo-link {
   position: relative;
   display: block;
   width: 100%;
@@ -372,7 +372,7 @@ body:has(.home-editorial:not([hidden])) > #content {
   border-radius: 8px;
   overflow: hidden;
 }
-.home-editorial .profile-photo-swap .profile-photo {
+.home-editorial .profile-photo-link .profile-photo {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -380,14 +380,8 @@ body:has(.home-editorial:not([hidden])) > #content {
   margin: 0;
   object-fit: cover;
   object-position: center;
-  transition: opacity 320ms ease;
 }
-.home-editorial .profile-photo-hover { opacity: 0; }
-.home-editorial .profile-photo-swap:is(:hover, :focus-visible) .profile-photo-hover { opacity: 1; }
-.home-editorial .profile-photo-swap:focus-visible { outline-offset: -3px; }
-@media (prefers-reduced-motion: reduce) {
-  .home-editorial .profile-photo-swap .profile-photo { transition: none; }
-}
+.home-editorial .profile-photo-link:focus-visible { outline-offset: -3px; }
 
 .home-editorial .profile-section .attitudes h3 > span { color: var(--accent); }
 

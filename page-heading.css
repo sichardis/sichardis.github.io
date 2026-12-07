@@ -44,16 +44,16 @@
   .about-profile-grid { margin-top: 32px; }
 }
 
-/* Portraits and biography share a row; the three principles span the hero. */
+/* A single portrait balances the biography and document links. */
 .about-profile .about-profile-grid {
-  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  grid-template-columns: minmax(0, clamp(280px, 28vw, 440px)) minmax(0, 1fr);
   grid-template-areas: "portraits copy" "portraits documents";
   grid-template-rows: 1fr auto;
   column-gap: clamp(36px, 4vw, 76px);
   row-gap: 24px;
   align-items: start;
 }
-.about-profile .about-portraits { gap: 16px; }
+.about-profile .about-portraits { grid-template-columns:minmax(0, 1fr); gap:0; }
 .about-profile .about-portraits img { border-radius: 8px; }
 .about-profile-copy { align-self: center; }
 .about-profile-copy > .about-hero-intro { margin: 0; font-size: 16px; line-height: 1.8; color: #555; word-break: keep-all; }
@@ -71,14 +71,14 @@
 .about-principles-grid h3 span { display: block; margin-bottom: 8px; font-size: 13px; color: var(--accent); }
 .about-principles-grid p { margin: 10px 0 0; font-size: 14px; line-height: 1.7; color: #777; word-break: keep-all; }
 @media (max-width: 1200px) {
-  .about-profile .about-profile-grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); column-gap: 32px; }
+  .about-profile .about-profile-grid { grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr); column-gap:32px; }
   .about-profile .about-portraits { gap: 10px; }
   .about-profile-copy .about-facts { gap: 0 20px; }
   .about-profile-principles { grid-template-columns: 1fr; gap: 20px; padding: 28px; }
 }
 @media (max-width: 900px) {
   .about-profile .about-profile-grid { grid-template-columns: 1fr; grid-template-areas: "portraits" "copy" "documents"; grid-template-rows: auto; row-gap: 28px; }
-  .about-profile .about-portraits { max-width: 600px; }
+  .about-profile .about-portraits { width:100%; max-width:360px; }
   .about-profile .about-profile-copy { max-width: none; }
   .about-profile .document-links { justify-content: flex-start; }
 }
