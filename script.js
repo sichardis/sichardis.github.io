@@ -92,7 +92,7 @@ function card(project, {featured = false, priority = 'auto', filterOrder} = {}) 
     kaywon: '2026.09–12',
   }[sourceId] || project.year || '';
   const date = project.documentType === 'storyboard' ? study.period || period : period;
-  const animationStyle = Number.isInteger(filterOrder) ? ` style="--filter-delay:${30 + filterOrder * 42}ms"` : '';
+  const animationStyle = Number.isInteger(filterOrder) ? ` style="--filter-delay:${24 + filterOrder * 28}ms"` : '';
     const methods = project.documentType === 'storyboard'
       ? study.cardTags || ['화면설계', '이용 흐름']
       : ({chak:['서비스 기획', 'MVP 검증'], bridge:['사용자 조사', '정보 구조'],
@@ -199,7 +199,7 @@ function setProjectFilter(filter) {
   }
   workGrid.classList.remove('is-filter-prepared', 'is-filter-entering');
   workGrid.classList.add('is-filtering');
-  filterUpdateTimer = setTimeout(() => renderProjects({animate:true, focusFilter:true}), 160);
+  filterUpdateTimer = setTimeout(() => renderProjects({animate:true, focusFilter:true}), 280);
 }
 
 function detailHero(project) {
