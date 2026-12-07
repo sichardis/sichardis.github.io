@@ -2143,10 +2143,9 @@ function chakDetailMarkup(project, hero, escape) {
       </section>
 
       <section id="chak-background" class="bridge-section" tabindex="-1">
-        <p class="chak-stage-label">실마리 찾기</p><h2>작은 배려를 가로막는 세 가지 장벽</h2>
+        <h2>작은 배려를 가로막는 세 가지 장벽</h2>
         <p class="chak-section-lead">선행에 관심이 있어도 시작을 망설이고, 실천한 경험을 남기거나 함께 나누기 어려운 순간에 주목했습니다.</p>
         <div class="chak-problems">${[['search','시작의 망설임','무엇을 할지 막막하고, 상대에게 부담이 될까 걱정합니다.'],['pen','기록의 부담','잠깐의 배려를 따로 기록하는 일이 번거롭게 느껴집니다.'],['people','보이지 않는 실천','서로의 배려를 발견하고 응원하거나, 쌓인 실천을 확인할 기회가 부족합니다.']].map(([symbol,title,copy])=>`<article>${icon(symbol)}<h3>${title}</h3><p>${copy}</p></article>`).join('')}</div>
-        <p class="chak-research-caption">2030세대 44명 대상 자체 온라인 설문을 바탕으로 정리했습니다.</p>
         ${details('사용자 정의와 조사 자료 보기', `<div class="chak-user-grid"><article><span>주 사용자 · 의미 지속형</span><h3>이미 한 배려를 이어가고 싶은 사람</h3><p>짧은 기록과 감정 회고, 가까운 사람의 공감과 응원에 주목했습니다.</p></article><article><span>부 사용자 · 실천 계기형</span><h3>마음은 있지만 시작이 막막한 사람</h3><p>지금 해볼 수 있는 작은 행동을 제안하고, 참여 여부를 스스로 선택하게 했습니다.</p></article></div><button type="button" class="chak-evidence-link" data-process="0">사용자 조사와 문제 정의 자료 보기 ${icon('arrow')}</button>`)}
         <div id="chak-approach" class="chak-approach-summary"><h3>캠페인·앱·SNS를 하나의 참여 경험으로</h3><div class="chak-touchpoints"><article>${icon('heart')}<h3>현장 캠페인</h3><p>미션 쪽지를 고르고 작은 선행을 실천합니다.</p></article><article>${icon('pen')}<h3>앱 서비스</h3><p>경험과 감정을 기록하고, 다른 기록에 공감합니다.</p></article><article>${icon('people')}<h3>SNS</h3><p>선행 사례와 캠페인 소식, 현장 참여 기록을 나눕니다.</p></article></div></div>
         ${details('한강 현장 캠페인 기록 보기', `<figure class="chak-campaign"><img src="./assets/optimized/moments/chak-hangang-flowers.webp" alt="한강 현장 나눔 캠페인에 사용할 꽃을 준비한 모습" width="1600" height="900" loading="lazy" decoding="async"><figcaption><strong>한강 현장 캠페인</strong><p>뚝섬 한강공원에서 미션 쪽지를 고르고 실천한 참여자와 하이파이브하고, 감사의 뜻으로 꽃을 건넸습니다.</p><button type="button" class="chak-evidence-link" data-process="2">현장 참여 과정 보기 ${icon('arrow')}</button></figcaption></figure>`)}
@@ -2155,19 +2154,17 @@ function chakDetailMarkup(project, hero, escape) {
 
 
       <section id="chak-mvp" class="bridge-section" tabindex="-1">
-        <p class="chak-stage-label">실을 엮기 · 시험 운영</p><h2>두 차례 MVP로 기록 경험을 살폈습니다</h2>
+        <h2>두 차례 MVP로 기록 경험을 살폈습니다</h2>
         <div class="chak-mvp-grid"><article><span class="chak-status">1차 MVP</span><h3>기본 참여 흐름 확인</h3><dl><div><dt>기록 입력</dt><dd>감정 · 선택적 글·사진</dd></div><div><dt>기록 이후</dt><dd>미션·감정·날짜·메모 요약</dd></div></dl><p class="chak-record-count"><strong>32<small>건</small></strong><span>저장된 선행 기록<br>2026.09.29–10.04</span></p></article><article><span class="chak-status">2차 MVP</span><h3>기록 단계와 완료 경험 변경</h3><dl><div><dt>기록 입력</dt><dd>감정 · 필수 글 · 선택적 사진</dd></div><div><dt>기록 이후</dt><dd>캐릭터와 하이파이브 · 기록 카드 저장</dd></div></dl><p class="chak-record-count"><strong>54<small>건</small></strong><span>저장된 선행 기록<br>2026.10.05–10.11</span></p></article></div>
         <div class="chak-planning-decision"><h3>${icon('pen')}글은 필수로, 사진은 선택으로</h3><p>글과 사진을 모두 선택으로 두면 기록의 의미가 옅어질 수 있다고 판단했습니다. 선행 당시의 감정을 돌아보며 기록하도록, 2차 MVP에서는 글 작성을 필수로 바꿨습니다.</p></div>
-        <p class="chak-note">운영 기간과 입력 조건이 다른 기록 건수입니다. 특정 기능의 개선 효과를 뜻하지 않습니다.</p>
-        ${details('운영 조건과 집계 기준 보기', `<p>1차는 미션·인증·공감의 기본 흐름, 2차는 기록 입력 단계와 완료 후 경험을 살폈습니다. 현장 캠페인의 참여 경험은 웹앱 지표와 구분했습니다.</p><p>2차 기록 참여 ID는 쿠키 ID를 중복 제거해 45개로 집계했습니다. 브라우저 식별 기준이며 실제 개인 수와는 다를 수 있습니다.</p><button type="button" class="chak-evidence-link" data-process="3">확인된 운영 기록 요약 보기 ${icon('arrow')}</button>`)}
+        ${details('운영 조건과 집계 기준 보기', `<p>운영 기간과 입력 조건이 다른 기록 건수입니다. 특정 기능의 개선 효과를 뜻하지 않습니다.</p><p>1차는 미션·인증·공감의 기본 흐름, 2차는 기록 입력 단계와 완료 후 경험을 살폈습니다. 현장 캠페인의 참여 경험은 웹앱 지표와 구분했습니다.</p><p>2차 기록 참여 ID는 쿠키 ID를 중복 제거해 45개로 집계했습니다. 브라우저 식별 기준이며 실제 개인 수와는 다를 수 있습니다.</p><button type="button" class="chak-evidence-link" data-process="3">확인된 운영 기록 요약 보기 ${icon('arrow')}</button>`)}
       </section>
 
       <section id="chak-result" class="bridge-section" tabindex="-1">
-        <p class="chak-stage-label">매듭 짓기</p><h2>운영에서 배운 점을, 다음 검증의 기준으로</h2>
+        <h2>운영에서 배운 점을, 다음 검증의 기준으로</h2>
         <div class="chak-improvements">${observations.map(([title,observation,design])=>`<article><h4>${title}</h4><p>${observation}</p>${icon('arrow')}<strong>${design}</strong></article>`).join('')}</div>
-        <p class="chak-note">후속 설문은 1차 3명·2차 5명의 응답을 참고했습니다. 제안한 후속 기능의 효과는 아직 검증하지 않았습니다.</p>
         <p class="chak-section-lead">캠페인·앱·SNS 참여 기획과 두 차례 MVP 운영 결과를 정리했습니다. 다음에는 운영 조건을 맞춰 재참여를 살펴보려 합니다.</p>
-        ${details('다음 검증 과제 보기', `<ul><li>운영 조건을 맞춰 기록 경험과 다른 날의 재참여를 함께 살펴보기</li><li>그룹 스티커판과 리포트가 실제로 다시 참여할 계기가 되는지 확인하기</li><li>받은 공감을 알아차리는 경험이 이후 활동으로 이어지는지 확인하기</li></ul>`)}
+        ${details('다음 검증 과제 보기', `<p>후속 설문은 1차 3명·2차 5명의 응답을 참고했습니다. 제안한 후속 기능의 효과는 아직 검증하지 않았습니다.</p><ul><li>운영 조건을 맞춰 기록 경험과 다른 날의 재참여를 함께 살펴보기</li><li>그룹 스티커판과 리포트가 실제로 다시 참여할 계기가 되는지 확인하기</li><li>받은 공감을 알아차리는 경험이 이후 활동으로 이어지는지 확인하기</li></ul>`)}
         <div id="chak-experience" class="chak-experience-callout"><div><h3>직접 착!을 기록해 보세요.</h3><p>${escape(project.experience.description)}</p></div><a class="experience-link" href="${escape(project.experience.url)}" target="_blank" rel="noopener noreferrer" aria-label="착! 체험하기 (새 탭)">착! 체험하기 ${icon('arrow')}</a></div>
       </section>
       <section id="chak-process" class="bridge-section chak-resources" tabindex="-1"><h2>전체 과정</h2>

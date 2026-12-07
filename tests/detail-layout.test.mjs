@@ -153,7 +153,10 @@ test('Chak keeps five primary sections and folds supporting evidence without los
   const html = chakDetailMarkup(p, 'hero', escape);
   const nav = html.slice(0, html.indexOf('</nav>'));
   assert.equal((nav.match(/data-section=/g) || []).length, 5);
-  assert.doesNotMatch(html, /chak-story-map|chak-outcomes|experience-device/);
+  assert.doesNotMatch(html, /chak-story-map|chak-outcomes|experience-device|chak-research-caption|chak-stage-label|class="chak-note"/);
+  const disclosures = [...html.matchAll(/<details class="chak-details">([\s\S]*?)<\/details>/g)].map(m => m[1]);
+  assert(disclosures.some(body => body.includes('운영 조건과 집계 기준 보기') && body.includes('특정 기능의 개선 효과를 뜻하지 않습니다')));
+  assert(disclosures.some(body => body.includes('다음 검증 과제 보기') && body.includes('후속 설문은 1차 3명·2차 5명') && body.includes('아직 검증하지 않았습니다')));
   assert.match(html, /<details class="chak-details"><summary>기획 과정 자료 5개 보기/);
   assert.match(html, /<details class="chak-details"><summary>팀 활동 사진 보기/);
   assert(!/<details[^>]*\bopen\b/.test(html));
