@@ -20,14 +20,14 @@ for (const id of Object.keys(pdfDocuments)) {
   test(`${id}: one overview and one lower download action`, () => {
     const p = project(id);
     const html = id === 'bridge' ? bridgeMarkup('hero', p, escape) : id === 'chak' ? chakDetailMarkup(p, 'hero', escape) : caseStudyMarkup(p, 'hero', escape);
-    assert.equal((html.match(/class="summary-facts"/g) || []).length, 1);
+    assert.equal((html.match(id === 'chak' ? /class="chak-facts"/g : /class="summary-facts"/g) || []).length, 1);
     assert.equal((html.match(/class="detail-download-row"/g) || []).length, 1);
     assert.equal((html.match(/>PDF 다운로드</g) || []).length, 1);
     assert.doesNotMatch(html, /data-pdf-file-view|data-pdf-view/);
     assert(html.includes(p.pdfFilename));
-    assert(html.includes('담당 역할'));
+    assert(html.includes(id === 'chak' ? '직접 담당' : '담당 역할'));
     assert(html.includes('팀 구성'));
-    assert(html.includes('class="task-list"'));
+    assert(html.includes(id === 'chak' ? 'class="chak-role-grid"' : 'class="task-list"'));
   });
 }
 

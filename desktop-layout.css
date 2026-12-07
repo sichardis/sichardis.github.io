@@ -51,10 +51,12 @@
 
   /* Project previews and the profile use the same scale as the opening. */
   .home-editorial .featured-heading { padding-bottom: calc(24 * var(--desktop-unit)); }
+  .home-editorial .home-section-heading h2,
   .home-editorial .featured-heading h2,
   .home-editorial .profile-portrait h2,
   [data-page] .page-heading .page-title,
   .contact-heading h2 { font-size: calc(30 * var(--desktop-unit)); }
+  .home-editorial .home-section-heading .section-description,
   .home-editorial .featured-heading .section-description,
   .home-editorial .profile-portrait .section-description,
   .page-heading .page-lead { margin-top: calc(12 * var(--desktop-unit)); font-size: calc(16 * var(--desktop-unit)); }
