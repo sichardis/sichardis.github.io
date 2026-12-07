@@ -10,6 +10,9 @@ import { loadNamedPdf } from './pdf-reader.js';
 import { initFooterContacts } from './footer-contact.js';
 import { createPhotoRope } from './rope-photo.js';
 import { initMoments } from './moments.js';
+import { initSmoothScrolling } from './smooth-scroll.js';
+
+initSmoothScrolling();
 
 const pdfProjectNames = {
   chak: '착!(Chak!)',
