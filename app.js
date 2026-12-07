@@ -2168,10 +2168,10 @@ function chakDetailMarkup(project, hero, escape) {
         <div id="chak-experience" class="chak-experience-callout"><div><h3>직접 착!을 기록해 보세요.</h3><p>${escape(project.experience.description)}</p></div><a class="experience-link" href="${escape(project.experience.url)}" target="_blank" rel="noopener noreferrer" aria-label="착! 체험하기 (새 탭)">착! 체험하기 ${icon('arrow')}</a></div>
       </section>
       <section id="chak-process" class="bridge-section chak-resources" tabindex="-1"><h2>전체 과정</h2>
-        ${details(`기획 과정 자료 ${project.steps.length}개 보기`, `<div class="process-grid">${processCardsMarkup(project,escape)}</div>`)}
-        ${details('팀 활동 사진 보기', `<div class="chak-resource-photos">${teamPhotosMarkup(project.id,project.teamPhotos,escape)}</div>`)}
+        <div class="process-grid">${processCardsMarkup(project,escape)}</div>
         ${pdfDownloadMarkup(project,escape)}
       </section>
+      ${teamPhotosMarkup(project.id,project.teamPhotos,escape)}
     </article>
   </div>`;
 }

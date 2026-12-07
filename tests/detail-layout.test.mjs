@@ -148,7 +148,7 @@ test('next project preview uses the actual destination thumbnail and confirmed d
   assert.equal(nextProjectPreviewMarkup(undefined,'',escape),'');
 });
 
-test('Chak keeps five primary sections and folds supporting evidence without losing source links', () => {
+test('Chak keeps context notes folded while process cards and team photos remain visible', () => {
   const p = project('chak');
   const html = chakDetailMarkup(p, 'hero', escape);
   const nav = html.slice(0, html.indexOf('</nav>'));
@@ -157,8 +157,9 @@ test('Chak keeps five primary sections and folds supporting evidence without los
   const disclosures = [...html.matchAll(/<details class="chak-details">([\s\S]*?)<\/details>/g)].map(m => m[1]);
   assert(disclosures.some(body => body.includes('운영 조건과 집계 기준 보기') && body.includes('특정 기능의 개선 효과를 뜻하지 않습니다')));
   assert(disclosures.some(body => body.includes('다음 검증 과제 보기') && body.includes('후속 설문은 1차 3명·2차 5명') && body.includes('아직 검증하지 않았습니다')));
-  assert.match(html, /<details class="chak-details"><summary>기획 과정 자료 5개 보기/);
-  assert.match(html, /<details class="chak-details"><summary>팀 활동 사진 보기/);
+  assert(disclosures.every(body => !body.includes('class="process-grid"') && !body.includes('class="team-photo-grid"')));
+  assert(html.includes('class="process-grid"') && html.includes('class="team-photo-grid"'));
+  assert.match(html, /id="chak-team-photos"/);
   assert(!/<details[^>]*\bopen\b/.test(html));
   for (const index of [...html.matchAll(/data-process="(\d+)"/g)].map(m => Number(m[1]))) assert(p.steps[index]);
   assert(html.includes('32') && html.includes('54') && html.includes('쿠키 ID를 중복 제거해 45개'));
