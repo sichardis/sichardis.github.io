@@ -31,7 +31,6 @@ export function chakDetailMarkup(project, hero, escape) {
         <h2>프로젝트 요약</h2>
         <dl class="chak-facts">${[['기간','2026.09–12'],['팀 구성',project.team],['역할',project.role]].map(([key,value])=>`<div><dt>${key}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
         <div class="chak-role-grid"><div><h3>${icon('pen')}직접 담당</h3><p>서비스 기획 총괄 · 앱 화면설계 · 발표 PPT 제작</p></div><div><h3>${icon('people')}팀원과 공동 진행</h3><p>아이디어 제안 · 사용성 검증</p></div></div>
-        <p class="chak-note">화면설계서는 2인 공동 작성했습니다. 앱은 정서영, 소개 웹은 양윤지 작성 범위입니다.</p>
         <ul class="chak-awards">${awards.map(title=>`<li><span class="project-award-trophy" aria-hidden="true">🏆</span><span>${escape(title)}</span></li>`).join('')}</ul>
         <div class="chak-story-map" aria-label="실마리에서 매듭까지">${[['search','실마리 찾기','작은 배려를 망설이는 이유'],['route','실을 엮기','참여 구조와 두 차례 MVP 운영'],['knot','매듭 짓기','운영에서 발견한 과제를 최종 화면으로']].map(([symbol,title,copy])=>`<div>${icon(symbol)}<span>${title}</span><p>${copy}</p></div>`).join('')}</div>
       </section>

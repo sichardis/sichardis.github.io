@@ -75,9 +75,7 @@ export function projectExperienceMarkup(project, escape) {
         <h3>${escape(experience.title)}</h3>
         <p>${escape(experience.description)}</p>
         ${experience.scope ? `<p class="experience-scope"><strong>현재 체험 범위</strong>${escape(experience.scope)}</p>` : ''}
-        ${experience.scenario ? `<ol class="experience-scenario" aria-label="대표 체험 순서">${experience.scenario.map(step => `<li>${escape(step)}</li>`).join('')}</ol>` : ''}
         <a class="experience-link" href="${escape(experience.url)}" target="_blank" rel="noopener noreferrer" aria-label="착! 체험하기 (새 탭)">착! 체험하기</a>
-        <small>새 탭에서 웹앱이 열립니다.</small>
       </div>
     </div>
   </section>`;
