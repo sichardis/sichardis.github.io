@@ -1507,7 +1507,7 @@ const caseStudies = {
       "url": "https://chak-page3-review.poket353.chatgpt.site/#splash",
       "title": "작은 선행을 고르고, 나의 착!을 기록해 보세요.",
       "description": "비회원으로 미션을 고르고 감정과 메모를 입력하는 흐름을 체험할 수 있습니다. 사진 첨부는 선택 사항입니다.",
-      "scope": "현재 웹앱은 감정 선택과 메모·선택적 사진 첨부를 두 화면으로 체험할 수 있습니다. 위의 그룹 스티커판·캘린더·월간 리포트는 최종 설계안이며, 이 체험에 포함된 기능은 아닙니다.",
+      "scope": "현재 웹앱은 감정 선택과 메모·선택적 사진 첨부를 두 화면으로 체험할 수 있습니다.",
       "scenario": ["비회원으로 체험하기", "미션 선택", "감정 선택", "메모 작성 · 사진 선택", "기록 완료"],
       "screens": [
         {
@@ -1608,21 +1608,6 @@ const caseStudies = {
         ],
         "image": "chak-plan-process-04.webp",
         "imageSrc": "./assets/case-studies/chak-mvp-summary-20261207.svg"
-      },
-      {
-        "title": "최종 프로토타입 설계",
-        "summary": "기록 이후 다시 올 이유를 더했습니다.",
-        "sections": [
-          [
-            "공동 착과 그룹 착",
-            "공동 착에서는 미션을 고르고 감정과 글을 남깁니다. 그룹 착에서는 친구와 기록을 쌓아 스티커판을 채우고 채팅으로 반응할 수 있게 했습니다."
-          ],
-          [
-            "나의 착",
-            "캘린더에서 쌓인 기록을 돌아보고, 월간 리포트 카드로 한 달의 실천을 공유하도록 설계했습니다."
-          ]
-        ],
-        "image": "chak-plan-process-05.webp"
       },
       {
         "title": "전시 참여 흐름 기획",
@@ -2124,9 +2109,9 @@ return {caseStudies};
 // chak-detail.js
 __modules["chak-detail.js"] = (() => {
 const { processCardsMarkup, pdfDownloadMarkup, projectExperienceMarkup, teamPhotosMarkup } = __modules["case-study.js"];
-// Preserve the distinction between observed operations, planning decisions and untested final designs.
+// Focus the project story on service planning, campaign participation and observed MVP operations.
 function chakDetailMarkup(project, hero, escape) {
-  const nav = [['summary','요약'],['background','실마리 찾기'],['approach','참여 구조'],['mvp','MVP 운영'],['design','최종 설계'],['result','매듭 짓기'],['experience','체험하기'],['process','전체 과정'],['team-photos','팀 활동 사진']];
+  const nav = [['summary','요약'],['background','실마리 찾기'],['approach','참여 구조'],['mvp','MVP 운영'],['result','매듭 짓기'],['experience','체험하기'],['process','전체 과정'],['team-photos','팀 활동 사진']];
   const paths = {
     search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
     route:'<circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 5h8a4 4 0 0 1 0 8H9a4 4 0 0 0 0 8h8"/>',
@@ -2140,8 +2125,6 @@ function chakDetailMarkup(project, hero, escape) {
   const icon = name => `<svg class="chak-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
   const details = (title, body) => `<details class="chak-details"><summary>${title}${icon('plus')}</summary><div class="chak-details-body">${body}</div></details>`;
   const awards = project.award ? [project.award.title, ...(project.award.additionalTitles || [])] : [];
-  const phone = (file, label, w, h) => `<button type="button" class="chak-screen-button" data-chak-screen="${escape(label)}"><img src="./assets/case-studies/chak-screens/${file}.webp" alt="${escape(label)} 최종 설계 화면" width="${w}" height="${h}" loading="lazy" decoding="async"><span>${escape(label)} ${icon('plus')}</span></button>`;
-  const sheet = './assets/case-studies/storyboards/chak-storyboard-20261205-06.webp';
   const observations = [
     ['내 기록을 돌아볼 곳','반복 기록과 내 기록 모아보기가 부족했습니다.','캘린더 · 월간 리포트'],
     ['가까운 사람과의 반응','공감 참여가 일부에게 집중됐습니다.','그룹 스티커판 · 채팅'],
@@ -2154,9 +2137,9 @@ function chakDetailMarkup(project, hero, escape) {
       <section id="chak-summary" class="bridge-section" tabindex="-1">
         <h2>프로젝트 요약</h2>
         <dl class="chak-facts">${[['기간','2026.09–12'],['팀 구성',project.team],['역할',project.role]].map(([key,value])=>`<div><dt>${key}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
-        <div class="chak-role-grid"><div><h3>${icon('pen')}직접 담당</h3><p>서비스 기획 총괄 · 앱 화면설계 · 발표 PPT 제작</p></div><div><h3>${icon('people')}팀원과 공동 진행</h3><p>아이디어 제안 · 사용성 검증</p></div></div>
+        <div class="chak-role-grid"><div><h3>${icon('pen')}직접 담당</h3><p>서비스 기획 총괄 · 발표 PPT 제작</p></div><div><h3>${icon('people')}팀원과 공동 진행</h3><p>아이디어 제안 · 사용성 검증</p></div></div>
         <ul class="chak-awards">${awards.map(title=>`<li><span class="project-award-trophy" aria-hidden="true">🏆</span><span>${escape(title)}</span></li>`).join('')}</ul>
-        <div class="chak-story-map" aria-label="실마리에서 매듭까지">${[['search','실마리 찾기','작은 배려를 망설이는 이유'],['route','실을 엮기','참여 구조와 두 차례 MVP 운영'],['knot','매듭 짓기','운영에서 발견한 과제를 최종 화면으로']].map(([symbol,title,copy])=>`<div>${icon(symbol)}<span>${title}</span><p>${copy}</p></div>`).join('')}</div>
+        <div class="chak-story-map" aria-label="실마리에서 매듭까지">${[['search','실마리 찾기','작은 배려를 망설이는 이유'],['route','실을 엮기','참여 구조와 두 차례 MVP 운영'],['knot','매듭 짓기','운영에서 배운 점을 다음 검증으로']].map(([symbol,title,copy])=>`<div>${icon(symbol)}<span>${title}</span><p>${copy}</p></div>`).join('')}</div>
       </section>
 
       <section id="chak-background" class="bridge-section" tabindex="-1">
@@ -2181,30 +2164,17 @@ function chakDetailMarkup(project, hero, escape) {
         <p class="chak-note">운영 기간과 입력 조건이 다른 기록 건수입니다. 특정 기능의 개선 효과를 뜻하지 않습니다.</p>
         <div class="chak-subheading"><h3>운영에서 살핀 점을, 다음 설계의 과제로</h3></div>
         <div class="chak-improvements">${observations.map(([title,observation,design])=>`<article><h4>${title}</h4><p>${observation}</p>${icon('arrow')}<strong>${design}</strong></article>`).join('')}</div>
-        <p class="chak-note">후속 설문은 1차 3명·2차 5명의 응답을 참고했습니다. 아래 최종 설계안의 효과는 아직 검증하지 않았습니다.</p>
+        <p class="chak-note">후속 설문은 1차 3명·2차 5명의 응답을 참고했습니다. 제안한 후속 기능의 효과는 아직 검증하지 않았습니다.</p>
         ${details('운영 조건과 집계 기준 보기', `<p>1차는 미션·인증·공감의 기본 흐름, 2차는 기록 입력 단계와 완료 후 경험을 살폈습니다. 현장 캠페인의 참여 경험은 웹앱 지표와 구분했습니다.</p><p>2차 기록 참여 ID는 쿠키 ID를 중복 제거해 45개로 집계했습니다. 브라우저 식별 기준이며 실제 개인 수와는 다를 수 있습니다.</p><button type="button" class="chak-evidence-link" data-process="3">확인된 운영 기록 요약 보기 ${icon('arrow')}</button>`)}
-      </section>
-
-      <section id="chak-design" class="bridge-section" tabindex="-1">
-        <p class="chak-stage-label">실을 엮기 · 최종 설계</p><h2>발견한 과제를, 다음 화면으로 구체화했습니다</h2>
-        <p class="chak-status">최종 프로토타입 설계안 · 효과 검증 전</p>
-        <h3 class="chak-design-heading">미션을 고르고, 실천한 감정을 남기는 흐름</h3>
-        <ol class="chak-user-flow" aria-label="최종 설계안의 공동 착 대표 이용 흐름">${['미션 고르기','실천하기','감정·글 남기기','사진 선택 첨부','완료·기록 확인'].map(step=>`<li><span>${step}</span>${icon('arrow')}</li>`).join('')}</ol>
-        <div class="chak-screen-grid"><figure><figcaption><h3>${icon('heart')}지금 할 수 있는 미션을 선택</h3><p>시작이 막막한 사용자가 작은 행동을 직접 고를 수 있게 했습니다.</p></figcaption>${phone('mission','공동 착 · 미션 선택',533,1099)}</figure><figure><figcaption><h3>${icon('pen')}실천 당시의 감정을 기록</h3><p>감정과 글을 남기고, 사진은 원하는 경우에만 첨부합니다.</p></figcaption>${phone('emotion','공동 착 · 감정 기록',740,1526)}</figure></div>
-        <div class="chak-group-feature"><div><span class="chak-feature-label">공감의 접점을 가까운 사람으로</span><h3>함께 쌓이는 실천을 보여주는 그룹 착</h3><p>공감 참여가 일부에게 집중된 운영 양상을 바탕으로, 친구와 스티커판을 채우고 채팅으로 반응하는 구조를 최종안에 담았습니다.</p><p class="chak-note">개인 기록 흐름과 구분되는 그룹 참여 설계입니다.</p></div>${phone('group','그룹 착 · 공동 스티커판',740,1526)}</div>
-        <div class="chak-subheading"><h3>기록이 없는 날과, 쌓인 기록을 다르게 보여주기</h3><p>캘린더에서 날짜를 선택하면 그날의 기록으로 갱신됩니다. 기록 유무에 따라 빈 상태와 기록 카드를 구분했습니다.</p></div>
-        <div class="chak-record-states">${[['날짜 선택',54,'기록이 있는 날짜와 선택한 날짜를 구분합니다.'],['기록이 없는 날',582,'빈 상태를 안내하고 오늘의 기록으로 연결합니다.'],['기록이 있는 날',1108,'선택한 날짜의 기록 수와 카드를 보여줍니다.']].map(([title,x,copy])=>`<figure><div class="chak-state-crop" style="--sheet-left:-${x/5}%"><img src="${sheet}" alt="${title} 화면설계서의 실제 화면" width="2400" height="1350" loading="lazy" decoding="async"></div><figcaption><h4>${title}</h4><p>${copy}</p></figcaption></figure>`).join('')}</div>
-        <p class="chak-note">화면설계서 24쪽 · 앱 화면 작성: 정서영</p>
-        <div class="chak-spec-actions"><a class="chak-evidence-link" href="#/project/chak-storyboard">화면설계서에서 정책과 동작 보기 ${icon('arrow')}</a><button type="button" class="chak-evidence-link" data-chak-screen="캘린더·날짜별 기록 화면설계서 전체"><img src="${sheet}" alt="캘린더와 날짜별 기록의 상태를 정의한 화면설계서 전체" hidden>원본 페이지 확대 ${icon('plus')}</button></div>
       </section>
 
       <section id="chak-result" class="bridge-section" tabindex="-1">
         <p class="chak-stage-label">매듭 짓기</p><h2>운영에서 배운 점을, 다음 검증의 기준으로</h2>
-        <div class="chak-outcomes"><article><h3>완성한 산출물</h3><p>캠페인·앱·SNS 참여 기획, 두 차례 MVP 운영, 앱·웹 공동 화면설계서와 최종 프로토타입을 정리했습니다.</p></article><article><h3>다음에 확인할 것</h3><p>운영 조건을 맞춰 재참여를 살피고, 그룹 스티커판과 리포트가 다시 참여할 계기가 되는지 확인해야 합니다.</p></article></div>
-        ${details('담당 업무와 후속 과제 자세히 보기', `<h3>직접 맡은 일과 공동 진행</h3><ul>${project.contributions.map(text=>`<li>${escape(text)}</li>`).join('')}</ul><h3>남은 검증 과제</h3><ul><li>운영 조건을 맞춰 기록 경험과 다른 날의 재참여를 함께 살펴보기</li><li>그룹 스티커판과 리포트가 실제로 다시 참여할 계기가 되는지 확인하기</li><li>받은 공감을 알아차리는 경험이 이후 활동으로 이어지는지 확인하기</li></ul>`)}
+        <div class="chak-outcomes"><article><h3>완성한 산출물</h3><p>캠페인·앱·SNS 참여 기획과 두 차례 MVP 운영 결과를 정리했습니다.</p></article><article><h3>다음에 확인할 것</h3><p>운영 조건을 맞춰 재참여를 살피고, 그룹 스티커판과 리포트가 다시 참여할 계기가 되는지 확인해야 합니다.</p></article></div>
+        ${details('담당 업무와 후속 과제 자세히 보기', `<h3>직접 맡은 일과 공동 진행</h3><ul>${project.contributions.filter(text=>!text.includes('화면설계')).map(text=>`<li>${escape(text)}</li>`).join('')}</ul><h3>남은 검증 과제</h3><ul><li>운영 조건을 맞춰 기록 경험과 다른 날의 재참여를 함께 살펴보기</li><li>그룹 스티커판과 리포트가 실제로 다시 참여할 계기가 되는지 확인하기</li><li>받은 공감을 알아차리는 경험이 이후 활동으로 이어지는지 확인하기</li></ul>`)}
       </section>
       ${projectExperienceMarkup(project,escape)}
-      <section id="chak-process" class="bridge-section" tabindex="-1"><h2>전체 과정</h2><p>본문에서 살펴본 판단과 설계를 자료별로 더 자세히 볼 수 있습니다.</p><div class="process-grid">${processCardsMarkup(project,escape)}</div>${pdfDownloadMarkup(project,escape)}</section>
+      <section id="chak-process" class="bridge-section" tabindex="-1"><h2>전체 과정</h2><p>본문에서 살펴본 기획과 운영 과정을 자료별로 더 자세히 볼 수 있습니다.</p><div class="process-grid">${processCardsMarkup(project,escape)}</div>${pdfDownloadMarkup(project,escape)}</section>
       ${teamPhotosMarkup(project.id,project.teamPhotos,escape)}
     </article>
   </div>`;

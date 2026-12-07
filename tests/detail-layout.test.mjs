@@ -80,35 +80,32 @@ test('Chak story navigation and evidence controls resolve to available sections 
   assert.doesNotMatch(html, /15\.1%/);
 });
 
-test('Chak explains operations and planning intent before the untested final design', () => {
+test('Chak explains service planning and observed MVP operations', () => {
   const html = chakDetailMarkup(project('chak'), 'hero', escape);
-  const sections = ['summary','background','approach','mvp','design','result','experience','process','team-photos'];
+  const sections = ['summary','background','approach','mvp','result','experience','process','team-photos'];
   let previous = -1;
   for (const section of sections) {
     const position = html.indexOf(`id="chak-${section}"`);
     assert(position > previous, section);
     previous = position;
   }
-  const mvp = html.slice(html.indexOf('id="chak-mvp"'), html.indexOf('id="chak-design"'));
+  const mvp = html.slice(html.indexOf('id="chak-mvp"'), html.indexOf('id="chak-result"'));
   const visible = mvp.split('<details')[0];
   for (const text of ['32','54','필수 글','선택적 글·사진','기록의 의미','감정을 돌아보며','아직 검증하지']) assert(visible.includes(text), text);
   assert(html.includes('현재 웹앱'));
-  assert(html.includes('이 체험에 포함된 기능은 아닙니다'));
-  assert(html.includes('날짜 선택'));
-  assert(html.includes('기록이 없는 날'));
-  assert(html.includes('기록이 있는 날'));
+  assert.doesNotMatch(html, /id="chak-design"|data-section="chak-design"|data-chak-screen|화면설계서|최종 프로토타입 설계/);
 });
 
-test('Chak screen controls identify their own source images rather than a shared process popup', () => {
-  const html = chakDetailMarkup(project('chak'), 'hero', escape);
-  const screens = [...html.matchAll(/<button\b[^>]*data-chak-screen="([^"]+)"[^>]*>([\s\S]*?)<\/button>/g)];
-  assert.equal(screens.length, 4);
-  const sources = screens.map(([, , body]) => body.match(/src="([^"]+)"/)[1]);
-  assert.equal(new Set(sources).size, 4);
-  for (const [markup, title] of screens) {
-    assert(title);
-    assert.doesNotMatch(markup, /data-process=/);
-  }
+test('Chak planning excludes duplicate screen designs while the standalone storyboard stays complete', () => {
+  const p = project('chak');
+  assert.equal(p.steps.length, 5);
+  assert(p.steps.some(step => step.title === '전시 참여 흐름 기획'));
+  assert(!p.steps.some(step => step.title === '최종 프로토타입 설계'));
+  const storyboard = project('chak-storyboard');
+  assert.equal(storyboard.steps.length, 8);
+  const html = caseStudyMarkup(storyboard, 'hero', escape);
+  assert(html.includes('화면 정의'));
+  assert(html.includes('캘린더'));
 });
 
 test('Chak web summaries never display the uncertain metric chart or label IDs as people', async () => {
