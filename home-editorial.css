@@ -1,5 +1,5 @@
 /* Home layout and shared spacing between its main sections. */
-#content { --home-section-space: 160px; }
+#content { --home-section-space: 136px; }
 .home-editorial {
   --home-rule: #e8e6e3;
 }
@@ -342,7 +342,7 @@ body:has(.home-editorial:not([hidden])) > #content {
   .home-editorial .identity-step { display: grid; grid-template-columns: minmax(0, 1fr); padding-block: 16px; }
   .home-editorial .identity-step h2 { font-size: 16px; }
   .home-editorial .identity-step p { grid-column: 1 / -1; grid-row: 2; margin-top: 7px; font-size: 14px; }
-  #content { --home-section-space: 96px; }
+  #content { --home-section-space: 84px; }
   .home-editorial .featured-heading { display: block; padding-bottom: 24px; }
   .home-editorial .featured-index { gap: 0; padding-block: 8px; }
   .home-editorial .featured-index [role="tab"] { flex: 1; display: block; text-align: center; padding: 8px 5px; font-size: 14px; }

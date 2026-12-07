@@ -13,6 +13,12 @@ export function pdfPreviewMarkup(project, escape) {
   return `<a class="detail-pdf" data-pdf-file-view href="${escape(project.pdf + page)}" target="_blank" rel="noopener noreferrer">PDF 보기</a>`;
 }
 
+export function nextProjectPreviewMarkup(project, definition, escape) {
+  if (!project) return '';
+  const image = project.coverThumb || project.cover;
+  return `${image ? `<img src="${escape(image)}" alt="" width="768" height="432" decoding="async">` : ''}<div class="next-project-preview-copy"><strong>${escape(project.title)}</strong><p>${escape(definition || project.subtitle)}</p></div>`;
+}
+
 const sectionLabels = [
   ['summary', '요약'],
   ['background', '배경·목표'],

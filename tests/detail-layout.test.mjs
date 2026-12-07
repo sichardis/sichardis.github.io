@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {projects} from '../data.js';
 import {caseStudies} from '../case-studies.js';
 import {pdfDocuments} from '../pdf-documents.js';
-import {caseStudyMarkup, pdfDownloadMarkup, nextProjectId, pdfPreviewMarkup} from '../case-study.js';
+import {caseStudyMarkup, pdfDownloadMarkup, nextProjectId, pdfPreviewMarkup, nextProjectPreviewMarkup} from '../case-study.js';
 import {bridgeMarkup} from '../bridge.js';
 import {chakDetailMarkup} from '../chak-detail.js';
 import {readFile} from 'node:fs/promises';
@@ -138,4 +138,14 @@ test('PDF preview keeps multipart loading and document start pages working after
   assert.match(preview, /href="original.pdf#page=9"/);
   assert.match(preview, /data-pdf-file-view/);
   assert.equal(pdfPreviewMarkup({},escape),'');
+});
+
+
+test('next project preview uses the actual destination thumbnail and confirmed definition safely', () => {
+  const html = nextProjectPreviewMarkup({title:'Next & project',coverThumb:'thumb.webp',cover:'cover.webp',subtitle:'fallback'},'Actual <definition>',escape);
+  assert.match(html,/src="thumb.webp"/);
+  assert.match(html,/Next &amp; project/);
+  assert.match(html,/Actual &lt;definition&gt;/);
+  assert.doesNotMatch(html,/cover.webp|fallback/);
+  assert.equal(nextProjectPreviewMarkup(undefined,'',escape),'');
 });

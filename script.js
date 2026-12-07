@@ -1,7 +1,7 @@
 import { projects as sourceProjects, featuredIds } from './data.js?v=project-awards';
 import { bridgeMarkup, steps as bridgeSteps } from './bridge.js?v=unified-trophy-20261124';
 import { caseStudies } from './case-studies.js?v=storyboard-authors-20261118';
-import { caseStudyMarkup, caseProcessMarkup, awardMarkup, nextProjectId, pdfPreviewMarkup } from './case-study.js?v=unified-trophy-20261124';
+import { caseStudyMarkup, caseProcessMarkup, awardMarkup, nextProjectId, pdfPreviewMarkup, nextProjectPreviewMarkup } from './case-study.js?v=unified-trophy-20261124';
 import { chakDetailMarkup, initChakDetails } from './chak-detail.js';
 import { contactConfig } from './contact-config.js';
 import { initContactForm } from './contact.js';
@@ -227,7 +227,10 @@ function renderDetail(id) {
   detailProject = project;
   const next = nextProjectId(projects, id);
   const nextLink = $('[data-next-project]');
-  nextLink.hidden = !next;
+  const nextProject = projects.find(item => item.id === next);
+  $('[data-next-project-wrap]').hidden = !next;
+  $('[data-next-project-wrap]').removeAttribute('data-preview-dismissed');
+  $('#next-project-preview').innerHTML = nextProjectPreviewMarkup(nextProject, summaries[next], escape);
   if (next) nextLink.href = projectUrl(next);
   else nextLink.removeAttribute('href');
   if (!project) {
@@ -379,6 +382,16 @@ $('.filters').addEventListener('click', event => {
   const button = event.target.closest('[data-filter]');
   if (!button) return;
   setProjectFilter(button.dataset.filter);
+});
+const nextProjectWrap = $('[data-next-project-wrap]');
+nextProjectWrap.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  event.preventDefault();
+  nextProjectWrap.setAttribute('data-preview-dismissed', '');
+});
+nextProjectWrap.addEventListener('pointerleave', () => nextProjectWrap.removeAttribute('data-preview-dismissed'));
+nextProjectWrap.addEventListener('focusout', event => {
+  if (!nextProjectWrap.contains(event.relatedTarget)) nextProjectWrap.removeAttribute('data-preview-dismissed');
 });
 const motion = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
 function scrollToFeatured() {
