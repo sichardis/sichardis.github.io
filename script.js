@@ -12,6 +12,8 @@ import { createPhotoRope } from './rope-photo.js';
 import { initMoments } from './moments.js';
 import { initSmoothScrolling } from './smooth-scroll.js';
 import { initHomeReveals } from './home-reveal.js';
+import { initPageReveals } from './page-reveal.js';
+import { initDocumentMenus } from './document-menus.js';
 
 initSmoothScrolling();
 
@@ -178,6 +180,7 @@ function renderProjects({animate = false, focusFilter = false} = {}) {
   const workGrid = $('#work-grid');
   workGrid.classList.remove('is-filtering', 'is-filter-prepared', 'is-filter-entering');
   workGrid.innerHTML = visible.map((project, index) => card(project, {priority: index === 0 ? 'high' : 'auto', filterOrder: index})).join('');
+  pageReveals.refreshProjects();
   if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     workGrid.classList.add('is-filter-prepared');
     void workGrid.offsetWidth;
@@ -199,6 +202,7 @@ function setProjectFilter(filter) {
     return;
   }
   workGrid.classList.remove('is-filter-prepared', 'is-filter-entering');
+  pageReveals.pauseProjects();
   workGrid.classList.add('is-filtering');
   filterUpdateTimer = setTimeout(() => renderProjects({animate:true, focusFilter:true}), 280);
 }
@@ -369,6 +373,7 @@ function renderRoute({ focus = false } = {}) {
   else if (featuredLink) requestAnimationFrame(() => scrollToFeaturedCase(featuredLink[1]));
   else { window.scrollTo({top:restoreList ? listScroll : 0,behavior:'instant'}); if (focus) $('#content').focus({preventScroll:true}); }
   homeReveals.setActive(page === 'home');
+  pageReveals.setRoute(page);
 }
 
 $('.filters').addEventListener('click', event => {
@@ -635,6 +640,7 @@ $('[data-image-size]').addEventListener('click', event => {
 });
 const moments = initMoments(document.querySelector('[data-page="moments"]'));
 const homeReveals = initHomeReveals($('[data-page="home"]'), $('#contact-section'));
+const pageReveals = initPageReveals($('[data-page="about"]'), $('[data-page="projects"]'), $('#contact-section'));
 window.addEventListener('hashchange' , () => renderRoute({focus:true}));
 renderProjects();
 renderRoute();
@@ -642,6 +648,7 @@ queueFeaturedIndexUpdate();
 
 initContactForm($('#contact-form'), contactConfig);
 initFooterContacts($('.site-footer'));
+initDocumentMenus();
 
 const threadScene = $('.identity-stage');
 const threadSteps = [...threadScene.querySelectorAll('.identity-step')];

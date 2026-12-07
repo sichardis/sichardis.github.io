@@ -1,0 +1,9 @@
+@media (prefers-reduced-motion: no-preference) {
+  :is([data-page="about"], [data-page="projects"]):not([hidden]) [data-scroll-reveal="pending"],
+  body:has([data-page="about"]:not([hidden])) #contact-section [data-scroll-reveal="pending"] {
+    opacity:0;
+  }
+  /* Visible cards keep the category transition. Off-screen cards get one scroll
+     entrance instead, so the two animations never compete on the same card. */
+  #work-grid.is-filter-entering > .project-card[data-scroll-reveal] { animation:none; }
+}

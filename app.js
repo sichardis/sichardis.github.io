@@ -3017,6 +3017,129 @@ function initHomeReveals(home, contact, {window: win = window} = {}) {
 return {initHomeReveals};
 })();
 
+// page-reveal.js
+__modules["page-reveal.js"] = (() => {
+// Off-screen groups reveal once; refreshed catalogs discard observers for old cards.
+function createPageReveal(roots, getTargets, {window: win = window} = {}) {
+  if (!roots[0]?.animate || !win.IntersectionObserver) return {setActive() {}, refresh() {}, pause() {}};
+  const motion = win.matchMedia('(prefers-reduced-motion: reduce)');
+  let active = false, targets = new Map();
+  const animations = new Map();
+  const reveal = element => {
+    observer.unobserve(element);
+    element.setAttribute('data-scroll-reveal', 'visible');
+  };
+  const clear = () => {
+    observer.disconnect();
+    animations.forEach(animation => animation.cancel());
+    animations.clear();
+    targets.forEach((_, element) => element.removeAttribute('data-scroll-reveal'));
+  };
+  const observer = new win.IntersectionObserver(entries => {
+    if (!active || motion.matches) return;
+    entries.forEach(({target: element, isIntersecting}) => {
+      if (!isIntersecting || !targets.has(element) || element.getAttribute('data-scroll-reveal') !== 'pending') return;
+      reveal(element);
+      try {
+        const animation = element.animate([
+          {opacity: 0, transform: 'translateY(24px)'},
+          {opacity: 1, transform: 'translateY(0)'},
+        ], {duration:800, delay:win.innerWidth > 800 ? targets.get(element) : 0,
+          easing:'cubic-bezier(.16, 1, .3, 1)', fill:'backwards'});
+        animations.set(element, animation);
+        const finished = () => { if (animations.get(element) === animation) animations.delete(element); };
+        animation.finished.then(finished, finished);
+      } catch { /* A failed animation must not hide the content. */ }
+    });
+  }, {threshold:0, rootMargin:'0px 0px -48px 0px'});
+  const refresh = () => {
+    clear();
+    targets = getTargets();
+    if (!active || motion.matches) return;
+    targets.forEach((_, element) => {
+      if (element.getBoundingClientRect().top < win.innerHeight - 48) return;
+      element.setAttribute('data-scroll-reveal', 'pending');
+      observer.observe(element);
+    });
+  };
+  const setActive = next => {
+    if (active === next) return;
+    active = next;
+    refresh();
+  };
+  roots.filter(Boolean).forEach(root => root.addEventListener('focusin', event => {
+    if (!active) return;
+    targets.forEach((_, element) => {
+      if (!element.contains(event.target)) return;
+      reveal(element);
+      animations.get(element)?.cancel();
+      animations.delete(element);
+    });
+  }));
+  motion.addEventListener('change', () => { if (motion.matches) clear(); });
+  return {setActive, refresh, pause:clear};
+}
+
+function initPageReveals(about, projects, contact, options) {
+  const profile = createPageReveal([about, contact], () => {
+    const targets = new Map();
+    const collect = (scope, selector, stagger = 0, columns = 1) => {
+      scope?.querySelectorAll(selector).forEach((element, i) => targets.set(element, (i % columns) * stagger));
+    };
+    collect(about, '.about-section-heading, .record-columns > div > section, .record-columns > section > .record-heading');
+    collect(about, '.record-columns > section .record-row');
+    collect(about, '.tool-columns > section > h3');
+    collect(about, '.tools-grid > .tool-card', 70, 2);
+    collect(about, '.attitude-rows > article');
+    collect(contact, '.contact-heading');
+    contact?.querySelectorAll('.contact-form').forEach(element => targets.set(element, 100));
+    return targets;
+  }, options);
+  const catalog = createPageReveal([projects], () => new Map(
+    [...(projects?.querySelectorAll('#work-grid > .project-card') || [])].map((element, i) => [element, (i % 3) * 80])
+  ), options);
+  return {
+    setRoute(page) { profile.setActive(page === 'about'); catalog.setActive(page === 'projects'); },
+    refreshProjects() { catalog.refresh(); },
+    pauseProjects() { catalog.pause(); },
+  };
+}
+
+return {createPageReveal, initPageReveals};
+})();
+
+// document-menus.js
+__modules["document-menus.js"] = (() => {
+function initDocumentMenus(doc = document) {
+  const menus = [...doc.querySelectorAll('[data-document-menu]')];
+  menus.forEach(root => {
+    const toggle = root.querySelector('.document-menu-toggle');
+    const popup = root.querySelector('.document-download-menu');
+    const setOpen = open => {
+      root.dataset.open = String(open);
+      toggle.setAttribute('aria-expanded', String(open));
+      popup.setAttribute('aria-hidden', String(!open));
+      popup.inert = !open;
+    };
+    setOpen(false);
+    root.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') setOpen(true); });
+    root.addEventListener('pointerleave', () => { if (!root.contains(doc.activeElement)) setOpen(false); });
+    root.addEventListener('focusin', event => { if (event.target !== toggle) setOpen(true); });
+    root.addEventListener('focusout', event => { if (!root.contains(event.relatedTarget)) setOpen(false); });
+    toggle.addEventListener('click', () => setOpen(root.dataset.open !== 'true'));
+    root.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || root.dataset.open !== 'true') return;
+      event.preventDefault();
+      setOpen(false);
+      toggle.focus({preventScroll:true});
+    });
+    doc.addEventListener('pointerdown', event => { if (!root.contains(event.target)) setOpen(false); });
+  });
+}
+
+return {initDocumentMenus};
+})();
+
 // script.js
 __modules["script.js"] = (() => {
 const { projects: sourceProjects, featuredIds } = __modules["data.js"];
@@ -3033,6 +3156,8 @@ const { createPhotoRope } = __modules["rope-photo.js"];
 const { initMoments } = __modules["moments.js"];
 const { initSmoothScrolling } = __modules["smooth-scroll.js"];
 const { initHomeReveals } = __modules["home-reveal.js"];
+const { initPageReveals } = __modules["page-reveal.js"];
+const { initDocumentMenus } = __modules["document-menus.js"];
 initSmoothScrolling();
 
 const pdfProjectNames = {
@@ -3198,6 +3323,7 @@ function renderProjects({animate = false, focusFilter = false} = {}) {
   const workGrid = $('#work-grid');
   workGrid.classList.remove('is-filtering', 'is-filter-prepared', 'is-filter-entering');
   workGrid.innerHTML = visible.map((project, index) => card(project, {priority: index === 0 ? 'high' : 'auto', filterOrder: index})).join('');
+  pageReveals.refreshProjects();
   if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     workGrid.classList.add('is-filter-prepared');
     void workGrid.offsetWidth;
@@ -3219,6 +3345,7 @@ function setProjectFilter(filter) {
     return;
   }
   workGrid.classList.remove('is-filter-prepared', 'is-filter-entering');
+  pageReveals.pauseProjects();
   workGrid.classList.add('is-filtering');
   filterUpdateTimer = setTimeout(() => renderProjects({animate:true, focusFilter:true}), 280);
 }
@@ -3389,6 +3516,7 @@ function renderRoute({ focus = false } = {}) {
   else if (featuredLink) requestAnimationFrame(() => scrollToFeaturedCase(featuredLink[1]));
   else { window.scrollTo({top:restoreList ? listScroll : 0,behavior:'instant'}); if (focus) $('#content').focus({preventScroll:true}); }
   homeReveals.setActive(page === 'home');
+  pageReveals.setRoute(page);
 }
 
 $('.filters').addEventListener('click', event => {
@@ -3655,6 +3783,7 @@ $('[data-image-size]').addEventListener('click', event => {
 });
 const moments = initMoments(document.querySelector('[data-page="moments"]'));
 const homeReveals = initHomeReveals($('[data-page="home"]'), $('#contact-section'));
+const pageReveals = initPageReveals($('[data-page="about"]'), $('[data-page="projects"]'), $('#contact-section'));
 window.addEventListener('hashchange' , () => renderRoute({focus:true}));
 renderProjects();
 renderRoute();
@@ -3662,6 +3791,7 @@ queueFeaturedIndexUpdate();
 
 initContactForm($('#contact-form'), contactConfig);
 initFooterContacts($('.site-footer'));
+initDocumentMenus();
 
 const threadScene = $('.identity-stage');
 const threadSteps = [...threadScene.querySelectorAll('.identity-step')];
