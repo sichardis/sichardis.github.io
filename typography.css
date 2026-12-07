@@ -763,6 +763,23 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   transition: translate 460ms var(--motion-spring), scale 380ms var(--motion-spring),
     border-color var(--hover-color-timing), box-shadow 320ms var(--motion-settle);
 }
+/* Let catalog cards settle without a spring overshoot on pointer exit. */
+@media (prefers-reduced-motion: no-preference) {
+  .work-grid .project-card--panel .project-card-link {
+    transition: translate 560ms var(--motion-settle), scale 380ms var(--motion-settle),
+      border-color var(--hover-color-timing), box-shadow 560ms var(--motion-settle);
+  }
+  .work-grid .project-card--panel .project-card-link:active { transition-duration: 120ms; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  /* Keep the hover target on the stationary article while its link moves. */
+  .work-grid .project-card--panel:hover .project-card-link {
+    translate: 0 -5px;
+    transition: translate 460ms var(--motion-spring), scale 380ms var(--motion-spring),
+      border-color var(--hover-color-timing), box-shadow 320ms var(--motion-settle);
+  }
+  .work-grid .project-card--panel:hover .project-card-link:active { transition-duration: 120ms; }
+}
 .project-card--panel .project-card-link:is(:hover, :focus-visible) {
   border-color: var(--accent-line);
   box-shadow: 0 12px 28px #743a0a12;
