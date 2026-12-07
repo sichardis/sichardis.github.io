@@ -231,8 +231,15 @@ function renderDetail(id) {
   $('[data-next-project-wrap]').hidden = !next;
   $('[data-next-project-wrap]').removeAttribute('data-preview-dismissed');
   $('#next-project-preview').innerHTML = nextProjectPreviewMarkup(nextProject, summaries[next], escape);
-  if (next) nextLink.href = projectUrl(next);
-  else nextLink.removeAttribute('href');
+  const nextPreview = $('#next-project-preview');
+  if (next) {
+    nextLink.href = nextPreview.href = projectUrl(next);
+    nextPreview.setAttribute('aria-label', `${nextProject.title} 프로젝트 상세 보기`);
+  } else {
+    nextLink.removeAttribute('href');
+    nextPreview.removeAttribute('href');
+    nextPreview.removeAttribute('aria-label');
+  }
   if (!project) {
     $('#detail-content').innerHTML = '<div class="not-found"><h1 id="detail-title">프로젝트를 찾을 수 없습니다.</h1><p>프로젝트 목록에서 작업을 다시 선택해 주세요.</p></div>';
     return '프로젝트를 찾을 수 없습니다';
