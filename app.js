@@ -2111,7 +2111,7 @@ __modules["chak-detail.js"] = (() => {
 const { processCardsMarkup, pdfDownloadMarkup, teamPhotosMarkup } = __modules["case-study.js"];
 // Focus the project story on service planning, campaign participation and observed MVP operations.
 function chakDetailMarkup(project, hero, escape) {
-  const nav = [['summary','요약'],['background','실마리 찾기'],['mvp','MVP 운영'],['result','매듭 짓기'],['process','전체 과정']];
+  const nav = [['summary','요약'],['background','실마리 찾기'],['mvp','실 엮기'],['result','매듭 짓기'],['process','전체 과정']];
   const paths = {
     search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
     route:'<circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 5h8a4 4 0 0 1 0 8H9a4 4 0 0 0 0 8h8"/>',

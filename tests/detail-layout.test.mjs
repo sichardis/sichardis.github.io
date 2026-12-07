@@ -153,6 +153,10 @@ test('Chak keeps context notes folded while process cards and team photos remain
   const html = chakDetailMarkup(p, 'hero', escape);
   const nav = html.slice(0, html.indexOf('</nav>'));
   assert.equal((nav.match(/data-section=/g) || []).length, 5);
+  for (const label of ['실마리 찾기','실 엮기','매듭 짓기']) assert(nav.includes(`>${label}</button>`));
+  const headings = [...html.matchAll(/<h2>([^<]+)<\/h2>/g)].map(match => match[1]);
+  assert(headings.includes('두 차례 MVP로 기록 경험을 살폈습니다'));
+  for (const label of ['실마리 찾기','실 엮기','매듭 짓기']) assert(!headings.includes(label));
   assert.doesNotMatch(html, /chak-story-map|chak-outcomes|experience-device|chak-research-caption|chak-stage-label|class="chak-note"/);
   const disclosures = [...html.matchAll(/<details class="chak-details">([\s\S]*?)<\/details>/g)].map(m => m[1]);
   assert(disclosures.some(body => body.includes('운영 조건과 집계 기준 보기') && body.includes('특정 기능의 개선 효과를 뜻하지 않습니다')));
