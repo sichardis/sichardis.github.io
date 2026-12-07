@@ -41,9 +41,9 @@ test('wheel input eases into a slightly shorter distance and settles without dri
   assert(s.wheel().prevented);
   assert.equal(s.win.scrollY, 400);
   s.advance();
-  assert(s.win.scrollY > 400 && s.win.scrollY < 482);
+  assert(s.win.scrollY > 400 && s.win.scrollY < 476);
   s.advance(80);
-  assert.equal(s.win.scrollY, 482);
+  assert.equal(s.win.scrollY, 476);
   assert.equal(s.frames.size, 0);
 });
 

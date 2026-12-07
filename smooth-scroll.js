@@ -29,7 +29,7 @@ export function initSmoothScrolling({window: win = window, document: doc = docum
     previousTime = time;
     const distance = target - win.scrollY;
     const settled = Math.abs(distance) < 0.6;
-    lastWritten = settled ? target : win.scrollY + distance * (1 - Math.exp(-elapsed / 100));
+    lastWritten = settled ? target : win.scrollY + distance * (1 - Math.exp(-elapsed / 120));
     win.scrollTo({top: lastWritten, behavior: 'instant'});
     frame = settled ? 0 : win.requestAnimationFrame(tick);
   }
@@ -41,7 +41,7 @@ export function initSmoothScrolling({window: win = window, document: doc = docum
     }
     if (!event.deltaY || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? win.innerHeight : 1;
-    const delta = event.deltaY * unit * 0.82;
+    const delta = event.deltaY * unit * 0.76;
     const current = win.scrollY;
     // Change direction immediately; do not spend time finishing the old target.
     if (!frame || Math.sign(delta) !== Math.sign(target - current)) target = current;
