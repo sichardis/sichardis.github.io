@@ -1,0 +1,58 @@
+/* A single boxed-control treatment, based on the resume and cover-letter menu. */
+:root {
+  --control-radius:8px;
+  --control-line:#dcdcdc;
+  --control-height:calc(44 * var(--desktop-unit, 1px));
+  --control-pad-y:calc(10 * var(--desktop-unit, 1px));
+  --control-pad-x:calc(16 * var(--desktop-unit, 1px));
+  --control-text:calc(14 * var(--desktop-unit, 1px));
+}
+:is(#content, #process-dialog, #image-dialog, #document-dialog) :is(.detail-pdf, .bridge-download, .solid-link, .download-link, .experience-link, .project-video-link, .chak-evidence-link, .contact-submit, .moments-toolbar button, .moments-story-actions .document-button, .filters button, .featured-case-footer a, .featured-index [role="tab"], .process-arrow, .process-close, .image-dialog-toolbar button, [data-process-select]) {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:var(--control-height); padding:var(--control-pad-y) var(--control-pad-x);
+  border:1px solid var(--control-line); border-radius:var(--control-radius);
+  background:#fff; color:var(--ink); font-size:var(--control-text); font-weight:400; line-height:1.5;
+  text-decoration:none; box-shadow:none; translate:none; scale:1;
+  transition:background-color 220ms ease, border-color 220ms ease, color 220ms ease;
+}
+:is(#content, #process-dialog, #image-dialog, #document-dialog) :is(.detail-pdf, .bridge-download, .solid-link, .download-link, .experience-link, .project-video-link, .chak-evidence-link, .contact-submit, .moments-toolbar button, .moments-story-actions .document-button, .filters button, .featured-case-footer a, .featured-index [role="tab"], .process-arrow, .process-close, .image-dialog-toolbar button, [data-process-select]):is(:hover,:focus-visible,[aria-pressed="true"],[aria-selected="true"],[aria-current="step"]) {
+  background:var(--accent); border-color:var(--accent); color:#fff;
+  translate:none; scale:1;
+}
+:is(#content, #process-dialog, #image-dialog, #document-dialog) :is(.detail-pdf, .bridge-download, .solid-link, .download-link, .experience-link, .project-video-link, .chak-evidence-link, .contact-submit, .moments-toolbar button, .moments-story-actions .document-button, .filters button, .featured-case-footer a, .featured-index [role="tab"], .process-arrow, .process-close, .image-dialog-toolbar button, [data-process-select]):is(:hover,:focus-visible,[aria-pressed="true"],[aria-selected="true"],[aria-current="step"]) :is(span,small,strong,svg) { color:inherit; }
+:is(#content, #process-dialog, #image-dialog, #document-dialog) :is(.detail-pdf, .bridge-download, .solid-link, .download-link, .experience-link, .project-video-link, .chak-evidence-link, .contact-submit, .moments-toolbar button, .moments-story-actions .document-button, .filters button, .featured-case-footer a, .featured-index [role="tab"], .process-arrow, .process-close, .image-dialog-toolbar button, [data-process-select]):focus-visible { outline:2px solid #222; outline-offset:3px; }
+:is(#content, #process-dialog, #image-dialog, #document-dialog) :is(.detail-pdf, .bridge-download, .solid-link, .download-link, .experience-link, .project-video-link, .chak-evidence-link, .contact-submit, .moments-toolbar button, .moments-story-actions .document-button, .filters button, .featured-case-footer a, .featured-index [role="tab"], .process-arrow, .process-close, .image-dialog-toolbar button, [data-process-select]):disabled { opacity:.55; cursor:default; }
+/* The document preview and download stay connected as one menu. */
+#content .document-links .document-menu { border-color:var(--control-line); border-radius:var(--control-radius); }
+#content .document-links .document-menu .document-button {
+  min-height:var(--control-height); padding:var(--control-pad-y) var(--control-pad-x);
+  padding-right:10px; font-size:var(--control-text); font-weight:400; line-height:1.5;
+}
+#content .document-links .document-menu[data-open="true"] { border-color:var(--accent); border-bottom-color:#ffffff59; border-radius:8px 8px 0 0; }
+#content .document-download-menu > a { min-height:var(--control-height); padding:var(--control-pad-y) var(--control-pad-x); font-size:var(--control-text); font-weight:400; }
+/* Images remain cards; their caption uses the same border and hover palette. */
+#content .process-card { border:1px solid var(--control-line); border-radius:var(--control-radius); overflow:hidden; background:#fff; }
+#content .process-card span { font-size:var(--control-text); font-weight:400; padding:var(--control-pad-y) var(--control-pad-x); }
+#content .process-card:is(:hover,:focus-visible) { border-color:var(--accent); background:#fff; }
+#content .process-card:is(:hover,:focus-visible) > span { background:var(--accent); color:#fff; }
+#content .process-card:is(:hover,:focus-visible) .case-process-placeholder { background:var(--accent); color:#fff; }
+#process-dialog #process-navigation button { display:flex; justify-content:flex-start; margin-bottom:8px; text-align:left; }
+#process-navigation button[aria-current="step"] .process-step-node { border-color:#fff; background:#fff; }
+:is(#process-dialog,#image-dialog) :is(.process-dialog-toolbar,.image-dialog-toolbar) :is(.process-close,.process-arrow,[data-image-close]) { width:var(--control-height); height:var(--control-height); padding:0; flex:0 0 var(--control-height); }
+#image-dialog .image-dialog-toolbar [data-image-close] { font-size:24px; }
+#process-dialog .process-zoom > span { min-height:40px; display:flex; align-items:center; border:1px solid var(--control-line); border-radius:var(--control-radius); background:#fff; color:var(--ink); padding:8px 14px; font-size:14px; font-weight:400; }
+#process-dialog .process-zoom:is(:hover,:focus-visible) > span { background:var(--accent); border-color:var(--accent); color:#fff; }
+@media(prefers-reduced-motion:reduce) {
+  :is(#content, #process-dialog, #image-dialog, #document-dialog) :is(.detail-pdf, .bridge-download, .solid-link, .download-link, .experience-link, .project-video-link, .chak-evidence-link, .contact-submit, .moments-toolbar button, .moments-story-actions .document-button, .filters button, .featured-case-footer a, .featured-index [role="tab"], .process-arrow, .process-close, .image-dialog-toolbar button, [data-process-select]) { transition:none; }
+}
+
+/* Disclosure headers follow the same control surface, with supporting content below. */
+#content .chak-case-story .chak-details { border:1px solid var(--control-line); border-radius:var(--control-radius); padding:0; background:#fff; overflow:hidden; }
+#content .chak-case-story .chak-details summary { min-height:var(--control-height); padding:var(--control-pad-y) var(--control-pad-x); background:#fff; color:var(--ink); font-size:var(--control-text); font-weight:400; transition:background-color 220ms ease,color 220ms ease; }
+#content .chak-case-story .chak-details summary .chak-icon { color:inherit; }
+#content .chak-case-story .chak-details:is([open],:hover) > summary,
+#content .chak-case-story .chak-details summary:focus-visible { background:var(--accent); color:#fff; }
+#content .chak-case-story .chak-details[open] > summary { border-bottom:1px solid var(--control-line); }
+#content .chak-case-story .chak-details-body { padding:16px var(--control-pad-x) 24px; }
+#process-dialog .process-dialog-toolbar .process-close { font-size:24px; }
+@media(prefers-reduced-motion:reduce) { #content .chak-case-story .chak-details summary { transition:none; } }

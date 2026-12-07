@@ -91,8 +91,9 @@ test('Chak explains service planning and observed MVP operations', () => {
   }
   const mvp = html.slice(html.indexOf('id="chak-mvp"'), html.indexOf('id="chak-result"'));
   const visible = mvp.split('<details')[0];
-  for (const text of ['32','54','필수 글','선택적 글·사진','기록의 의미','감정을 돌아보며','아직 검증하지']) assert(visible.includes(text), text);
-  assert(html.includes('현재 웹앱'));
+  for (const text of ['32','54','필수 글','선택적 글·사진','기록의 의미','감정을 돌아보며']) assert(visible.includes(text), text);
+  assert(html.includes('아직 검증하지'));
+  assert(html.includes('착! 체험하기'));
   assert.doesNotMatch(html, /id="chak-design"|data-section="chak-design"|data-chak-screen|화면설계서|최종 프로토타입 설계/);
 });
 
@@ -145,4 +146,17 @@ test('next project preview uses the actual destination thumbnail and confirmed d
   assert.match(html,/Actual &lt;definition&gt;/);
   assert.doesNotMatch(html,/cover.webp|fallback/);
   assert.equal(nextProjectPreviewMarkup(undefined,'',escape),'');
+});
+
+test('Chak keeps five primary sections and folds supporting evidence without losing source links', () => {
+  const p = project('chak');
+  const html = chakDetailMarkup(p, 'hero', escape);
+  const nav = html.slice(0, html.indexOf('</nav>'));
+  assert.equal((nav.match(/data-section=/g) || []).length, 5);
+  assert.doesNotMatch(html, /chak-story-map|chak-outcomes|experience-device/);
+  assert.match(html, /<details class="chak-details"><summary>기획 과정 자료 5개 보기/);
+  assert.match(html, /<details class="chak-details"><summary>팀 활동 사진 보기/);
+  assert(!/<details[^>]*\bopen\b/.test(html));
+  for (const index of [...html.matchAll(/data-process="(\d+)"/g)].map(m => Number(m[1]))) assert(p.steps[index]);
+  assert(html.includes('32') && html.includes('54') && html.includes('쿠키 ID를 중복 제거해 45개'));
 });

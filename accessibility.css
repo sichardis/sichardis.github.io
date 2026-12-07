@@ -28,7 +28,6 @@
 .home-editorial .featured-case-footer a:is(:hover, :focus-visible),
 .project-detail .detail-toolbar .detail-pdf:is(:hover, :focus-visible),
 .project-detail .detail-download-row .bridge-download:is(:hover, :focus-visible),
-.project-detail .experience-link,
 .project-detail .experience-link:is(:hover, :focus-visible),
 .filters button[aria-pressed="true"],
 .filters button[aria-pressed="true"]:is(:hover, :focus-visible),

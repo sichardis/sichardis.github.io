@@ -141,3 +141,22 @@
 @media(prefers-reduced-motion:reduce) {
  .chak-case-story .chak-screen-button img,.chak-case-story .chak-details summary .chak-icon { transition:none; }
 }
+
+/* A concise narrative; research and evidence expand only when requested. */
+.project-detail .chak-case-story .chak-approach-summary { margin-top:calc(36 * var(--story-unit)); }
+.project-detail .chak-case-story .chak-approach-summary > h3 { margin:0 0 calc(20 * var(--story-unit)); font-size:calc(20 * var(--story-unit)); color:#222; }
+.project-detail .chak-case-story .chak-touchpoints { padding:0; background:none; border-radius:0; }
+.project-detail .chak-case-story .chak-touchpoints h3 { margin-top:calc(10 * var(--story-unit)); }
+.project-detail .chak-case-story .chak-details-body .chak-campaign { margin:calc(16 * var(--story-unit)) 0 0; }
+.project-detail .chak-case-story #chak-result > .chak-section-lead { margin-top:calc(24 * var(--story-unit)); margin-bottom:0; }
+.project-detail .chak-case-story .chak-experience-callout { display:flex; align-items:center; justify-content:space-between; gap:calc(28 * var(--story-unit)); margin-top:calc(32 * var(--story-unit)); padding:calc(24 * var(--story-unit)); border:1px solid #e9e9e9; border-radius:8px; }
+.project-detail .chak-case-story .chak-experience-callout h3 { margin:0 0 calc(8 * var(--story-unit)); color:#222; font-size:calc(19 * var(--story-unit)); }
+.project-detail .chak-case-story .chak-experience-callout p { margin:0; max-width:42em; font-size:calc(15 * var(--story-unit)); }
+.project-detail .chak-case-story .chak-experience-callout .experience-link { flex-shrink:0; margin:0; }
+.project-detail .chak-case-story .chak-resources > .chak-details:first-of-type { margin-top:0; }
+.project-detail .chak-case-story .chak-resource-photos .bridge-section { margin:0; padding:0; border:0; }
+.project-detail .chak-case-story .chak-resource-photos h2 { display:none; }
+.project-detail .chak-case-story .chak-resource-photos .team-photo-grid { margin-top:16px; }
+@media(max-width:700px) {
+ .project-detail .chak-case-story .chak-experience-callout { align-items:stretch; flex-direction:column; gap:20px; padding:20px; }
+}
