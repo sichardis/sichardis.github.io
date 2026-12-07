@@ -150,6 +150,19 @@ return {projects, featuredIds};
 __modules["case-study.js"] = (() => {
 const teamPhotosLabel = '팀 활동 사진';
 
+function nextProjectId(items, id) {
+  const readable = items.filter(item => !item.hidden && !item.cardOnly && !item.pending);
+  const current = readable.findIndex(item => item.id === id);
+  return current < 0 || readable.length < 2 ? null : readable[(current + 1) % readable.length].id;
+}
+
+function pdfPreviewMarkup(project, escape) {
+  if (project.pdfParts) return '<button class="detail-pdf" type="button" data-pdf-view>PDF 보기</button>';
+  if (!project.pdf) return '';
+  const page = Number.isInteger(project.pdfStartPage) ? `#page=${project.pdfStartPage}` : '';
+  return `<a class="detail-pdf" data-pdf-file-view href="${escape(project.pdf + page)}" target="_blank" rel="noopener noreferrer">PDF 보기</a>`;
+}
+
 const sectionLabels = [
   ['summary', '요약'],
   ['background', '배경·목표'],
@@ -299,7 +312,7 @@ function caseProcessMarkup(project, steps, index, escape) {
     ${step.sections.map(([title, text]) => `<section class="process-explanation"><h3>${escape(title)}</h3><p>${escape(text)}</p></section>`).join('')}`;
 }
 
-return {detailIndexButtons, awardMarkup, summaryMarkup, pdfDownloadMarkup, teamPhotosMarkup, projectExperienceMarkup, projectVideoMarkup, processCardsMarkup, caseStudyMarkup, caseProcessMarkup};
+return {nextProjectId, pdfPreviewMarkup, detailIndexButtons, awardMarkup, summaryMarkup, pdfDownloadMarkup, teamPhotosMarkup, projectExperienceMarkup, projectVideoMarkup, processCardsMarkup, caseStudyMarkup, caseProcessMarkup};
 })();
 
 // bridge.js
@@ -3145,7 +3158,7 @@ __modules["script.js"] = (() => {
 const { projects: sourceProjects, featuredIds } = __modules["data.js"];
 const { bridgeMarkup, steps: bridgeSteps } = __modules["bridge.js"];
 const { caseStudies } = __modules["case-studies.js"];
-const { caseStudyMarkup, caseProcessMarkup, awardMarkup } = __modules["case-study.js"];
+const { caseStudyMarkup, caseProcessMarkup, awardMarkup, nextProjectId, pdfPreviewMarkup } = __modules["case-study.js"];
 const { chakDetailMarkup, initChakDetails } = __modules["chak-detail.js"];
 const { contactConfig } = __modules["contact-config.js"];
 const { initContactForm } = __modules["contact.js"];
@@ -3355,7 +3368,7 @@ function detailHero(project) {
   const isStoryboard = project.documentType === 'storyboard';
   const detailType = project.course || (isStoryboard ? '화면설계' : project.id === 'chak' ? project.type.replace(' · 진행 중', '') : project.type);
   return `
-    <div class="detail-heading"><p class="eyebrow">${[project.year,detailType].filter(Boolean).map(escape).join(' <span class="detail-meta-divider">|</span> ')}</p><h1 id="detail-title">${escape(project.title)}</h1><p class="detail-subtitle">${escape(project.subtitle)}</p></div>
+    <div class="detail-heading"><div class="detail-meta-row"><p class="eyebrow">${[project.year,detailType].filter(Boolean).map(escape).join(' <span class="detail-meta-divider">|</span> ')}</p>${pdfPreviewMarkup(project, escape)}</div><h1 id="detail-title">${escape(project.title)}</h1><p class="detail-subtitle">${escape(project.subtitle)}</p></div>
     <p class="detail-lead">${escape(project.lead)}</p>
     ${project.cover ? `<img class="${coverClass}" src="${escape(project.cover)}" alt="${escape(project.title)} 프로젝트 표지" width="1920" height="1080" fetchpriority="high" decoding="async">` : ''}`;
 }
@@ -3368,12 +3381,11 @@ function renderDetail(id) {
     pdfFilename: pdfDocuments[id]?.filename || `${baseProject.pdfProjectName}${baseProject.documentType === 'storyboard' ? '화면설계서' : ''}_정서영.pdf`,
   };
   detailProject = project;
-  const preview = $('.detail-toolbar [data-pdf-file-view]');
-  const previewParts = $('.detail-toolbar [data-pdf-view]');
-  previewParts.hidden = !project?.pdfParts;
-  preview.hidden = !project?.pdf || Boolean(project?.pdfParts);
-  if (project?.pdf) preview.href = project.pdf + (Number.isInteger(project.pdfStartPage) ? `#page=${project.pdfStartPage}` : '');
-  else preview.removeAttribute('href');
+  const next = nextProjectId(projects, id);
+  const nextLink = $('[data-next-project]');
+  nextLink.hidden = !next;
+  if (next) nextLink.href = projectUrl(next);
+  else nextLink.removeAttribute('href');
   if (!project) {
     $('#detail-content').innerHTML = '<div class="not-found"><h1 id="detail-title">프로젝트를 찾을 수 없습니다.</h1><p>프로젝트 목록에서 작업을 다시 선택해 주세요.</p></div>';
     return '프로젝트를 찾을 수 없습니다';

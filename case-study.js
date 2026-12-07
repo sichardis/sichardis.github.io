@@ -1,5 +1,18 @@
 const teamPhotosLabel = '팀 활동 사진';
 
+export function nextProjectId(items, id) {
+  const readable = items.filter(item => !item.hidden && !item.cardOnly && !item.pending);
+  const current = readable.findIndex(item => item.id === id);
+  return current < 0 || readable.length < 2 ? null : readable[(current + 1) % readable.length].id;
+}
+
+export function pdfPreviewMarkup(project, escape) {
+  if (project.pdfParts) return '<button class="detail-pdf" type="button" data-pdf-view>PDF 보기</button>';
+  if (!project.pdf) return '';
+  const page = Number.isInteger(project.pdfStartPage) ? `#page=${project.pdfStartPage}` : '';
+  return `<a class="detail-pdf" data-pdf-file-view href="${escape(project.pdf + page)}" target="_blank" rel="noopener noreferrer">PDF 보기</a>`;
+}
+
 const sectionLabels = [
   ['summary', '요약'],
   ['background', '배경·목표'],

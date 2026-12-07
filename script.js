@@ -1,7 +1,7 @@
 import { projects as sourceProjects, featuredIds } from './data.js?v=project-awards';
 import { bridgeMarkup, steps as bridgeSteps } from './bridge.js?v=unified-trophy-20261124';
 import { caseStudies } from './case-studies.js?v=storyboard-authors-20261118';
-import { caseStudyMarkup, caseProcessMarkup, awardMarkup } from './case-study.js?v=unified-trophy-20261124';
+import { caseStudyMarkup, caseProcessMarkup, awardMarkup, nextProjectId, pdfPreviewMarkup } from './case-study.js?v=unified-trophy-20261124';
 import { chakDetailMarkup, initChakDetails } from './chak-detail.js';
 import { contactConfig } from './contact-config.js';
 import { initContactForm } from './contact.js';
@@ -212,7 +212,7 @@ function detailHero(project) {
   const isStoryboard = project.documentType === 'storyboard';
   const detailType = project.course || (isStoryboard ? '화면설계' : project.id === 'chak' ? project.type.replace(' · 진행 중', '') : project.type);
   return `
-    <div class="detail-heading"><p class="eyebrow">${[project.year,detailType].filter(Boolean).map(escape).join(' <span class="detail-meta-divider">|</span> ')}</p><h1 id="detail-title">${escape(project.title)}</h1><p class="detail-subtitle">${escape(project.subtitle)}</p></div>
+    <div class="detail-heading"><div class="detail-meta-row"><p class="eyebrow">${[project.year,detailType].filter(Boolean).map(escape).join(' <span class="detail-meta-divider">|</span> ')}</p>${pdfPreviewMarkup(project, escape)}</div><h1 id="detail-title">${escape(project.title)}</h1><p class="detail-subtitle">${escape(project.subtitle)}</p></div>
     <p class="detail-lead">${escape(project.lead)}</p>
     ${project.cover ? `<img class="${coverClass}" src="${escape(project.cover)}" alt="${escape(project.title)} 프로젝트 표지" width="1920" height="1080" fetchpriority="high" decoding="async">` : ''}`;
 }
@@ -225,12 +225,11 @@ function renderDetail(id) {
     pdfFilename: pdfDocuments[id]?.filename || `${baseProject.pdfProjectName}${baseProject.documentType === 'storyboard' ? '화면설계서' : ''}_정서영.pdf`,
   };
   detailProject = project;
-  const preview = $('.detail-toolbar [data-pdf-file-view]');
-  const previewParts = $('.detail-toolbar [data-pdf-view]');
-  previewParts.hidden = !project?.pdfParts;
-  preview.hidden = !project?.pdf || Boolean(project?.pdfParts);
-  if (project?.pdf) preview.href = project.pdf + (Number.isInteger(project.pdfStartPage) ? `#page=${project.pdfStartPage}` : '');
-  else preview.removeAttribute('href');
+  const next = nextProjectId(projects, id);
+  const nextLink = $('[data-next-project]');
+  nextLink.hidden = !next;
+  if (next) nextLink.href = projectUrl(next);
+  else nextLink.removeAttribute('href');
   if (!project) {
     $('#detail-content').innerHTML = '<div class="not-found"><h1 id="detail-title">프로젝트를 찾을 수 없습니다.</h1><p>프로젝트 목록에서 작업을 다시 선택해 주세요.</p></div>';
     return '프로젝트를 찾을 수 없습니다';

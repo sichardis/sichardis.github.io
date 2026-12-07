@@ -83,6 +83,11 @@
 .project-detail .detail-toolbar .detail-pdf:is(:hover, :focus-visible) { background: var(--accent); color: #fff; }
 .project-detail .detail-heading .eyebrow { color: #777; font-size: 13px; line-height: 1.6; letter-spacing: -.01em; margin-bottom: calc(12 * var(--detail-unit)); }
 .project-detail .detail-meta-divider { margin-inline: calc(8 * var(--detail-unit)); }
+.project-detail .detail-toolbar .detail-next-project { margin-left:auto; margin-right:0; }
+.project-detail .detail-meta-row { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:calc(12 * var(--detail-unit)); }
+.project-detail .detail-heading .detail-meta-row .eyebrow { margin:0; }
+.project-detail .detail-meta-row .detail-pdf { display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; min-height:36px; padding:8px 14px; border:1px solid var(--accent); border-radius:var(--box-radius); background:var(--accent-soft); color:#222; font-size:calc(14 * var(--detail-unit)); font-weight:550; line-height:1.4; white-space:nowrap; }
+.project-detail .detail-meta-row .detail-pdf:is(:hover,:focus-visible) { background:var(--accent); color:#fff; }
 .project-detail .detail-heading h1 { font-size: clamp(28px, 2.5vw, 40px); font-weight: 650; }
 .project-detail .detail-subtitle { color: #666; font-size: 18px; }
 .project-detail .bridge-hero > .detail-lead { max-width: 50rem; margin-bottom: calc(28 * var(--detail-unit)); color: #333; }

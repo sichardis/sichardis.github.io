@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {projects} from '../data.js';
 import {caseStudies} from '../case-studies.js';
 import {pdfDocuments} from '../pdf-documents.js';
-import {caseStudyMarkup, pdfDownloadMarkup} from '../case-study.js';
+import {caseStudyMarkup, pdfDownloadMarkup, nextProjectId, pdfPreviewMarkup} from '../case-study.js';
 import {bridgeMarkup} from '../bridge.js';
 import {chakDetailMarkup} from '../chak-detail.js';
 import {readFile} from 'node:fs/promises';
@@ -121,4 +121,21 @@ test('Chak web summaries never display the uncertain metric chart or label IDs a
   assert.doesNotMatch(svg, /15\.1|45명|재방문/);
   assert(svg.includes('32') && svg.includes('54'));
   assert(svg.includes('웹용 요약'));
+});
+
+
+test('next project navigation follows the catalog and skips unavailable detail routes', () => {
+  const items = [{id:'chak'}, {id:'hidden',hidden:true}, {id:'bridge'}, {id:'pending',pending:true}, {id:'placeholder',cardOnly:true}];
+  assert.equal(nextProjectId(items,'chak'),'bridge');
+  assert.equal(nextProjectId(items,'bridge'),'chak');
+  assert.equal(nextProjectId(items,'missing'),null);
+  assert.equal(nextProjectId([{id:'only'}],'only'),null);
+});
+
+test('PDF preview keeps multipart loading and document start pages working after relocation', () => {
+  assert.match(pdfPreviewMarkup({pdfParts:['one','two']},escape), /data-pdf-view/);
+  const preview = pdfPreviewMarkup({pdf:'original.pdf',pdfStartPage:9},escape);
+  assert.match(preview, /href="original.pdf#page=9"/);
+  assert.match(preview, /data-pdf-file-view/);
+  assert.equal(pdfPreviewMarkup({},escape),'');
 });
