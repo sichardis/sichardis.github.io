@@ -24,6 +24,7 @@ for (const id of Object.keys(pdfDocuments)) {
     const html = id === 'bridge' ? bridgeMarkup('hero', p, escape) : id === 'chak' ? chakDetailMarkup(p, 'hero', escape) : caseStudyMarkup(p, 'hero', escape);
     assert.equal((html.match(id === 'chak' ? /class="chak-facts"/g : /class="summary-facts"/g) || []).length, 1);
     assert.equal((html.match(/class="detail-download-row"/g) || []).length, 1);
+    assert.equal((html.match(/class="process-card"/g) || []).length, 6);
     assert.equal((html.match(/>PDF 다운로드</g) || []).length, 1);
     assert.doesNotMatch(html, /data-pdf-file-view|data-pdf-view/);
     assert(html.includes(p.pdfFilename));
@@ -99,7 +100,7 @@ test('Chak explains service planning and observed MVP operations', () => {
 
 test('Chak planning excludes duplicate screen designs while the standalone storyboard stays complete', () => {
   const p = project('chak');
-  assert.equal(p.steps.length, 5);
+  assert.equal(p.steps.length, 6);
   assert(p.steps.some(step => step.title === '전시 참여 흐름 기획'));
   assert(!p.steps.some(step => step.title === '최종 프로토타입 설계'));
   const storyboard = project('chak-storyboard');
@@ -111,7 +112,7 @@ test('Chak planning excludes duplicate screen designs while the standalone story
 
 test('Chak web summaries never display the uncertain metric chart or label IDs as people', async () => {
   const p = project('chak');
-  const html = chakDetailMarkup(p, 'hero', escape) + caseProcessMarkup(p, p.steps, 3, escape);
+  const html = chakDetailMarkup(p, 'hero', escape) + caseProcessMarkup(p, p.steps, p.steps.findIndex(step => step.title === '웹앱 MVP 운영 결과 분석'), escape);
   assert.doesNotMatch(html, /chak-plan-process-04\.webp|15\.1%|45명/);
   assert(html.includes('쿠키 ID를 중복 제거해 45개'));
   assert(html.includes('chak-mvp-summary-20261207.svg'));

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<rect width="1600" height="900" fill="#fff"/>
+<g font-family="Pretendard, Apple SD Gothic Neo, sans-serif">
+<text x="72" y="88" font-size="24" fill="#666">착! · MVP 기록 입력 방식</text>
+<text x="72" y="166" font-size="46" font-weight="600" fill="#222">기록을 남기며, 선행 당시의 감정을 돌아보도록</text>
+<rect x="72" y="242" width="704" height="372" rx="16" fill="#fffaf5"/>
+<text x="112" y="304" font-size="26" fill="#666">1차 MVP</text>
+<text x="112" y="366" font-size="34" font-weight="600" fill="#222">감정 · 선택적 글·사진</text>
+<text x="112" y="456" font-size="25" fill="#666">글 작성</text><text x="300" y="456" font-size="32" fill="#222">선택</text>
+<text x="112" y="526" font-size="25" fill="#666">사진 첨부</text><text x="300" y="526" font-size="32" fill="#222">선택</text>
+<rect x="824" y="242" width="704" height="372" rx="16" fill="#fffaf5"/>
+<text x="864" y="304" font-size="26" fill="#666">2차 MVP</text>
+<text x="864" y="366" font-size="34" font-weight="600" fill="#222">감정 · 필수 글 · 선택적 사진</text>
+<text x="864" y="456" font-size="25" fill="#666">글 작성</text><text x="1052" y="456" font-size="32" font-weight="600" fill="#ff8d1c">필수</text>
+<text x="864" y="526" font-size="25" fill="#666">사진 첨부</text><text x="1052" y="526" font-size="32" fill="#222">선택</text>
+<text x="72" y="712" font-size="32" font-weight="600" fill="#222">글은 필수로, 사진은 선택으로</text>
+<text x="72" y="772" font-size="27" fill="#555">글과 사진을 모두 선택으로 두면 기록의 의미가 옅어질 수 있다고 판단했습니다.</text>
+<text x="72" y="818" font-size="27" fill="#555">선행 당시의 감정을 돌아보며 기록하도록 글 작성을 필수로 바꿨습니다.</text>
+</g></svg>
