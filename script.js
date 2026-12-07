@@ -479,6 +479,19 @@ document.querySelectorAll('a[href="#/"], a[href="#/about"]').forEach((link) => {
 });
 const processDialog = $('#process-dialog');
 const imageDialog = $('#image-dialog');
+let imageOpener;
+
+function openEvidenceImage(source, title, opener) {
+  imageOpener = opener;
+  $('#image-dialog-image').src = source.src;
+  $('#image-dialog-image').alt = source.alt;
+  $('#image-dialog-title').textContent = title;
+  imageDialog.classList.remove('is-original-size');
+  $('[data-image-size]').setAttribute('aria-pressed', 'false');
+  $('[data-image-size]').textContent = '원본 크기';
+  imageDialog.showModal();
+}
+
 let pdfPending = false;
 const pdfCache = new Map();
 
@@ -576,6 +589,11 @@ function openProcess(index) {
   $('#process-title').focus({preventScroll:true});
 }
 $('#detail-content').addEventListener('click', event => {
+  const screen = event.target.closest('[data-chak-screen]');
+  if (screen) {
+    openEvidenceImage(screen.querySelector('img'), screen.dataset.chakScreen, screen);
+    return;
+  }
   const process = event.target.closest('[data-process]');
   if (process) openProcess(Number(process.dataset.process));
   const jump = event.target.closest('[data-section]');
@@ -593,14 +611,7 @@ processDialog.addEventListener('click',event=>{
   if (selected) openProcess(Number(selected.dataset.processSelect));
   const zoom = event.target.closest('[data-process-zoom]');
   if (zoom) {
-    const source = zoom.querySelector('img');
-    $('#image-dialog-image').src = source.src;
-    $('#image-dialog-image').alt = source.alt;
-    $('#image-dialog-title').textContent = (detailProject.steps ?? bridgeSteps)[processIndex].title;
-    imageDialog.classList.remove('is-original-size');
-    $('[data-image-size]').setAttribute('aria-pressed', 'false');
-    $('[data-image-size]').textContent = '원본 크기';
-    imageDialog.showModal();
+    openEvidenceImage(zoom.querySelector('img'), (detailProject.steps ?? bridgeSteps)[processIndex].title, zoom);
   }
   if (event.target === processDialog) {
     const b=processDialog.getBoundingClientRect();
@@ -614,6 +625,7 @@ processDialog.addEventListener('keydown', event => {
   openProcess(Math.max(0, Math.min(steps.length - 1, processIndex + (event.key === 'ArrowRight' ? 1 : -1))));
 });
 $('[data-image-close]').addEventListener('click', () => imageDialog.close());
+imageDialog.addEventListener('close', () => imageOpener?.isConnected && imageOpener.focus({preventScroll:true}));
 $('[data-image-size]').addEventListener('click', event => {
   const original = imageDialog.classList.toggle('is-original-size');
   event.currentTarget.setAttribute('aria-pressed', String(original));
