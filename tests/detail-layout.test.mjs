@@ -51,6 +51,22 @@ test('projects without an available PDF do not show a download action', () => {
   assert.equal(pdfDownloadMarkup({}, escape), '');
 });
 
+test('storyboard pages show six representative cards linked to their original screens', () => {
+  for (const id of Object.keys(pdfDocuments).filter(id => id.endsWith('-storyboard'))) {
+    const p = project(id);
+    const html = caseStudyMarkup(p, 'hero', escape);
+    const indices = [...html.matchAll(/data-process="(\d+)"/g)].map(([, value]) => Number(value));
+    assert.equal(indices.length, 6, id);
+    assert.equal(new Set(indices).size, 6, id);
+    for (const index of indices) assert(p.steps[index], `${id}: ${index}`);
+    if (id === 'chak-storyboard') {
+      assert.deepEqual(indices, [0, 2, 3, 4, 5, 6]);
+      assert(html.includes('소개 웹의 탐색과 기능 안내'));
+      assert.equal(p.steps.length, 8, 'Full source material remains available in the process reader');
+    }
+  }
+});
+
 test('Chak story navigation and evidence controls resolve to available sections and process steps', () => {
   const p = project('chak');
   const html = chakDetailMarkup(p, 'hero', escape);

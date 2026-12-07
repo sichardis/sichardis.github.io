@@ -89,8 +89,10 @@ export function projectVideoMarkup(project, escape) {
 }
 
 export function processCardsMarkup(project, escape) {
-  return project.steps.map((step, i) => {
-    const label = `${String(i + 1).padStart(2, '0')} ${escape(step.title)}`;
+  const indices = project.processCardIndices || project.steps.map((_, index) => index);
+  return indices.map((i, cardIndex) => {
+    const step = project.steps[i];
+    const label = `${String(cardIndex + 1).padStart(2, '0')} ${escape(step.title)}`;
     return `<button type="button" class="process-card" data-process="${i}" aria-label="${label} 상세 보기">
       ${processMedia(step, escape, {loading:'lazy', placeholder:project.processImagePlaceholder})}<span>${label}</span>
     </button>`;

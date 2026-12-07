@@ -1297,6 +1297,7 @@ export const caseStudies = {
     ]
   },
   "chak-storyboard": {
+    "processCardIndices": [0, 2, 3, 4, 5, 6],
     "coverHover": "./assets/optimized/cards/chak-storyboard-hover-20261205.webp",
     "coverThumb": "./assets/optimized/cards/chak-storyboard-20261205.webp",
     "cover": "./assets/optimized/covers/chak-storyboard-20261205.webp",
