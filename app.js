@@ -24,7 +24,7 @@ const projects = [
     "detail": "./assets/bridge-detail.jpg",
     "pdf": "./assets/bridge.pdf",
     "role": "서비스 기획 총괄 · 팀 협업",
-    "lead": "수십 년의 경험이 채용 시장에서 읽히도록, 사용자의 경험을 직무 언어와 커리어 프로필로 연결합니다.",
+    "lead": "시니어의 경험을 지원 직무에 맞게 정리하고, 커리어 프로필로 연결하는 서비스를 기획했습니다.",
     "question": "데스크 리서치와 온라인 설문을 통해 재취업을 준비하는 시니어가 자신의 경력을 이력서와 프로필로 정리하는 데 어려움을 겪는다는 점을 확인했습니다.",
     "approach": "조사 결과를 바탕으로 기능의 우선순위를 정하고 사용자 여정 지도, 정보 구조도, 이용 흐름도를 작성했습니다. 이용자가 대화로 경험을 설명한 뒤 정리된 내용을 확인하고 수정할 수 있도록 설계했습니다.",
     "outcome": "경력 정리에는 자동화를 활용하고, 최종 표현은 이용자가 결정하는 원칙을 세웠습니다. 팀원들과 함께 제32회 커뮤니케이션디자인 국제어워드 디지털미디어디자인 부문 특별상을 받았습니다."
@@ -371,7 +371,7 @@ const caseStudies = {
       "팀원들과 사용자 조사 결과를 페르소나, 사용자 여정 지도, 정보 구조도와 이용 흐름도에 반영해 시니어 커리어 브랜딩 서비스 기획서를 완성했습니다.",
       "대화로 경험을 정리하고 지원 직무에 맞는 프로필을 만드는 과정을 설계했습니다. 이 프로젝트로 제32회 커뮤니케이션디자인 국제어워드 디지털미디어디자인 부문 특별상을 받았습니다."
     ],
-    "lead": "수십 년의 경험이 채용 시장에서 읽히도록, 사용자의 경험을 직무 언어와 커리어 프로필로 연결합니다.",
+    "lead": "시니어의 경험을 지원 직무에 맞게 정리하고, 커리어 프로필로 연결하는 서비스를 기획했습니다.",
     "teamPhotos": [
       {
         "src": "./assets/optimized/bridge-team-1.webp?v=img-0973",
@@ -549,7 +549,7 @@ const caseStudies = {
   },
   "korail": {
     "title": "[코레일톡] 예약 승차권 조회 UX 개선 보고서",
-    "subtitle": "예약 승차권 조회의 탐색 혼란을 개선하고 검증한 UX 보고서",
+    "subtitle": "예약한 승차권을 쉽게 찾도록 개선하고 검증한 UX 보고서",
     "year": "2026",
     "period": "2026.03–2026.07",
     "role": "공동 기획 · 사용성 검증",
@@ -1221,7 +1221,7 @@ const caseStudies = {
       },
       {
         "title": "기기별 레이아웃과 메뉴 패널",
-        "summary": "같은 기능을 PC·태블릿·모바일에서 어떻게 보여 줄지 정리했습니다.",
+        "summary": "PC·태블릿·모바일에서 같은 기능을 어떻게 보여줄지 정리했습니다.",
         "sourcePages": "8–10, 15–16, 21–22",
         "imagePage": 21,
         "sections": [
@@ -1371,7 +1371,7 @@ const caseStudies = {
     "steps": [
       {
         "title": "정보 구조·공통 UI·화면 식별",
-        "summary": "기존·개선 구조와 기기별 화면 작성 기준을 연결했습니다.",
+        "summary": "기존·개선 정보 구조와 기기별 화면 작성 기준을 정리했습니다.",
         "sourcePages": "3–9",
         "imagePage": 6,
         "sections": [
@@ -1392,7 +1392,7 @@ const caseStudies = {
       },
       {
         "title": "PC GNB·배너·보조 이동",
-        "summary": "상단 메뉴의 호버와 보조 패널의 이동을 정의했습니다.",
+        "summary": "상단 메뉴에 마우스를 올렸을 때의 동작과 보조 패널의 이동 경로를 정리했습니다.",
         "sourcePages": "10–12",
         "imagePage": 11,
         "sections": [
@@ -1549,92 +1549,97 @@ const caseStudies = {
     ],
     "steps": [
       {
-        "title": "사용자 조사와 문제 정의",
-        "summary": "배려를 망설이는 이유를 살폈습니다.",
+        "title": "리서치와 문제 정의",
+        "summary": "선행을 망설이는 이유와 경험을 나누기 어려운 지점을 정리했습니다.",
+        "sourcePage": 7,
         "sections": [
           [
-            "실천 장벽 찾기",
-            "2030세대 44명의 설문 응답에서 강요 없는 참여, 짧은 기록, 쌓인 실천을 확인하고 싶다는 요구를 찾았습니다."
+            "실천의 망설임",
+            "지금 할 수 있는 배려가 떠오르지 않고, 상대에게 부담이 될까 걱정해 행동을 망설이는 상황에 주목했습니다."
           ],
           [
-            "세 가지 문제",
-            "무엇을 할지 몰라 시작을 망설이고, 기록의 부담으로 경험을 잊으며, 서로의 배려를 발견하고 응원할 기회가 부족하다고 정리했습니다."
+            "기록과 공감의 어려움",
+            "기록이 번거로워 경험과 감정을 남기지 못하고, 서로의 배려를 발견하고 응원할 기회도 부족하다고 정리했습니다."
           ]
         ],
         "image": "chak-plan-process-01.webp"
       },
       {
-        "title": "캠페인·앱·SNS 참여 설계",
-        "summary": "세 접점에서 선행을 이어가게 했습니다.",
+        "title": "참여 경험의 순환",
+        "summary": "캠페인·앱·SNS가 서로 다른 역할로 참여를 이어가도록 구성했습니다.",
+        "sourcePage": 9,
         "sections": [
           [
             "접점별 역할",
-            "현장 캠페인은 작은 배려를 실천할 계기를, 앱은 기록과 공감을, SNS는 사례와 캠페인 소식을 만나는 기회를 제공합니다."
+            "현장 캠페인은 선행을 실천할 계기를, 앱은 기록·공감·회고를, SNS는 선행 사례와 캠페인 소식을 접할 기회를 제공합니다."
           ],
           [
             "다음 실천으로 연결",
-            "어느 접점에서든 시작할 수 있도록 설계했습니다. 현장의 실천을 이야기로 나누고, 그 이야기가 또 다른 선행의 계기가 되도록 연결했습니다."
+            "어느 접점에서든 참여를 시작할 수 있도록 구성했습니다. 현장 경험이 선행 이야기로 공유되고, 그 이야기가 다시 참여의 계기가 되도록 연결했습니다."
           ]
         ],
         "image": "chak-plan-process-02.webp"
       },
       {
         "title": "한강 현장 캠페인",
-        "summary": "쪽지를 뽑아 작은 선행을 실천했습니다.",
+        "summary": "미션 쪽지를 고르고 실천한 뒤, 하이파이브와 꽃으로 응원했습니다.",
+        "sourcePage": 12,
         "sections": [
           [
-            "미션 선택과 실천",
-            "뚝섬 한강공원에서 방문객에게 캠페인 취지를 설명하고, 쪽지 한 장을 뽑아 적힌 선행을 직접 해 보도록 안내했습니다."
+            "참여 안내와 미션 실천",
+            "뚝섬 한강공원에서 만난 방문객에게 캠페인 취지와 참여 방법을 안내했습니다. 참여자는 쪽지 한 장을 골라 적힌 선행을 실천했습니다."
           ],
           [
-            "하이파이브와 꽃",
-            "미션을 마친 참여자와 하이파이브하고 감사의 뜻으로 꽃을 건넸습니다. 현장 경험은 웹앱의 이용 지표와 구분해 기록했습니다."
+            "실천을 응원하는 방식",
+            "미션을 마친 참여자와 하이파이브하고 감사의 뜻으로 꽃을 건넸습니다. 현장 과정과 참여자의 반응은 캠페인 기록으로 정리했습니다."
           ]
         ],
         "image": "chak-plan-process-03.webp"
       },
       {
-        "title": "기록 입력 방식 조정",
-        "summary": "선행 당시의 감정을 돌아보도록 글 작성을 필수로 바꿨습니다.",
+        "title": "SNS 콘텐츠 운영",
+        "summary": "선행 사례와 캠페인 소식을 온라인에서 만날 수 있도록 했습니다.",
+        "sourcePage": 13,
         "sections": [
           [
-            "선택 입력에서 필수 기록으로",
-            "1차 MVP에서는 감정과 선택적 글·사진을 입력했습니다. 2차에서는 감정 선택, 필수 글 작성, 선택적 사진 첨부로 기록 단계를 나눴습니다."
+            "계정 운영 목적",
+            "인스타그램 계정 @iamchakani를 통해 일상 속 작은 배려를 소개하고, 한강 캠페인과 착!의 참여 경험을 공유하도록 기획했습니다."
           ],
           [
-            "글을 남기는 이유",
-            "글과 사진을 모두 선택으로 두면 기록의 의미가 옅어질 수 있다고 판단했습니다. 선행 당시의 감정을 돌아보며 기록하도록 글 작성을 필수로 바꿨습니다."
+            "콘텐츠 방향",
+            "바로 시도할 수 있는 선행 사례, 현장 사진과 릴스, 참여자의 경험과 감정을 담는 인터뷰로 콘텐츠 방향을 정리했습니다."
           ]
         ],
-        "image": "chak-mvp-inputs-20261208.svg"
+        "image": "chak-plan-process-sns-20261208.webp"
       },
       {
-        "title": "웹앱 MVP 운영 결과 분석",
-        "summary": "두 차례 운영의 기록 경험과 참여 양상을 검토했습니다.",
+        "title": "MVP 시험 운영",
+        "summary": "1차는 기본 참여 흐름을, 2차는 기록 입력과 완료 후 경험을 시험했습니다.",
+        "sourcePage": 14,
         "sections": [
           [
-            "운영 결과와 참여 양상",
-            "두 차례 웹앱을 시험 운영해 각각 32건과 54건의 선행 기록을 모았습니다. 기록·재방문·공감 데이터를 검토해 반복 기록과 공감 참여, 기록 이후의 경험에서 남은 과제를 정리했습니다."
+            "시험 운영의 목적",
+            "1차에서는 미션·인증·공감의 기본 흐름을 확인했습니다. 2차에서는 기록 입력 단계와 완료 후 경험을 바꿔 참여 과정을 살폈습니다."
           ],
           [
-            "남은 과제",
-            "운영 기간별 저장된 선행 기록은 각각 32건과 54건입니다. 2차 기록 참여 ID는 쿠키 ID를 중복 제거한 45개이며 실제 개인 수와는 다를 수 있습니다. 운영 기간과 입력 조건이 달라 특정 기능의 개선 효과로 단정하지 않았습니다."
+            "기록과 완료 방식",
+            "1차는 감정 스티커와 선택적인 메모·사진 입력을 제공했습니다. 2차는 감정 선택, 필수 글 작성, 선택적 사진 첨부로 단계를 나누고, 하이파이브 완료 화면과 기록 카드 저장을 제공했습니다."
           ]
         ],
-        "image": "chak-plan-process-04.webp",
-        "imageSrc": "./assets/case-studies/chak-mvp-summary-20261207.svg"
+        "image": "chak-plan-process-mvp-20261208.webp"
       },
       {
-        "title": "전시 참여 흐름 기획",
-        "summary": "전시에서 시작한 배려를 일상으로 이었습니다.",
+        "title": "전시 참여 시나리오",
+        "summary": "부스에서 첫 기록을 남기고 일상에서도 선행을 이어가도록 기획했습니다.",
+        "sourcePage": 20,
         "sections": [
           [
             "여권을 받고 첫 기록 남기기",
-            "관람객이 여권을 받은 뒤 QR로 접속해 최근의 배려를 한 문장으로 쓰고 당시 감정을 선택하도록 기획했습니다."
+            "관람객이 미리 제작된 여권을 받은 뒤 QR로 접속해 최근의 선행을 한 문장으로 쓰고 당시 감정을 선택하도록 기획했습니다."
           ],
           [
-            "상대의 입장에서 돌아보기",
-            "관람객이 같은 행동을 상대의 입장에서 돌아본 뒤 활동 라이선스를 받도록 기획했습니다. 전시 이후에도 작은 배려를 실천할 수 있도록 재참여 방법을 안내했습니다."
+            "회고와 다음 실천 안내",
+            "같은 행동을 상대의 입장에서 돌아보고, 완료 화면을 보여주면 활동 라이선스를 받도록 구성했습니다. 이후 외부 체험과 재참여 방법을 안내하도록 했습니다."
           ]
         ],
         "image": "chak-plan-process-06.webp"
@@ -1699,7 +1704,7 @@ const caseStudies = {
     "steps": [
       {
         "title": "정보 구조에서 참여 흐름으로",
-        "summary": "메뉴의 포함 관계와 조건별 분기를 연결했습니다.",
+        "summary": "메뉴 구조와 조건에 따른 이동 경로를 정리했습니다.",
         "sourcePages": "4–5, 9–12",
         "imagePage": 10,
         "sections": [
@@ -1720,7 +1725,7 @@ const caseStudies = {
       },
       {
         "title": "공통 UI와 화면 명세 기준",
-        "summary": "같은 요소의 위치·선택·표시 원칙을 먼저 맞췄습니다.",
+        "summary": "공통 요소의 위치와 선택·표시 기준을 통일했습니다.",
         "sourcePages": "6–8, 13",
         "imagePage": 8,
         "sections": [
@@ -1762,7 +1767,7 @@ const caseStudies = {
       },
       {
         "title": "감정·메모·사진 기록과 완료",
-        "summary": "기록 단계와 선택적 사진 첨부, 완료 후 복귀를 나눴습니다.",
+        "summary": "기록 단계와 사진 첨부 여부, 완료 후 돌아가는 화면을 정의했습니다.",
         "sourcePages": "17–19",
         "imagePage": 17,
         "sections": [
@@ -1804,7 +1809,7 @@ const caseStudies = {
       },
       {
         "title": "피드·캘린더·리포트의 상태",
-        "summary": "조건 적용, 빈 기록과 기록이 있는 날짜, 공유와 확인 절차를 구분했습니다.",
+        "summary": "필터 적용, 기록 유무에 따른 표시, 공유와 확인 동작을 정리했습니다.",
         "sourcePages": "23–26",
         "imagePage": 24,
         "sections": [
@@ -1846,7 +1851,7 @@ const caseStudies = {
       },
       {
         "title": "웹 기획 설명과 자료 연결",
-        "summary": "문제·해결의 대응과 화면설계서로 이동하는 경로를 정리했습니다.",
+        "summary": "문제와 해결 방안을 연결하고, 화면설계서로 이동하는 경로를 정리했습니다.",
         "sourcePages": "47–57",
         "imagePage": 51,
         "sections": [
@@ -2141,9 +2146,9 @@ function chakDetailMarkup(project, hero, escape) {
   const details = (title, body) => `<details class="chak-details"><summary>${title}${icon('plus')}</summary><div class="chak-details-body">${body}</div></details>`;
   const awards = project.award ? [project.award.title, ...(project.award.additionalTitles || [])] : [];
   const observations = [
-    ['내 기록을 돌아볼 곳','반복 기록과 내 기록 모아보기가 부족했습니다.','캘린더 · 월간 리포트'],
-    ['가까운 사람과의 반응','공감 참여가 일부에게 집중됐습니다.','그룹 스티커판 · 채팅'],
-    ['기록 뒤에 남는 경험','기록한 뒤 얻는 점이 불분명하다는 의견이 있었습니다.','쌓이는 스티커 · 리포트 공유 카드'],
+    ['쌓인 기록을 돌아보기','다시 기록할 계기와 내 기록을 모아볼 공간이 부족했습니다.','캘린더 · 월간 리포트'],
+    ['함께하는 사람의 반응','공감 참여가 일부에게 집중됐습니다.','그룹 스티커판 · 채팅'],
+    ['기록을 이어갈 동기','기록한 뒤 얻는 점이 불분명하다는 의견이 있었습니다.','쌓이는 스티커 · 리포트 공유 카드'],
   ];
   return `<div class="bridge-layout chak-case-story">
     <nav class="section-index" aria-label="착! 상세 목차">${nav.map(([id,label])=>`<button type="button" data-section="chak-${id}">${label}</button>`).join('')}</nav>
@@ -2169,17 +2174,17 @@ function chakDetailMarkup(project, hero, escape) {
 
 
       <section id="chak-mvp" class="bridge-section" tabindex="-1">
-        <h2>두 차례 MVP로 기록 경험을 살폈습니다</h2>
-        <div class="chak-mvp-grid"><article><span class="chak-status">1차 MVP</span><h3>기본 참여 흐름 확인</h3><dl><div><dt>기록 입력</dt><dd>감정 · 선택적 글·사진</dd></div><div><dt>기록 이후</dt><dd>미션·감정·날짜·메모 요약</dd></div></dl><p class="chak-record-count"><strong>32<small>건</small></strong><span>저장된 선행 기록<br>2026.09.29–10.04</span></p></article><article><span class="chak-status">2차 MVP</span><h3>기록 단계와 완료 경험 변경</h3><dl><div><dt>기록 입력</dt><dd>감정 · 필수 글 · 선택적 사진</dd></div><div><dt>기록 이후</dt><dd>캐릭터와 하이파이브 · 기록 카드 저장</dd></div></dl><p class="chak-record-count"><strong>54<small>건</small></strong><span>저장된 선행 기록<br>2026.10.05–10.11</span></p></article></div>
+        <h2>두 차례 시험 운영으로 참여 과정을 확인했습니다</h2>
+        <div class="chak-mvp-grid"><article><span class="chak-status">1차 MVP</span><h3>미션·기록·공감 흐름 확인</h3><dl><div><dt>기록 입력</dt><dd>감정 선택 · 글·사진은 선택</dd></div><div><dt>완료 후</dt><dd>미션·감정·날짜·메모 요약</dd></div></dl><p class="chak-record-count"><strong>32<small>건</small></strong><span>저장된 선행 기록<br>2026.09.29–10.04</span></p></article><article><span class="chak-status">2차 MVP</span><h3>기록 입력과 완료 화면 수정</h3><dl><div><dt>기록 입력</dt><dd>감정 선택 · 글은 필수, 사진은 선택</dd></div><div><dt>완료 후</dt><dd>캐릭터와 하이파이브 · 기록 카드 저장</dd></div></dl><p class="chak-record-count"><strong>54<small>건</small></strong><span>저장된 선행 기록<br>2026.10.05–10.11</span></p></article></div>
         <div class="chak-planning-decision"><h3>${icon('pen')}글은 필수로, 사진은 선택으로</h3><p>글과 사진을 모두 선택으로 두면 기록의 의미가 옅어질 수 있다고 판단했습니다. 선행 당시의 감정을 돌아보며 기록하도록, 2차 MVP에서는 글 작성을 필수로 바꿨습니다.</p></div>
-        ${details('운영 조건과 집계 기준 보기', `<p>운영 기간과 입력 조건이 다른 기록 건수입니다. 특정 기능의 개선 효과를 뜻하지 않습니다.</p><p>1차는 미션·인증·공감의 기본 흐름, 2차는 기록 입력 단계와 완료 후 경험을 살폈습니다. 현장 캠페인의 참여 경험은 웹앱 지표와 구분했습니다.</p><p>2차 기록 참여 ID는 쿠키 ID를 중복 제거해 45개로 집계했습니다. 브라우저 식별 기준이며 실제 개인 수와는 다를 수 있습니다.</p><button type="button" class="chak-evidence-link" data-process="4">확인된 운영 기록 요약 보기 ${icon('arrow')}</button>`)}
+        ${details('운영 조건과 집계 기준 보기', `<p>운영 기간과 입력 조건이 다른 기록 건수입니다. 특정 기능의 개선 효과를 뜻하지 않습니다.</p><p>1차는 미션·인증·공감의 기본 흐름, 2차는 기록 입력 단계와 완료 후 경험을 살폈습니다. 현장 캠페인의 참여 경험은 웹앱 지표와 구분했습니다.</p><p>2차 기록 참여 ID는 쿠키 ID를 중복 제거해 45개로 집계했습니다. 브라우저 식별 기준이며 실제 개인 수와는 다를 수 있습니다.</p><button type="button" class="chak-evidence-link" data-process="4">시험 운영 자료 보기 ${icon('arrow')}</button>`)}
       </section>
 
       <section id="chak-result" class="bridge-section" tabindex="-1">
-        <h2>운영에서 배운 점을, 다음 검증의 기준으로</h2>
+        <h2>시험 운영 후 보완할 점을 정리했습니다</h2>
         <div class="chak-improvements">${observations.map(([title,observation,design])=>`<article><h4>${title}</h4><p>${observation}</p>${icon('arrow')}<strong>${design}</strong></article>`).join('')}</div>
-        <p class="chak-section-lead">캠페인·앱·SNS 참여 기획과 두 차례 MVP 운영 결과를 정리했습니다. 다음에는 운영 조건을 맞춰 재참여를 살펴보려 합니다.</p>
-        ${details('다음 검증 과제 보기', `<p>후속 설문은 1차 3명·2차 5명의 응답을 참고했습니다. 제안한 후속 기능의 효과는 아직 검증하지 않았습니다.</p><ul><li>운영 조건을 맞춰 기록 경험과 다른 날의 재참여를 함께 살펴보기</li><li>그룹 스티커판과 리포트가 실제로 다시 참여할 계기가 되는지 확인하기</li><li>받은 공감을 알아차리는 경험이 이후 활동으로 이어지는지 확인하기</li></ul>`)}
+        <p class="chak-section-lead">캠페인·앱·SNS의 참여 구조와 두 차례 운영 결과를 정리했습니다. 다음에는 같은 조건에서 기록과 재참여를 함께 살펴보려 합니다.</p>
+        ${details('다음 검증 과제 보기', `<p>후속 설문은 1차 3명·2차 5명의 응답을 참고했습니다. 제안한 후속 기능의 효과는 아직 검증하지 않았습니다.</p><ul><li>같은 운영 조건에서 기록 과정과 다른 날의 재참여를 함께 살펴보기</li><li>그룹 스티커판과 리포트가 실제로 다시 참여할 계기가 되는지 확인하기</li><li>받은 공감을 확인한 뒤 다시 참여하는지 살펴보기</li></ul>`)}
         <div id="chak-experience" class="chak-experience-callout"><div><h3>직접 착!을 기록해 보세요.</h3><p>${escape(project.experience.description)}</p></div><a class="experience-link" href="${escape(project.experience.url)}" target="_blank" rel="noopener noreferrer" aria-label="착! 체험하기 (새 탭)">착! 체험하기 ${icon('arrow')}</a></div>
       </section>
       <section id="chak-process" class="bridge-section chak-resources" tabindex="-1"><h2>전체 과정</h2>

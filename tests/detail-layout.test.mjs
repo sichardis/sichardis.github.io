@@ -92,7 +92,7 @@ test('Chak explains service planning and observed MVP operations', () => {
   }
   const mvp = html.slice(html.indexOf('id="chak-mvp"'), html.indexOf('id="chak-result"'));
   const visible = mvp.split('<details')[0];
-  for (const text of ['32','54','필수 글','선택적 글·사진','기록의 의미','감정을 돌아보며']) assert(visible.includes(text), text);
+  for (const text of ['32','54','글은 필수','글·사진은 선택','기록의 의미','감정을 돌아보며']) assert(visible.includes(text), text);
   assert(html.includes('아직 검증하지'));
   assert(html.includes('착! 체험하기'));
   assert.doesNotMatch(html, /id="chak-design"|data-section="chak-design"|data-chak-screen|화면설계서|최종 프로토타입 설계/);
@@ -101,7 +101,7 @@ test('Chak explains service planning and observed MVP operations', () => {
 test('Chak planning excludes duplicate screen designs while the standalone storyboard stays complete', () => {
   const p = project('chak');
   assert.equal(p.steps.length, 6);
-  assert(p.steps.some(step => step.title === '전시 참여 흐름 기획'));
+  assert(p.steps.some(step => step.title === '전시 참여 시나리오'));
   assert(!p.steps.some(step => step.title === '최종 프로토타입 설계'));
   const storyboard = project('chak-storyboard');
   assert.equal(storyboard.steps.length, 8);
@@ -110,16 +110,18 @@ test('Chak planning excludes duplicate screen designs while the standalone story
   assert(html.includes('캘린더'));
 });
 
-test('Chak web summaries never display the uncertain metric chart or label IDs as people', async () => {
+test('Chak processes use six original PDF pages without synthetic diagrams or uncertain metric charts', async () => {
   const p = project('chak');
-  const html = chakDetailMarkup(p, 'hero', escape) + caseProcessMarkup(p, p.steps, p.steps.findIndex(step => step.title === '웹앱 MVP 운영 결과 분석'), escape);
-  assert.doesNotMatch(html, /chak-plan-process-04\.webp|15\.1%|45명/);
+  assert.deepEqual(p.steps.map(step => step.sourcePage), [7,9,12,13,14,20]);
+  const html = chakDetailMarkup(p, 'hero', escape) + p.steps.map((_,i) => caseProcessMarkup(p,p.steps,i,escape)).join('');
+  assert.doesNotMatch(html, /chak-plan-process-04\.webp|chak-mvp-summary|chak-mvp-inputs|15\.1%|45명/);
   assert(html.includes('쿠키 ID를 중복 제거해 45개'));
-  assert(html.includes('chak-mvp-summary-20261207.svg'));
-  const svg = await readFile(new URL('../assets/case-studies/chak-mvp-summary-20261207.svg', import.meta.url), 'utf8');
-  assert.doesNotMatch(svg, /15\.1|45명|재방문/);
-  assert(svg.includes('32') && svg.includes('54'));
-  assert(svg.includes('웹용 요약'));
+  assert(html.includes('SNS 콘텐츠 운영'));
+  for (const step of p.steps) {
+    assert(!step.imageSrc && step.image.endsWith('.webp'));
+    const bytes = await readFile(new URL('../assets/case-studies/' + step.image, import.meta.url));
+    assert.equal(bytes.toString('ascii',8,12),'WEBP');
+  }
 });
 
 
@@ -156,7 +158,7 @@ test('Chak keeps context notes folded while process cards and team photos remain
   assert.equal((nav.match(/data-section=/g) || []).length, 5);
   for (const label of ['실마리 찾기','실 엮기','매듭 짓기']) assert(nav.includes(`>${label}</button>`));
   const headings = [...html.matchAll(/<h2>([^<]+)<\/h2>/g)].map(match => match[1]);
-  assert(headings.includes('두 차례 MVP로 기록 경험을 살폈습니다'));
+  assert(headings.includes('두 차례 시험 운영으로 참여 과정을 확인했습니다'));
   for (const label of ['실마리 찾기','실 엮기','매듭 짓기']) assert(!headings.includes(label));
   assert.doesNotMatch(html, /chak-story-map|chak-outcomes|experience-device|chak-research-caption|chak-stage-label|class="chak-note"/);
   const disclosures = [...html.matchAll(/<details class="chak-details">([\s\S]*?)<\/details>/g)].map(m => m[1]);

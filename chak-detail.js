@@ -17,9 +17,9 @@ export function chakDetailMarkup(project, hero, escape) {
   const details = (title, body) => `<details class="chak-details"><summary>${title}${icon('plus')}</summary><div class="chak-details-body">${body}</div></details>`;
   const awards = project.award ? [project.award.title, ...(project.award.additionalTitles || [])] : [];
   const observations = [
-    ['내 기록을 돌아볼 곳','반복 기록과 내 기록 모아보기가 부족했습니다.','캘린더 · 월간 리포트'],
-    ['가까운 사람과의 반응','공감 참여가 일부에게 집중됐습니다.','그룹 스티커판 · 채팅'],
-    ['기록 뒤에 남는 경험','기록한 뒤 얻는 점이 불분명하다는 의견이 있었습니다.','쌓이는 스티커 · 리포트 공유 카드'],
+    ['쌓인 기록을 돌아보기','다시 기록할 계기와 내 기록을 모아볼 공간이 부족했습니다.','캘린더 · 월간 리포트'],
+    ['함께하는 사람의 반응','공감 참여가 일부에게 집중됐습니다.','그룹 스티커판 · 채팅'],
+    ['기록을 이어갈 동기','기록한 뒤 얻는 점이 불분명하다는 의견이 있었습니다.','쌓이는 스티커 · 리포트 공유 카드'],
   ];
   return `<div class="bridge-layout chak-case-story">
     <nav class="section-index" aria-label="착! 상세 목차">${nav.map(([id,label])=>`<button type="button" data-section="chak-${id}">${label}</button>`).join('')}</nav>
@@ -45,17 +45,17 @@ export function chakDetailMarkup(project, hero, escape) {
 
 
       <section id="chak-mvp" class="bridge-section" tabindex="-1">
-        <h2>두 차례 MVP로 기록 경험을 살폈습니다</h2>
-        <div class="chak-mvp-grid"><article><span class="chak-status">1차 MVP</span><h3>기본 참여 흐름 확인</h3><dl><div><dt>기록 입력</dt><dd>감정 · 선택적 글·사진</dd></div><div><dt>기록 이후</dt><dd>미션·감정·날짜·메모 요약</dd></div></dl><p class="chak-record-count"><strong>32<small>건</small></strong><span>저장된 선행 기록<br>2026.09.29–10.04</span></p></article><article><span class="chak-status">2차 MVP</span><h3>기록 단계와 완료 경험 변경</h3><dl><div><dt>기록 입력</dt><dd>감정 · 필수 글 · 선택적 사진</dd></div><div><dt>기록 이후</dt><dd>캐릭터와 하이파이브 · 기록 카드 저장</dd></div></dl><p class="chak-record-count"><strong>54<small>건</small></strong><span>저장된 선행 기록<br>2026.10.05–10.11</span></p></article></div>
+        <h2>두 차례 시험 운영으로 참여 과정을 확인했습니다</h2>
+        <div class="chak-mvp-grid"><article><span class="chak-status">1차 MVP</span><h3>미션·기록·공감 흐름 확인</h3><dl><div><dt>기록 입력</dt><dd>감정 선택 · 글·사진은 선택</dd></div><div><dt>완료 후</dt><dd>미션·감정·날짜·메모 요약</dd></div></dl><p class="chak-record-count"><strong>32<small>건</small></strong><span>저장된 선행 기록<br>2026.09.29–10.04</span></p></article><article><span class="chak-status">2차 MVP</span><h3>기록 입력과 완료 화면 수정</h3><dl><div><dt>기록 입력</dt><dd>감정 선택 · 글은 필수, 사진은 선택</dd></div><div><dt>완료 후</dt><dd>캐릭터와 하이파이브 · 기록 카드 저장</dd></div></dl><p class="chak-record-count"><strong>54<small>건</small></strong><span>저장된 선행 기록<br>2026.10.05–10.11</span></p></article></div>
         <div class="chak-planning-decision"><h3>${icon('pen')}글은 필수로, 사진은 선택으로</h3><p>글과 사진을 모두 선택으로 두면 기록의 의미가 옅어질 수 있다고 판단했습니다. 선행 당시의 감정을 돌아보며 기록하도록, 2차 MVP에서는 글 작성을 필수로 바꿨습니다.</p></div>
-        ${details('운영 조건과 집계 기준 보기', `<p>운영 기간과 입력 조건이 다른 기록 건수입니다. 특정 기능의 개선 효과를 뜻하지 않습니다.</p><p>1차는 미션·인증·공감의 기본 흐름, 2차는 기록 입력 단계와 완료 후 경험을 살폈습니다. 현장 캠페인의 참여 경험은 웹앱 지표와 구분했습니다.</p><p>2차 기록 참여 ID는 쿠키 ID를 중복 제거해 45개로 집계했습니다. 브라우저 식별 기준이며 실제 개인 수와는 다를 수 있습니다.</p><button type="button" class="chak-evidence-link" data-process="4">확인된 운영 기록 요약 보기 ${icon('arrow')}</button>`)}
+        ${details('운영 조건과 집계 기준 보기', `<p>운영 기간과 입력 조건이 다른 기록 건수입니다. 특정 기능의 개선 효과를 뜻하지 않습니다.</p><p>1차는 미션·인증·공감의 기본 흐름, 2차는 기록 입력 단계와 완료 후 경험을 살폈습니다. 현장 캠페인의 참여 경험은 웹앱 지표와 구분했습니다.</p><p>2차 기록 참여 ID는 쿠키 ID를 중복 제거해 45개로 집계했습니다. 브라우저 식별 기준이며 실제 개인 수와는 다를 수 있습니다.</p><button type="button" class="chak-evidence-link" data-process="4">시험 운영 자료 보기 ${icon('arrow')}</button>`)}
       </section>
 
       <section id="chak-result" class="bridge-section" tabindex="-1">
-        <h2>운영에서 배운 점을, 다음 검증의 기준으로</h2>
+        <h2>시험 운영 후 보완할 점을 정리했습니다</h2>
         <div class="chak-improvements">${observations.map(([title,observation,design])=>`<article><h4>${title}</h4><p>${observation}</p>${icon('arrow')}<strong>${design}</strong></article>`).join('')}</div>
-        <p class="chak-section-lead">캠페인·앱·SNS 참여 기획과 두 차례 MVP 운영 결과를 정리했습니다. 다음에는 운영 조건을 맞춰 재참여를 살펴보려 합니다.</p>
-        ${details('다음 검증 과제 보기', `<p>후속 설문은 1차 3명·2차 5명의 응답을 참고했습니다. 제안한 후속 기능의 효과는 아직 검증하지 않았습니다.</p><ul><li>운영 조건을 맞춰 기록 경험과 다른 날의 재참여를 함께 살펴보기</li><li>그룹 스티커판과 리포트가 실제로 다시 참여할 계기가 되는지 확인하기</li><li>받은 공감을 알아차리는 경험이 이후 활동으로 이어지는지 확인하기</li></ul>`)}
+        <p class="chak-section-lead">캠페인·앱·SNS의 참여 구조와 두 차례 운영 결과를 정리했습니다. 다음에는 같은 조건에서 기록과 재참여를 함께 살펴보려 합니다.</p>
+        ${details('다음 검증 과제 보기', `<p>후속 설문은 1차 3명·2차 5명의 응답을 참고했습니다. 제안한 후속 기능의 효과는 아직 검증하지 않았습니다.</p><ul><li>같은 운영 조건에서 기록 과정과 다른 날의 재참여를 함께 살펴보기</li><li>그룹 스티커판과 리포트가 실제로 다시 참여할 계기가 되는지 확인하기</li><li>받은 공감을 확인한 뒤 다시 참여하는지 살펴보기</li></ul>`)}
         <div id="chak-experience" class="chak-experience-callout"><div><h3>직접 착!을 기록해 보세요.</h3><p>${escape(project.experience.description)}</p></div><a class="experience-link" href="${escape(project.experience.url)}" target="_blank" rel="noopener noreferrer" aria-label="착! 체험하기 (새 탭)">착! 체험하기 ${icon('arrow')}</a></div>
       </section>
       <section id="chak-process" class="bridge-section chak-resources" tabindex="-1"><h2>전체 과정</h2>
