@@ -46,7 +46,7 @@
 
 /* A single portrait balances the biography and document links. */
 .about-profile .about-profile-grid {
-  grid-template-columns: minmax(0, clamp(280px, 28vw, 440px)) minmax(0, 1fr);
+  grid-template-columns: minmax(0, clamp(220px, 20vw, 320px)) minmax(0, 1fr);
   grid-template-areas: "portraits copy" "portraits documents";
   grid-template-rows: 1fr auto;
   column-gap: clamp(36px, 4vw, 76px);
@@ -71,14 +71,14 @@
 .about-principles-grid h3 span { display: block; margin-bottom: 8px; font-size: 13px; color: var(--accent); }
 .about-principles-grid p { margin: 10px 0 0; font-size: 14px; line-height: 1.7; color: #777; word-break: keep-all; }
 @media (max-width: 1200px) {
-  .about-profile .about-profile-grid { grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr); column-gap:32px; }
+  .about-profile .about-profile-grid { grid-template-columns:minmax(0, 280px) minmax(0, 1fr); column-gap:32px; }
   .about-profile .about-portraits { gap: 10px; }
   .about-profile-copy .about-facts { gap: 0 20px; }
   .about-profile-principles { grid-template-columns: 1fr; gap: 20px; padding: 28px; }
 }
 @media (max-width: 900px) {
   .about-profile .about-profile-grid { grid-template-columns: 1fr; grid-template-areas: "portraits" "copy" "documents"; grid-template-rows: auto; row-gap: 28px; }
-  .about-profile .about-portraits { width:100%; max-width:360px; }
+  .about-profile .about-portraits { width:100%; max-width:280px; }
   .about-profile .about-profile-copy { max-width: none; }
   .about-profile .document-links { justify-content: flex-start; }
 }

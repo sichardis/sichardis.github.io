@@ -1,0 +1,8 @@
+/* Only JavaScript-prepared, off-screen home groups wait for their entrance.
+   No layout movement, image blur, or hover properties are used. */
+@media (prefers-reduced-motion: no-preference) {
+  .home-editorial:not([hidden]) [data-home-reveal="pending"],
+  body:has(.home-editorial:not([hidden])) #contact-section [data-home-reveal="pending"] {
+    opacity: 0;
+  }
+}

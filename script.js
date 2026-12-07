@@ -11,6 +11,7 @@ import { initFooterContacts } from './footer-contact.js';
 import { createPhotoRope } from './rope-photo.js';
 import { initMoments } from './moments.js';
 import { initSmoothScrolling } from './smooth-scroll.js';
+import { initHomeReveals } from './home-reveal.js';
 
 initSmoothScrolling();
 
@@ -367,6 +368,7 @@ function renderRoute({ focus = false } = {}) {
   if (sectionLink) requestAnimationFrame(scrollToFeatured);
   else if (featuredLink) requestAnimationFrame(() => scrollToFeaturedCase(featuredLink[1]));
   else { window.scrollTo({top:restoreList ? listScroll : 0,behavior:'instant'}); if (focus) $('#content').focus({preventScroll:true}); }
+  homeReveals.setActive(page === 'home');
 }
 
 $('.filters').addEventListener('click', event => {
@@ -632,6 +634,7 @@ $('[data-image-size]').addEventListener('click', event => {
   event.currentTarget.textContent = original ? '화면에 맞추기' : '원본 크기';
 });
 const moments = initMoments(document.querySelector('[data-page="moments"]'));
+const homeReveals = initHomeReveals($('[data-page="home"]'), $('#contact-section'));
 window.addEventListener('hashchange' , () => renderRoute({focus:true}));
 renderProjects();
 renderRoute();
