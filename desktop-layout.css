@@ -126,9 +126,7 @@
   .record-row small { font-size: calc(14 * var(--desktop-unit)); }
   .record-columns { gap: calc(64 * var(--desktop-unit)); }
 
-  /* Reading pages remain constrained; their text stays proportional to cards. */
-  .case-study-page .project-detail,
-  .project-detail { max-width: calc(1180 * var(--desktop-unit)); }
+  /* Detail pages use the shared container width; reading type remains proportional. */
   .project-detail .detail-toolbar { margin-bottom: calc(36 * var(--desktop-unit)); padding-bottom: calc(20 * var(--desktop-unit)); }
   .project-detail .detail-toolbar a,
   .project-detail .detail-toolbar button { font-size: calc(14 * var(--desktop-unit)); }

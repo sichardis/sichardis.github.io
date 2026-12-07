@@ -1,5 +1,7 @@
 /* Scale spacing with the same desktop unit as the reading text. */
 .project-detail { --detail-unit: var(--desktop-unit, 1px); }
+/* Detail pages share the header, home and catalog edges at every viewport. */
+.project-detail.container { max-width:var(--page-content-max); }
 /* Shared reading rhythm for every project and its process reader. */
 .project-detail .detail-heading h1,
 .project-detail .bridge-article h1 {
@@ -74,7 +76,7 @@
 }
 
 /* A single overview, then clearly separated reading and evidence sections. */
-.project-detail .bridge-layout { grid-template-columns: 136px minmax(0, 1fr); gap: calc(56 * var(--detail-unit)); }
+.project-detail .bridge-layout { width:100%; grid-template-columns: 136px minmax(0, 1fr); gap: calc(56 * var(--detail-unit)); }
 .project-detail .section-index { min-width: 0; max-width: 100%; }
 .project-detail .detail-toolbar { max-width: none; margin-bottom: calc(36 * var(--detail-unit)); padding-bottom: calc(20 * var(--detail-unit)); border-bottom: 1px solid #e8e8e8; }
 .project-detail .detail-toolbar .back-link { flex-basis: auto; margin-right: auto; padding-left: 0; padding-right: 0; border: 0; background: transparent; font-weight: 400; }
