@@ -2140,7 +2140,7 @@ function chakDetailMarkup(project, hero, escape) {
   const icon = name => `<svg class="chak-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
   const details = (title, body) => `<details class="chak-details"><summary>${title}${icon('plus')}</summary><div class="chak-details-body">${body}</div></details>`;
   const awards = project.award ? [project.award.title, ...(project.award.additionalTitles || [])] : [];
-  const phone = (file, label, w, h) => `<button type="button" class="chak-screen-button" data-chak-screen="${escape(label)}"><img src="./assets/case-studies/chak-screens/${file}.webp" alt="${escape(label)} 최종 설계 화면" width="${w}" height="${h}" loading="lazy" decoding="async"><span>${escape(label)} · 크게 보기 ${icon('plus')}</span></button>`;
+  const phone = (file, label, w, h) => `<button type="button" class="chak-screen-button" data-chak-screen="${escape(label)}"><img src="./assets/case-studies/chak-screens/${file}.webp" alt="${escape(label)} 최종 설계 화면" width="${w}" height="${h}" loading="lazy" decoding="async"><span>${escape(label)} ${icon('plus')}</span></button>`;
   const sheet = './assets/case-studies/storyboards/chak-storyboard-20261205-06.webp';
   const observations = [
     ['내 기록을 돌아볼 곳','반복 기록과 내 기록 모아보기가 부족했습니다.','캘린더 · 월간 리포트'],
