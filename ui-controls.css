@@ -56,3 +56,6 @@
 #content .chak-case-story .chak-details-body { padding:16px var(--control-pad-x) 24px; }
 #process-dialog .process-dialog-toolbar .process-close { font-size:24px; }
 @media(prefers-reduced-motion:reduce) { #content .chak-case-story .chak-details summary { transition:none; } }
+
+/* Featured categories keep their fill and keyboard focus, without an outline box. */
+#content .home-editorial .featured-index [role="tab"] { border:0; }

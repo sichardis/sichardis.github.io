@@ -1,9 +1,10 @@
+import {createRopeMaterial} from './rope-material.js';
 const clamp=n=>Math.max(0,Math.min(1,n));
 const ease=n=>n*n*(3-2*n);
 const mix=(a,b,t)=>a.map((p,i)=>p.map((v,j)=>v+(b[i][j]-v)*t));
 
 // Material anchors of one continuous strand. The same anchors move through every pose.
-const tied=[[40,625],[450,465],[700,255],[1000,315],[1195,350],[1320,300],[1465,190],[1550,195],[1570,330],[1480,440],[1397,448],[1265,395],[1242,330],[1250,245],[1272,228],[1390,270],[1594,305],[1860,161],[2130,95]];
+const tied=[[40,625],[450,465],[700,255],[1000,315],[1195,350],[1320,300],[1465,190],[1515,187],[1562,345],[1480,430],[1397,448],[1265,395],[1242,330],[1250,245],[1272,228],[1390,270],[1594,305],[1860,161],[2130,95]];
 const open=[[40,625],[450,465],[700,315],[970,340],[1135,365],[1180,205],[1390,90],[1600,120],[1740,300],[1700,500],[1510,570],[1290,500],[1135,365],[1150,620],[1430,645],[1690,580],[1900,480],[2060,390],[2130,300]];
 const through=[[40,625],[450,465],[700,255],[1000,315],[1195,350],[1250,240],[1420,130],[1610,160],[1700,330],[1590,520],[1380,540],[1190,430],[1180,310],[1260,180],[1430,195],[1540,300],[1490,390],[1330,335],[1440,270]];
 const lengths=[0];
@@ -53,10 +54,11 @@ export function createKnotStroke(artwork){
   svg.innerHTML=`<path class="knot-stroke-guide"/><path class="knot-stroke-live"/><g class="knot-loop-front"><path class="knot-stroke-gap"/><path class="knot-stroke-live"/></g><g class="knot-tail-front"><path class="knot-stroke-gap"/><path class="knot-stroke-live"/></g>`;
   const guide=svg.querySelector('.knot-stroke-guide'),live=svg.querySelector('.knot-stroke-live');
   const loop=svg.querySelector('.knot-loop-front'),tail=svg.querySelector('.knot-tail-front');
-  let last=-1;
+  let last=-1,material=null;
   function render(value){
     if(Math.abs(last-value)<.00001)return;
     const pose=knotStrokePose(value);last=value;
+    if(material){material.render(value);return;}
     guide.setAttribute('d',pose.guide);live.setAttribute('d',pose.path);
     for(const path of loop.querySelectorAll('path'))path.setAttribute('d',pose.loopFront);
     for(const path of tail.querySelectorAll('path'))path.setAttribute('d',pose.tailFront);
@@ -64,7 +66,21 @@ export function createKnotStroke(artwork){
     svg.dataset.progress=clamp(value).toFixed(4);
   }
   render(0);artwork.append(svg);
-  artwork.querySelector('[data-rope-canvas]').hidden=true;
-  artwork.querySelector('[data-rope-fallback]').hidden=true;
-  return {ready:Promise.resolve(),render,cancel(){}};
+  const canvas=artwork.querySelector('[data-rope-canvas]'),fallback=artwork.querySelector('[data-rope-fallback]');
+  canvas.hidden=true;fallback.hidden=true;
+  const photo=new Image();photo.src=fallback.src;
+  const ready=photo.decode().then(()=>{
+    material=createRopeMaterial(canvas,photo,knotStrokePose);
+    canvas.hidden=false;svg.setAttribute('hidden','');material.render(last);
+    new ResizeObserver(()=>{if(material){material.resize();material.render(last);}}).observe(artwork);
+  }).catch(()=>{
+    // Keep the moving vector strand if photography or WebGL is unavailable.
+    material=null;canvas.hidden=true;svg.removeAttribute('hidden');
+    const progress=last;last=-1;render(progress);
+  });
+  canvas.addEventListener('webglcontextlost',event=>{
+    event.preventDefault();material=null;canvas.hidden=true;svg.removeAttribute('hidden');
+    const progress=last;last=-1;render(progress);
+  });
+  return {ready,render,cancel(){}};
 }

@@ -178,7 +178,7 @@ body:has(.home-editorial:not([hidden])) > #content {
   justify-content: flex-start;
   gap: 4px;
   padding: 10px 0;
-  border-block: 1px solid var(--home-rule);
+  border-block: 0;
   background: transparent;
 }
 .home-editorial .featured-index [role="tab"] {
