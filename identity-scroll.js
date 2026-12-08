@@ -6,6 +6,12 @@ export function identityGradientVisibility({heroBottom,headerBottom,viewport,act
   return clamp((heroBottom-headerBottom)/Math.max(1,viewport-headerBottom));
 }
 
+export function identityScrollTrack(viewport){
+  const motion=Math.min(1200,Math.max(600,viewport*1.18));
+  const hold=Math.min(720,Math.max(360,viewport*.65));
+  return {motion,hold,total:motion+hold};
+}
+
 export function identityScrollProgress({top,height,viewport,pinned=false,distance=0,pinTop=0,reduced=false}){
   if(reduced)return 1;
   const raw=pinned?clamp((pinTop-top)/Math.max(1,distance)):clamp((viewport*.88-top)/Math.max(140,height+viewport*.24));
@@ -26,11 +32,12 @@ export function initIdentityScroll(home,hero,pin,scene,renderer,{window:win=wind
     const available=win.innerHeight-header-48;
     const content=scene.getBoundingClientRect().height+48;
     pinned=!media.matches&&win.innerWidth>=900&&available>=content&&available>=400;
-    distance=pinned?Math.min(1200,Math.max(600,win.innerHeight*1.18)):0;
+    const track=identityScrollTrack(win.innerHeight);
+    distance=pinned?track.motion:0;
     pinTop=header+16;
     hero.classList.toggle('has-scroll-knot',pinned);
     hero.style.setProperty('--identity-pin-height',`${available}px`);
-    hero.style.setProperty('--identity-scroll-distance',`${distance}px`);
+    hero.style.setProperty('--identity-scroll-distance',`${pinned?track.total:0}px`);
     hero.style.setProperty('--identity-pin-top',`${pinTop}px`);
   }
   function read(){

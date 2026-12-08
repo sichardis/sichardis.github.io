@@ -1,7 +1,7 @@
 /* All evidence popups share the process reader's outer dimensions. */
 :root { --popup-width: min(1320px, calc(100% - 48px)); --popup-height: 90svh; --popup-toolbar-height: 60px; }
-:is(#process-dialog, #image-dialog) { width:var(--popup-width); max-width:var(--popup-width); height:var(--popup-height); max-height:var(--popup-height); padding:0; border:1px solid #e6e6e6; border-radius:12px; overflow:hidden; scrollbar-gutter:auto; }
-:is(#process-dialog, #image-dialog)[open] { display:flex; flex-direction:column; }
+:is(#process-dialog, #image-dialog, #moments-reader) { width:var(--popup-width); max-width:var(--popup-width); height:var(--popup-height); max-height:var(--popup-height); padding:0; border:1px solid #e6e6e6; border-radius:12px; overflow:hidden; scrollbar-gutter:auto; }
+:is(#process-dialog, #image-dialog, #moments-reader)[open] { display:flex; flex-direction:column; }
 :is(.process-dialog-toolbar, .image-dialog-toolbar) { flex:0 0 var(--popup-toolbar-height); min-height:0; }
 /* A persistent process map beside the evidence. */
 .process-dialog-toolbar { height:var(--popup-toolbar-height); padding-inline:24px; }

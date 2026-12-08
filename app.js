@@ -2239,9 +2239,10 @@ return {isMobileContactDevice, initFooterContacts};
 
 // rope-material.js
 __modules["rope-material.js"] = (() => {
+const ROPE_TEXTURE_LENGTH=512;
 // A curved ribbon carries the actual fibers sampled from the supplied rope photo.
 // Geometry moves with the strand; its texture never acts as a reveal mask.
-function sampleRopeCurve(points, subdivisions=4) {
+function sampleRopeCurve(points, subdivisions=8) {
   const samples=[];let arc=0,previous;
   for(let i=0;i<points.length-1;i++){
     const a=points[Math.max(0,i-1)],b=points[i],c=points[i+1],d=points[Math.min(points.length-1,i+2)];
@@ -2259,35 +2260,17 @@ function sampleRopeCurve(points, subdivisions=4) {
 
 function ropeRibbon(samples, start=0, end=Infinity, radius=64) {
   const vertices=[];
-  const vertex=(p,side)=>[2*(p.x+p.nx*radius*side)/2172-1,1-2*(p.y+p.ny*radius*side)/724,p.anchor/samples.at(-1).anchor,(side+1)/2];
+  const vertex=(p,side)=>[2*(p.x+p.nx*radius*side)/2172-1,1-2*(p.y+p.ny*radius*side)/724,p.s/ROPE_TEXTURE_LENGTH,(side+1)/2];
+  // Narrow surface bands prevent a whole-width triangle from shearing the weave in bends.
   for(let i=0;i<samples.length-1;i++){
     const a=samples[i],b=samples[i+1];if(a.anchor<start||b.anchor>end+.00001)continue;
-    vertices.push(...vertex(a,-1),...vertex(a,1),...vertex(b,-1),...vertex(b,-1),...vertex(a,1),...vertex(b,1));
-  }
-  return new Float32Array(vertices);
+    for(let band=0;band<4;band++){
+      const left=-1+band*.5,right=left+.5;
+      vertices.push(...vertex(a,left),...vertex(a,right),...vertex(b,left),...vertex(b,left),...vertex(a,right),...vertex(b,right));
+    }
+  }return new Float32Array(vertices);
 }
 
-// Every visible patch keeps its original photograph UVs. Only its position and
-// local frame move, so width, color and fiber detail never switch at completion.
-function projectToCurve(x,y,samples,group=-1){
-  let best=null;
-  for(let i=0;i<samples.length-1;i++){
-    const a=samples[i],b=samples[i+1],g=a.anchor<32?0:a.anchor<48?1:a.anchor<80?2:3;
-    if(group>=0&&g!==group)continue;
-    const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1)));
-    const px=a.x+t*dx,py=a.y+t*dy,d=(x-px)**2+(y-py)**2;
-    if(!best||d<best.d)best={i,t,x:px,y:py,d,group:g};
-  }return best;
-}
-function photoOwner(x,y,samples){
-  const nearest=projectToCurve(x,y,samples);
-  // The outgoing tail lies over the loop; the round outer loop lies over its entry.
-  if(nearest.d<36*36)for(const g of [3,2,1,0]){
-    const candidate=projectToCurve(x,y,samples,g);
-    if(candidate&&candidate.d<36*36)return candidate;
-  }
-  return nearest;
-}
 function curveFrame(samples,i,t){
   const a=samples[i],b=samples[i+1];let nx=a.nx+(b.nx-a.nx)*t,ny=a.ny+(b.ny-a.ny)*t;
   const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;
@@ -2297,56 +2280,36 @@ function smooth(a,b,x){const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3
 function createPhotographicAtlas(photo,reference){
   const source=document.createElement('canvas');source.width=2172;source.height=724;
   const ctx=source.getContext('2d',{willReadFrequently:true});ctx.drawImage(photo,0,0);
-  const pixels=ctx.getImageData(0,0,2172,724).data,cell=6,cols=Math.ceil(2172/cell),rows=Math.ceil(724/cell),owners=new Uint8Array(cols*rows).fill(255);
-  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
-    const sx=Math.min(2171,x*cell+3),sy=Math.min(723,y*cell+3);
-    if(pixels[(sy*2172+sx)*4+3]>1)owners[y*cols+x]=photoOwner(sx,sy,reference).group;
-  }
-  function weight(x,y,g){
-    const fx=x/cell-.5,fy=y/cell-.5,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy;
-    const own=(dx,dy)=>owners[Math.max(0,Math.min(rows-1,iy+dy))*cols+Math.max(0,Math.min(cols-1,ix+dx))]===g?1:0;
-    return (own(0,0)*(1-tx)+own(1,0)*tx)*(1-ty)+(own(0,1)*(1-tx)+own(1,1)*tx)*ty;
-  }
+  const pixels=ctx.getImageData(0,0,2172,724).data;
   function pixel(x,y){
-    x=Math.max(0,Math.min(2171,x));y=Math.max(0,Math.min(723,y));
-    const ix=Math.floor(x),iy=Math.floor(y),tx=x-ix,ty=y-iy;
-    return [0,1,2,3].map(k=>{
-      const get=(dx,dy)=>pixels[(Math.min(723,iy+dy)*2172+Math.min(2171,ix+dx))*4+k];
-      return (get(0,0)*(1-tx)+get(1,0)*tx)*(1-ty)+(get(0,1)*(1-tx)+get(1,1)*tx)*ty;
-    });
+    x=Math.max(0,Math.min(2171,x));y=Math.max(0,Math.min(723,y));const ix=Math.floor(x),iy=Math.floor(y),tx=x-ix,ty=y-iy;
+    return [0,1,2,3].map(k=>{const get=(dx,dy)=>pixels[(Math.min(723,iy+dy)*2172+Math.min(2171,ix+dx))*4+k];return (get(0,0)*(1-tx)+get(1,0)*tx)*(1-ty)+(get(0,1)*(1-tx)+get(1,1)*tx)*ty;});
   }
-  const group=p=>p.anchor<32?0:p.anchor<48?1:p.anchor<80?2:3;
-  const scores=reference.map(p=>{
-    const g=group(p);let distance=Infinity;
-    for(let other=0;other<4;other++)if(other!==g)distance=Math.min(distance,projectToCurve(p.x,p.y,reference,other).d);
-    return photoOwner(p.x,p.y,reference).group===g?distance:0;
+  function atArc(arc){
+    let i=0;while(i<reference.length-2&&reference[i+1].s<arc)i++;
+    const t=(arc-reference[i].s)/(reference[i+1].s-reference[i].s||1);return curveFrame(reference,i,t);
+  }
+  const profile=Array.from({length:128},(_,y)=>{
+    const offset=y-63.5;let sum=0;
+    for(const arc of [500,580,660,740,820,900,980]){const f=atArc(arc);sum+=pixel(f.x+f.nx*offset,f.y+f.ny*offset)[3];}
+    return sum/7;
   });
-  const clean=reference.map((p,i)=>{
-    let best=i,bestCost=Infinity;
-    reference.forEach((q,j)=>{if(group(q)!==group(p)||scores[j]<35*35)return;const cost=Math.abs(q.s-p.s)+Math.max(0,90-Math.sqrt(scores[j]))*12;if(cost<bestCost){best=j;bestCost=cost;}});
-    return reference[best];
-  });
-  const atlas=document.createElement('canvas');atlas.width=4096;atlas.height=128;
-  const out=atlas.getContext('2d').createImageData(4096,128),total=reference.at(-1).s;
-  // Measure the native cross-section on exposed source fibers, away from crossings.
-  // This removes baked overlap silhouettes while retaining the original rope width.
-  const nativeProfile=Array.from({length:128},(_,y)=>{
-    const offset=y-63.5;let alpha=0;
-    for(const index of [56,64,72,80,88,96,104]){const q=reference[index];alpha+=pixel(q.x+q.nx*offset,q.y+q.ny*offset)[3];}
-    return alpha/7;
-  });
-  const profile=nativeProfile.map((a,y)=>(a+nativeProfile[127-y])/2);
-  for(let x=0;x<4096;x++){
-    const index=x/4095*(reference.length-1),i=Math.min(reference.length-2,Math.floor(index)),t=index-i,f=curveFrame(reference,i,t),g=group(reference[Math.round(index)]),c=clean[Math.round(index)];
-    const arc=reference[i].s+(reference[i+1].s-reference[i].s)*t,cap=smooth(0,300,arc)*smooth(0,250,total-arc);
+  const atlas=document.createElement('canvas');atlas.width=1024;atlas.height=128;
+  const out=atlas.getContext('2d').createImageData(1024,128);
+  // A true 512-source-pixel period keeps the photographed weave at its native scale.
+  // Overlap the exposed ends once when preparing the texture, never during motion.
+  for(let x=0;x<1024;x++){
+    const u=x/1023*ROPE_TEXTURE_LENGTH,first=atArc(430+u),wrap=atArc(430+u+ROPE_TEXTURE_LENGTH),seam=smooth(0,128,u);
     for(let y=0;y<128;y++){
-      const offset=y-63.5,sx=f.x+f.nx*offset,sy=f.y+f.ny*offset,cx=c.x+c.nx*offset,cy=c.y+c.ny*offset;
-      const raw=pixel(sx,sy),local=pixel(cx,cy),w=weight(sx,sy,g),backOwner=weight(cx,cy,g);
-      const basis=reference[56+Math.floor((arc%520)/520*48)],basisPixel=pixel(basis.x+basis.nx*offset,basis.y+basis.ny*offset);
-      const back=local[3]*backOwner>160?local:basisPixel;
-      const a=raw[3]*w,b=back[3]*(1-w),alpha=a+b,k=(y*4096+x)*4;
-      for(let channel=0;channel<3;channel++)out.data[k+channel]=alpha?(raw[channel]*a+back[channel]*b)/alpha:0;
-      out.data[k+3]=profile[y]*cap;
+      const offset=y-63.5;
+      const sample=f=>{
+        const color=pixel(f.x+f.nx*offset,f.y+f.ny*offset);
+        if(color[3]<8){const inner=Math.max(-28,Math.min(28,offset));return pixel(f.x+f.nx*inner,f.y+f.ny*inner);}
+        return color;
+      };
+      const a=sample(first),b=u<128?sample(wrap):a,k=(y*1024+x)*4;
+      for(let c=0;c<3;c++)out.data[k+c]=u<128?b[c]*(1-seam)+a[c]*seam:a[c];
+      out.data[k+3]=(profile[y]+profile[127-y])/2;
     }
   }
   atlas.getContext('2d').putImageData(out,0,0);return atlas;
@@ -2358,14 +2321,14 @@ function createRopeMaterial(canvas, photo, poseAt) {
   const shader=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error('Rope shader unavailable');return s;};
   const vertex='attribute vec2 position;attribute vec2 uv;varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,0.,1.);}';
   const program=fragment=>{const p=gl.createProgram();gl.attachShader(p,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,fragment));gl.bindAttribLocation(p,0,'position');gl.bindAttribLocation(p,1,'uv');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('Rope material unavailable');return p;};
-  const ribbon=program('precision highp float;varying vec2 vUv;uniform sampler2D fibers;uniform float opacity;uniform float extent;void main(){vec4 c=texture2D(fibers,vUv);float head=1.-smoothstep(extent-.012,extent,vUv.x);float a=c.a*opacity*head;gl_FragColor=vec4(c.rgb*a,a);}');
-  // The same photographed fibers stay on the same material points at every frame.
+  const ribbon=program('precision highp float;varying vec2 vUv;uniform sampler2D fibers;uniform float opacity;uniform float extent;uniform float ropeLength;void main(){vec4 c=texture2D(fibers,vUv);float distance=vUv.x*512.;float head=1.-smoothstep(extent-40.,extent,distance);float caps=smoothstep(0.,300.,distance)*smoothstep(0.,250.,ropeLength-distance);float a=c.a*opacity*head*caps;gl_FragColor=vec4(c.rgb*a,a);}');
+  // Fibers keep their photographed scale while rope is fed through the changing loop.
   const composite=program('precision highp float;varying vec2 vUv;uniform sampler2D moving;uniform sampler2D original;void main(){vec4 main=texture2D(moving,vec2(vUv.x,1.-vUv.y));vec4 guide=texture2D(original,vUv);guide.rgb*=guide.a;guide*=.13;gl_FragColor=main+guide*(1.-main.a);}');
   const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
   for(const [loc,offset] of [[0,0],[1,8]]){gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,16,offset);}
-  const texture=image=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);if(image)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);return t;};
-  const full=texture(photo),fibers=texture(createPhotographicAtlas(photo,sampleRopeCurve(poseAt(1).points))),moving=texture(null),framebuffer=gl.createFramebuffer();
-  const opacity=gl.getUniformLocation(ribbon,'opacity'),extent=gl.getUniformLocation(ribbon,'extent');
+  const texture=(image,repeat=false)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);if(image)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);if(repeat){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const ext=gl.getExtension('EXT_texture_filter_anisotropic');if(ext)gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));}return t;};
+  const full=texture(photo),fibers=texture(createPhotographicAtlas(photo,sampleRopeCurve(poseAt(1).points)),true),moving=texture(null),framebuffer=gl.createFramebuffer();
+  const opacity=gl.getUniformLocation(ribbon,'opacity'),extent=gl.getUniformLocation(ribbon,'extent'),ropeLength=gl.getUniformLocation(ribbon,'ropeLength');
   gl.useProgram(ribbon);gl.uniform1i(gl.getUniformLocation(ribbon,'fibers'),0);
   gl.useProgram(composite);gl.uniform1i(gl.getUniformLocation(composite,'moving'),0);gl.uniform1i(gl.getUniformLocation(composite,'original'),1);
   gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
@@ -2384,7 +2347,7 @@ function createRopeMaterial(canvas, photo, poseAt) {
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(ribbon);gl.enable(gl.BLEND);gl.bindTexture(gl.TEXTURE_2D,fibers);
-    const pose=poseAt(value),samples=sampleRopeCurve(pose.points);gl.uniform1f(extent,pose.revealExtent);
+    const pose=poseAt(value),samples=sampleRopeCurve(pose.points),head=pose.revealExtent*(samples.length-1),i=Math.min(samples.length-2,Math.floor(head)),fraction=head-i;gl.uniform1f(extent,samples[i].s+(samples[i+1].s-samples[i].s)*fraction);gl.uniform1f(ropeLength,samples.at(-1).s);
     draw(ropeRibbon(samples),1);
     draw(ropeRibbon(samples,32,48),pose.loopOver*(1-pose.tailOver));
     draw(ropeRibbon(samples,80,104),pose.tailOver);
@@ -2396,7 +2359,7 @@ function createRopeMaterial(canvas, photo, poseAt) {
   return {render,resize(){last=-1;},cancel(){}};
 }
 
-return {sampleRopeCurve, ropeRibbon, createPhotographicAtlas, createRopeMaterial};
+return {ROPE_TEXTURE_LENGTH, sampleRopeCurve, ropeRibbon, createPhotographicAtlas, createRopeMaterial};
 })();
 
 // knot-stroke.js
@@ -2429,7 +2392,7 @@ const assemble=(loop,tail)=>[...resample(standing,33),...resample(loop,49).slice
 const tied=assemble(tiedLoop,tiedTail);
 const loose=assemble('M1195 350 C1300 355 1440 335 1550 280','M1550 280 C1750 180 1955 101 2130 95');
 const open=assemble('M1195 350 C1280 350 1260 100 1430 100 C1575 100 1690 220 1690 350 C1690 480 1575 590 1430 590 C1290 590 1195 490 1195 350','M1195 350 C1195 265 1280 210 1350 240 C1460 285 1590 500 1770 470 C1950 440 2050 370 2130 300');
-const through=assemble('M1195 350 C1240 350 1320 145 1460 145 C1600 145 1670 260 1670 365 C1670 490 1540 540 1420 520 C1260 495 1200 410 1220 310','M1220 310 C1230 245 1280 200 1340 235 C1400 270 1500 280 1530 335 C1550 385 1500 425 1450 400 C1400 375 1440 320 1480 300');
+const through=assemble('M1195 350 C1240 350 1320 145 1460 145 C1600 145 1670 260 1670 365 C1670 490 1540 540 1420 520 C1260 495 1200 410 1220 310','M1220 310 C1210 225 1280 190 1350 220 C1430 250 1530 350 1510 410');
 const poses=[{at:.22,points:loose},{at:.50,points:open},{at:.73,points:through},{at:.94,points:tied}];
 // Monotone Hermite tangents keep velocity continuous between poses, with no overshoot.
 function tangent(i,anchor,k){
@@ -3294,6 +3257,12 @@ function identityGradientVisibility({heroBottom,headerBottom,viewport,active=tru
   return clamp((heroBottom-headerBottom)/Math.max(1,viewport-headerBottom));
 }
 
+function identityScrollTrack(viewport){
+  const motion=Math.min(1200,Math.max(600,viewport*1.18));
+  const hold=Math.min(720,Math.max(360,viewport*.65));
+  return {motion,hold,total:motion+hold};
+}
+
 function identityScrollProgress({top,height,viewport,pinned=false,distance=0,pinTop=0,reduced=false}){
   if(reduced)return 1;
   const raw=pinned?clamp((pinTop-top)/Math.max(1,distance)):clamp((viewport*.88-top)/Math.max(140,height+viewport*.24));
@@ -3314,11 +3283,12 @@ function initIdentityScroll(home,hero,pin,scene,renderer,{window:win=window,docu
     const available=win.innerHeight-header-48;
     const content=scene.getBoundingClientRect().height+48;
     pinned=!media.matches&&win.innerWidth>=900&&available>=content&&available>=400;
-    distance=pinned?Math.min(1200,Math.max(600,win.innerHeight*1.18)):0;
+    const track=identityScrollTrack(win.innerHeight);
+    distance=pinned?track.motion:0;
     pinTop=header+16;
     hero.classList.toggle('has-scroll-knot',pinned);
     hero.style.setProperty('--identity-pin-height',`${available}px`);
-    hero.style.setProperty('--identity-scroll-distance',`${distance}px`);
+    hero.style.setProperty('--identity-scroll-distance',`${pinned?track.total:0}px`);
     hero.style.setProperty('--identity-pin-top',`${pinTop}px`);
   }
   function read(){
@@ -3364,7 +3334,7 @@ function initIdentityScroll(home,hero,pin,scene,renderer,{window:win=window,docu
   return {setActive(value){active=value;cancel();if(value)refresh();},refresh};
 }
 
-return {identityGradientVisibility, identityScrollProgress, initIdentityScroll};
+return {identityGradientVisibility, identityScrollTrack, identityScrollProgress, initIdentityScroll};
 })();
 
 // script.js

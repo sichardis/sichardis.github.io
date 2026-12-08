@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {identityScrollProgress,identityGradientVisibility,initIdentityScroll} from '../identity-scroll.js';
+import {identityScrollProgress,identityGradientVisibility,identityScrollTrack,initIdentityScroll} from '../identity-scroll.js';
 
 function setup({width=1512,height=900,stageHeight=420}={}){
   const frames=new Map(),listeners={},docListeners={},draws=[];let id=0,time=0,resolve,reject;
@@ -72,4 +72,18 @@ test('gradient holds through the entire pinned identity and fades only with its 
   assert(visibility(700)<1&&visibility(700)>visibility(300));
   assert.equal(visibility(80),0);assert.equal(visibility(-200),0);
   assert.equal(identityGradientVisibility({heroBottom:1600,headerBottom:80,viewport:900,active:false}),0);
+});
+
+test('a completed knot remains pinned for an additional viewing distance before the next section',async()=>{
+  for(const viewport of [740,900,1080,1200]){
+    const track=identityScrollTrack(viewport);
+    assert(track.hold>=360&&track.total===track.motion+track.hold);
+    for(const extra of [0,track.hold*.5,track.hold])assert.equal(identityScrollProgress({top:96-track.motion-extra,pinned:true,distance:track.motion,pinTop:96,viewport}),1);
+  }
+  const s=setup();s.resolve();await Promise.resolve();s.settle();
+  const track=identityScrollTrack(s.win.innerHeight);
+  assert.equal(s.hero.style['--identity-scroll-distance'],`${track.total}px`);
+  s.setTop(96-track.motion);s.listeners.scroll();s.settle();assert.equal(s.draws.at(-1),1);
+  s.setTop(96-track.motion-track.hold*.5);s.listeners.scroll();s.settle();assert.equal(s.draws.at(-1),1);
+  assert(s.hero.classList.contains('has-scroll-knot'));
 });

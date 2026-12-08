@@ -33,7 +33,7 @@ test('material anchors move continuously through all keyframes and reverse to ex
 });
 
 // The photographed fibers follow finite, continuous geometry at every scroll pose.
-import {sampleRopeCurve,ropeRibbon} from '../rope-material.js';
+import {sampleRopeCurve,ropeRibbon,ROPE_TEXTURE_LENGTH} from '../rope-material.js';
 test('textured ribbon stays finite, continuous and within the hero throughout tying and untying',()=>{
   for(let step=0;step<=100;step++){
     const pose=knotStrokePose(step/100),samples=sampleRopeCurve(pose.points);
@@ -68,19 +68,22 @@ test('movement has continuous velocity across the loop and threading poses',()=>
   }
 });
 
-test('photographed fiber coordinates stay attached to material points while the loop changes length',()=>{
-  const original=ropeRibbon(sampleRopeCurve(knotStrokePose(1).points));
-  for(const p of [0,.1,.22,.35,.5,.66,.73,.86,.94,.97,1]){
-    const mesh=ropeRibbon(sampleRopeCurve(knotStrokePose(p).points));
-    assert.equal(mesh.length,original.length);
-    for(let i=0;i<mesh.length;i+=4){assert.equal(mesh[i+2],original[i+2]);assert.equal(mesh[i+3],original[i+3]);}
+test('fiber spacing follows physical rope length without stretching as the loop opens',()=>{
+  for(const p of [0,.1,.22,.35,.5,.66,.73,.86,.94,1]){
+    const samples=sampleRopeCurve(knotStrokePose(p).points),mesh=ropeRibbon(samples);
+    for(let i=0;i<samples.length-1;i++)for(let band=0;band<4;band++){
+      const offset=(i*4+band)*24;
+      assert(Math.abs(mesh[offset+2]-samples[i].s/ROPE_TEXTURE_LENGTH)<.000002);
+      const uvLength=(mesh[offset+10]-mesh[offset+2])*ROPE_TEXTURE_LENGTH;
+      assert(Math.abs(uvLength-(samples[i+1].s-samples[i].s))<.002);
+    }
   }
 });
 test('the native transverse rope width stays constant through unfurling, threading and completion',()=>{
   for(const p of [0,.22,.35,.5,.73,.9,.94,1]){
     const samples=sampleRopeCurve(knotStrokePose(p).points),mesh=ropeRibbon(samples);
-    for(let i=0;i<mesh.length;i+=24){
-      const width=Math.hypot((mesh[i+4]-mesh[i])*2172/2,(mesh[i+5]-mesh[i+1])*724/2);
+    for(let i=0;i<mesh.length;i+=96){
+      const width=Math.hypot((mesh[i+76]-mesh[i])*2172/2,(mesh[i+77]-mesh[i+1])*724/2);
       assert(Math.abs(width-128)<.001,`Width changed at progress ${p}`);
     }
   }
