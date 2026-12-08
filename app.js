@@ -2348,7 +2348,76 @@ function createPhotoRope(canvas, photoUrl, timelineUrl) {
   return {ready, render, play, cancel};
 }
 
-return {revealPhotoPixels, createPhotoRope};
+// The same photograph and path map, scrubbed on the GPU for responsive scrolling.
+// A 2D canvas remains available on devices without WebGL.
+function createScrollPhotoRope(canvas, photoUrl, timelineUrl, initialProgress=.32) {
+  const gl=canvas.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:false,powerPreference:'low-power'});
+  if(!gl){
+    const fallback=createPhotoRope(canvas,photoUrl,timelineUrl);
+    const ready=fallback.ready.then(()=>fallback.render(initialProgress));
+    return {...fallback,ready};
+  }
+  let progress=clamp01(initialProgress),prepared=false,last=-1;
+  const photo=new Image(),timeline=new Image();photo.src=photoUrl;timeline.src=timelineUrl;
+  function shader(type,source){
+    const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);
+    if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw new Error('Rope shader unavailable');
+    return shader;
+  }
+  const vertex=shader(gl.VERTEX_SHADER,'attribute vec2 position; attribute vec2 uv; varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position,0.0,1.0);}');
+  const fragment=shader(gl.FRAGMENT_SHADER,`precision highp float;
+    varying vec2 vUv; uniform sampler2D photo; uniform sampler2D timeline; uniform float progress;
+    void main(){
+      vec4 color=texture2D(photo,vUv);vec2 encoded=texture2D(timeline,vUv).rg;
+      float arrival=(encoded.r*65280.0+encoded.g*255.0)/65535.0;
+      float visible=smoothstep(arrival,arrival+0.045,progress);
+      gl_FragColor=vec4(color.rgb,color.a*visible);
+    }`);
+  const program=gl.createProgram();gl.attachShader(program,vertex);gl.attachShader(program,fragment);gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error('Rope program unavailable');
+  gl.useProgram(program);
+  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,0,1,1,-1,1,1,-1,1,0,0,-1,1,0,0,1,-1,1,1,1,1,1,0]),gl.STATIC_DRAW);
+  for(const [name,offset] of [['position',0],['uv',8]]){
+    const location=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(location);gl.vertexAttribPointer(location,2,gl.FLOAT,false,16,offset);
+  }
+  const progressUniform=gl.getUniformLocation(program,'progress');
+  const textures=[gl.createTexture(),gl.createTexture()];
+  function upload(){
+    [photo,timeline].forEach((image,index)=>{
+      gl.activeTexture(gl.TEXTURE0+index);gl.bindTexture(gl.TEXTURE_2D,textures[index]);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      const filter=index?gl.NEAREST:gl.LINEAR;
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,filter);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filter);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+      gl.uniform1i(gl.getUniformLocation(program,index?'timeline':'photo'),index);
+    });
+  }
+  function render(value){
+    progress=clamp01(value);
+    if(!prepared||Math.abs(progress-last)<.00005||gl.isContextLost())return;
+    gl.uniform1f(progressUniform,progress);gl.drawArrays(gl.TRIANGLES,0,6);
+    last=progress;canvas.dataset.progress=progress.toFixed(4);
+  }
+  function resize(){
+    if(!canvas.clientWidth)return;
+    const width=Math.min(2172,Math.max(600,Math.round(canvas.clientWidth*Math.min(devicePixelRatio||1,2))));
+    if(canvas.width!==width){canvas.width=width;canvas.height=Math.round(width/3);}
+    gl.viewport(0,0,canvas.width,canvas.height);last=-1;render(progress);
+  }
+  const ready=Promise.all([photo.decode(),timeline.decode()]).then(()=>{
+    upload();prepared=true;resize();render(progress);canvas.hidden=false;
+    canvas.parentElement.querySelector('[data-rope-fallback]')?.setAttribute('hidden','');
+    new ResizeObserver(resize).observe(canvas);
+  });
+  canvas.addEventListener('webglcontextlost',event=>{
+    event.preventDefault();canvas.hidden=true;
+    canvas.parentElement.querySelector('[data-rope-fallback]')?.removeAttribute('hidden');
+  });
+  return {ready,render,cancel(){}};
+}
+
+return {revealPhotoPixels, createPhotoRope, createScrollPhotoRope};
 })();
 
 // moments.js
@@ -3132,6 +3201,83 @@ function initProfileRecords(doc = document, win = window) {
 return {profileRecords, createProfileRecordController, initProfileRecords};
 })();
 
+// identity-scroll.js
+__modules["identity-scroll.js"] = (() => {
+const clamp=value=>Math.max(0,Math.min(1,value));
+
+function identityScrollProgress({top,height,viewport,pinned=false,distance=0,pinTop=0,reduced=false}){
+  if(reduced)return 1;
+  const raw=pinned?clamp((pinTop-top)/Math.max(1,distance)):clamp((viewport*.88-top)/Math.max(140,height+viewport*.24));
+  // Keep the first end of the strand visible at rest, and the completed knot at 1.
+  return .32+.68*(raw*raw*(3-2*raw));
+}
+
+function initIdentityScroll(home,hero,pin,scene,renderer,{window:win=window,document:doc=document}={}){
+  const media=win.matchMedia('(prefers-reduced-motion: reduce)');
+  const steps=[...scene.querySelectorAll('.identity-step')],artwork=scene.querySelector('.thread-artwork');
+  let active=!home.hidden,ready=false,failed=false,frame=0,lastStep=-1,pinned=false,distance=0,pinTop=0,current=.32,target=.32,previousTime=0;
+  scene.dataset.motionState='preparing';
+  steps.forEach(step=>{step.classList.add('is-visible');step.removeAttribute('aria-hidden');});
+  function cancel(){win.cancelAnimationFrame(frame);frame=0;previousTime=0;}
+  function measure(){
+    if(!active||home.hidden)return;
+    const header=doc.querySelector('.site-header')?.getBoundingClientRect().height||80;
+    const available=win.innerHeight-header-48;
+    const content=scene.getBoundingClientRect().height+48;
+    pinned=!media.matches&&win.innerWidth>=900&&available>=content&&available>=400;
+    distance=pinned?Math.min(900,Math.max(440,win.innerHeight*.85)):0;
+    pinTop=header+16;
+    hero.classList.toggle('has-scroll-knot',pinned);
+    hero.style.setProperty('--identity-pin-height',`${available}px`);
+    hero.style.setProperty('--identity-scroll-distance',`${distance}px`);
+    hero.style.setProperty('--identity-pin-top',`${pinTop}px`);
+  }
+  function read(){
+    const rect=(pinned?hero:artwork).getBoundingClientRect();
+    return identityScrollProgress({top:rect.top,height:rect.height,viewport:win.innerHeight,pinned,distance,pinTop,reduced:media.matches||failed});
+  }
+  function draw(value){
+    renderer.render(value);scene.dataset.scrollProgress=value.toFixed(4);
+    const step=Math.min(2,Math.floor(clamp((value-.32)/.68)*3));
+    if(step!==lastStep){lastStep=step;steps.forEach((item,i)=>item.classList.toggle('is-current',i===step));}
+  }
+  function tick(time){
+    frame=0;
+    if(!active||home.hidden||doc.hidden||!ready)return;
+    target=read();
+    const delta=previousTime?Math.min(48,time-previousTime):16;previousTime=time;
+    current=media.matches?1:current+(target-current)*(1-Math.exp(-delta/78));
+    if(Math.abs(target-current)<.0006)current=target;
+    draw(current);
+    if(current!==target)frame=win.requestAnimationFrame(tick);else previousTime=0;
+  }
+  function queue(){if(active&&!home.hidden&&!doc.hidden&&ready&&!frame)frame=win.requestAnimationFrame(tick);}
+  function refresh(){
+    cancel();measure();if(!ready||!active||home.hidden)return;
+    current=target=read();draw(current);queue();
+  }
+  renderer.ready.then(()=>{
+    ready=true;scene.dataset.motionState=media.matches?'static':'scroll';refresh();
+  }).catch(()=>{
+    failed=true;hero.classList.remove('has-scroll-knot');scene.dataset.motionState='fallback';
+    const canvas=artwork.querySelector('[data-rope-canvas]'),fallback=artwork.querySelector('[data-rope-fallback]');
+    if(canvas)canvas.hidden=true;if(fallback)fallback.hidden=false;
+  });
+  win.addEventListener('scroll',queue,{passive:true});
+  win.addEventListener('resize',refresh);
+  doc.addEventListener('visibilitychange',()=>{cancel();if(!doc.hidden)refresh();});
+  media.addEventListener('change',()=>{scene.dataset.motionState=media.matches?'static':'scroll';refresh();});
+  // Keyboard focus always exposes the matching stage without hiding its content.
+  scene.addEventListener('focusin',queue);
+  if(win.ResizeObserver)new win.ResizeObserver(refresh).observe(scene);
+  doc.fonts?.ready.then(refresh);
+  measure();
+  return {setActive(value){active=value;cancel();if(value)refresh();},refresh};
+}
+
+return {identityScrollProgress, initIdentityScroll};
+})();
+
 // script.js
 __modules["script.js"] = (() => {
 const { projects: sourceProjects, featuredIds } = __modules["data.js"];
@@ -3144,13 +3290,16 @@ const { initContactForm } = __modules["contact.js"];
 const { pdfDocuments } = __modules["pdf-documents.js"];
 const { loadNamedPdf } = __modules["pdf-reader.js"];
 const { initFooterContacts } = __modules["footer-contact.js"];
-const { createPhotoRope } = __modules["rope-photo.js"];
+const { createScrollPhotoRope } = __modules["rope-photo.js"];
 const { initMoments } = __modules["moments.js"];
 const { initSmoothScrolling } = __modules["smooth-scroll.js"];
 const { initHomeReveals } = __modules["home-reveal.js"];
 const { initPageReveals } = __modules["page-reveal.js"];
 const { initDocumentMenus } = __modules["document-menus.js"];
 const { initProfileRecords } = __modules["profile-records.js"];
+const { initIdentityScroll } = __modules["identity-scroll.js"];
+let identityMotion;
+
 initSmoothScrolling();
 
 const pdfProjectNames = {
@@ -3521,6 +3670,7 @@ function renderRoute({ focus = false } = {}) {
   else if (featuredLink) requestAnimationFrame(() => scrollToFeaturedCase(featuredLink[1]));
   else if (!keepMomentPosition) { window.scrollTo({top:restoreList ? listScroll : 0,behavior:'instant'}); if (focus && !(page === 'moments' && route[1])) $('#content').focus({preventScroll:true}); }
   homeReveals.setActive(page === 'home');
+  identityMotion?.setActive(page === 'home');
   pageReveals.setRoute(page);
 }
 
@@ -3809,87 +3959,16 @@ initFooterContacts($('.site-footer'));
 initDocumentMenus();
 initProfileRecords();
 
-const threadScene = $('.identity-stage');
-const threadSteps = [...threadScene.querySelectorAll('.identity-step')];
-const threadArtwork = threadScene.querySelector('.thread-artwork');
-const reducedThreadMotion = matchMedia('(prefers-reduced-motion: reduce)');
-let threadPlaying = !reducedThreadMotion.matches;
-let threadInView = false;
-let threadStep = -1;
-let threadTimer;
-let threadImageReady = false;
-const ropePhoto = createPhotoRope(threadArtwork.querySelector('[data-rope-canvas]'), './assets/identity-rope.png', './assets/identity-rope-flow.png?v=single-photo-stroke-20261128');
-ropePhoto.ready.then(() => {
-  threadImageReady = true;
-  syncThreadMotionState();
-  startThreadCycle();
-}).catch(() => {
-  // The unchanged photograph remains visible if canvas preparation fails.
-  threadArtwork.querySelector('[data-rope-canvas]').hidden = true;
-  threadArtwork.querySelector('[data-rope-fallback]').hidden = false;
-});
-
-function syncThreadMotionState() {
-  threadPlaying = !reducedThreadMotion.matches;
-  threadScene.dataset.motionState = threadPlaying ? 'playing' : 'paused';
+const threadScene=$('.identity-stage');
+const threadArtwork=threadScene.querySelector('.thread-artwork');
+try {
+  const ropePhoto=createScrollPhotoRope(threadArtwork.querySelector('[data-rope-canvas]'),'./assets/identity-rope.png','./assets/identity-rope-flow.png?v=single-photo-stroke-20261128');
+  identityMotion=initIdentityScroll($('[data-page="home"]'),$('.identity-hero'),$('.identity-pin'),threadScene,ropePhoto);
+} catch {
+  threadScene.dataset.motionState='fallback';
+  threadArtwork.querySelector('[data-rope-canvas]').hidden=true;
+  threadArtwork.querySelector('[data-rope-fallback]').hidden=false;
 }
-
-function showThreadStep(step) {
-  threadStep = step;
-  threadSteps.forEach((item, i) => {
-    item.classList.add('is-visible');
-    item.classList.toggle('is-current', i === step);
-    item.removeAttribute('aria-hidden');
-  });
-}
-
-function threadStepDelay() {
-  return threadStep === threadSteps.length - 1 ? 3400 : 1100;
-}
-
-function startThreadCycle() {
-  clearTimeout(threadTimer);
-  ropePhoto.cancel();
-  showThreadStep(-1);
-  if (!threadImageReady) return;
-  if (!threadPlaying || !threadInView || document.hidden) {
-    ropePhoto.render(1);
-    if (!threadPlaying) showThreadStep(threadSteps.length - 1);
-    return;
-  }
-  ropePhoto.play();
-  scheduleThreadStep(4500);
-}
-
-function scheduleThreadStep(delay) {
-  clearTimeout(threadTimer);
-  if (!threadPlaying || !threadInView || document.hidden) return;
-  threadTimer = setTimeout(() => {
-    const next = threadStep + 1;
-    if (next >= threadSteps.length) {
-      startThreadCycle();
-      return;
-    }
-    showThreadStep(next);
-    scheduleThreadStep(threadStepDelay());
-  }, delay);
-}
-
-reducedThreadMotion.addEventListener('change', event => {
-  syncThreadMotionState();
-  startThreadCycle();
-  if (event.matches) showThreadStep(threadSteps.length - 1);
-});
-
-document.addEventListener('visibilitychange', startThreadCycle);
-
-showThreadStep(-1);
-
-const threadObserver = new IntersectionObserver(([entry]) => {
-  threadInView = entry.isIntersecting;
-  startThreadCycle();
-}, {threshold: 0.25});
-threadObserver.observe(threadScene);
 
 return {};
 })();

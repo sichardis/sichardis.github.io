@@ -29,7 +29,8 @@
   <link rel="stylesheet" href="./home-reveal.css?v=scroll-reveal-20261208">
   <link rel="stylesheet" href="./page-reveal.css?v=scroll-reveal-20261208">
   <link rel="stylesheet" href="./document-menus.css?v=aligned-actions-20261208">
-  <script defer src="./app.js?v=thread-unfold-20261208"></script>
+  <link rel="stylesheet" href="./identity-scroll.css?v=scroll-knot-20261208">
+  <script defer src="./app.js?v=scroll-knot-20261208"></script>
   <link rel="stylesheet" href="./ui-controls.css?v=unified-buttons-20261208">
 </head>
 <body>
@@ -48,6 +49,7 @@
   <main id="content" tabindex="-1">
     <div data-page="home" class="home-editorial">
       <section class="hero identity-hero container" aria-labelledby="hero-title">
+        <div class="identity-pin">
         <div class="hero-layout identity-stage" role="group" aria-label="실마리에서 매듭까지 이어지는 세 가지 기획 과정">
           <div class="hero-copy">
             <h1 id="hero-title">실마리를 찾아,<br><span>근거로 매듭짓는</span><br>정서영입니다.</h1>
@@ -69,7 +71,7 @@
           <div class="hero-visual-group">
             <div class="hero-visual thread-scene">
               <div class="thread-artwork">
-              <canvas class="hero-rope identity-rope-motion" width="2172" height="724" data-rope-canvas role="img" aria-label="실물 주황색 밧줄이 왼쪽부터 매듭을 이루고 오른쪽으로 이어지는 모습" hidden></canvas>
+              <canvas class="hero-rope identity-rope-motion" width="2172" height="724" data-rope-canvas role="img" aria-label="스크롤에 따라 주황색 실이 이어져 매듭을 완성하는 모습" hidden></canvas>
               <img class="hero-rope" data-rope-fallback src="./assets/identity-rope.png" width="2172" height="724" alt="실물 주황색 매듭 밧줄">
 
               </div>
@@ -82,6 +84,7 @@
               <article class="identity-step" id="identity-step-2"><h2><svg class="identity-step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4v5h-5M4 20v-5h5M5.7 9A7 7 0 0 1 17.3 6L20 9M4 15l2.7 3A7 7 0 0 0 18.3 15"/></svg><span>실을 엮어서</span></h2><p>조사 결과와 여러 의견을 비교해 기획의 방향과 이용 흐름을 정리합니다.</p></article>
               <article class="identity-step" id="identity-step-3"><h2><svg class="identity-step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.3 2.3 4.7-4.6"/></svg><span>매듭 짓습니다</span></h2><p>먼저 해결할 문제를 정하고, 선택한 이유가 화면과 기능에 드러나도록 설계합니다.</p></article>
             </div>
+        </div>
         </div>
       </section>
 

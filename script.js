@@ -8,13 +8,16 @@ import { initContactForm } from './contact.js';
 import { pdfDocuments } from './pdf-documents.js';
 import { loadNamedPdf } from './pdf-reader.js';
 import { initFooterContacts } from './footer-contact.js';
-import { createPhotoRope } from './rope-photo.js';
+import { createScrollPhotoRope } from './rope-photo.js';
 import { initMoments } from './moments.js';
 import { initSmoothScrolling } from './smooth-scroll.js';
 import { initHomeReveals } from './home-reveal.js';
 import { initPageReveals } from './page-reveal.js';
 import { initDocumentMenus } from './document-menus.js';
 import { initProfileRecords } from './profile-records.js';
+import { initIdentityScroll } from './identity-scroll.js';
+
+let identityMotion;
 
 initSmoothScrolling();
 
@@ -386,6 +389,7 @@ function renderRoute({ focus = false } = {}) {
   else if (featuredLink) requestAnimationFrame(() => scrollToFeaturedCase(featuredLink[1]));
   else if (!keepMomentPosition) { window.scrollTo({top:restoreList ? listScroll : 0,behavior:'instant'}); if (focus && !(page === 'moments' && route[1])) $('#content').focus({preventScroll:true}); }
   homeReveals.setActive(page === 'home');
+  identityMotion?.setActive(page === 'home');
   pageReveals.setRoute(page);
 }
 
@@ -674,84 +678,13 @@ initFooterContacts($('.site-footer'));
 initDocumentMenus();
 initProfileRecords();
 
-const threadScene = $('.identity-stage');
-const threadSteps = [...threadScene.querySelectorAll('.identity-step')];
-const threadArtwork = threadScene.querySelector('.thread-artwork');
-const reducedThreadMotion = matchMedia('(prefers-reduced-motion: reduce)');
-let threadPlaying = !reducedThreadMotion.matches;
-let threadInView = false;
-let threadStep = -1;
-let threadTimer;
-let threadImageReady = false;
-const ropePhoto = createPhotoRope(threadArtwork.querySelector('[data-rope-canvas]'), './assets/identity-rope.png', './assets/identity-rope-flow.png?v=single-photo-stroke-20261128');
-ropePhoto.ready.then(() => {
-  threadImageReady = true;
-  syncThreadMotionState();
-  startThreadCycle();
-}).catch(() => {
-  // The unchanged photograph remains visible if canvas preparation fails.
-  threadArtwork.querySelector('[data-rope-canvas]').hidden = true;
-  threadArtwork.querySelector('[data-rope-fallback]').hidden = false;
-});
-
-function syncThreadMotionState() {
-  threadPlaying = !reducedThreadMotion.matches;
-  threadScene.dataset.motionState = threadPlaying ? 'playing' : 'paused';
+const threadScene=$('.identity-stage');
+const threadArtwork=threadScene.querySelector('.thread-artwork');
+try {
+  const ropePhoto=createScrollPhotoRope(threadArtwork.querySelector('[data-rope-canvas]'),'./assets/identity-rope.png','./assets/identity-rope-flow.png?v=single-photo-stroke-20261128');
+  identityMotion=initIdentityScroll($('[data-page="home"]'),$('.identity-hero'),$('.identity-pin'),threadScene,ropePhoto);
+} catch {
+  threadScene.dataset.motionState='fallback';
+  threadArtwork.querySelector('[data-rope-canvas]').hidden=true;
+  threadArtwork.querySelector('[data-rope-fallback]').hidden=false;
 }
-
-function showThreadStep(step) {
-  threadStep = step;
-  threadSteps.forEach((item, i) => {
-    item.classList.add('is-visible');
-    item.classList.toggle('is-current', i === step);
-    item.removeAttribute('aria-hidden');
-  });
-}
-
-function threadStepDelay() {
-  return threadStep === threadSteps.length - 1 ? 3400 : 1100;
-}
-
-function startThreadCycle() {
-  clearTimeout(threadTimer);
-  ropePhoto.cancel();
-  showThreadStep(-1);
-  if (!threadImageReady) return;
-  if (!threadPlaying || !threadInView || document.hidden) {
-    ropePhoto.render(1);
-    if (!threadPlaying) showThreadStep(threadSteps.length - 1);
-    return;
-  }
-  ropePhoto.play();
-  scheduleThreadStep(4500);
-}
-
-function scheduleThreadStep(delay) {
-  clearTimeout(threadTimer);
-  if (!threadPlaying || !threadInView || document.hidden) return;
-  threadTimer = setTimeout(() => {
-    const next = threadStep + 1;
-    if (next >= threadSteps.length) {
-      startThreadCycle();
-      return;
-    }
-    showThreadStep(next);
-    scheduleThreadStep(threadStepDelay());
-  }, delay);
-}
-
-reducedThreadMotion.addEventListener('change', event => {
-  syncThreadMotionState();
-  startThreadCycle();
-  if (event.matches) showThreadStep(threadSteps.length - 1);
-});
-
-document.addEventListener('visibilitychange', startThreadCycle);
-
-showThreadStep(-1);
-
-const threadObserver = new IntersectionObserver(([entry]) => {
-  threadInView = entry.isIntersecting;
-  startThreadCycle();
-}, {threshold: 0.25});
-threadObserver.observe(threadScene);

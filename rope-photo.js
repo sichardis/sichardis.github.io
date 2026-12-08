@@ -106,3 +106,72 @@ export function createPhotoRope(canvas, photoUrl, timelineUrl) {
   });
   return {ready, render, play, cancel};
 }
+
+// The same photograph and path map, scrubbed on the GPU for responsive scrolling.
+// A 2D canvas remains available on devices without WebGL.
+export function createScrollPhotoRope(canvas, photoUrl, timelineUrl, initialProgress=.32) {
+  const gl=canvas.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:false,powerPreference:'low-power'});
+  if(!gl){
+    const fallback=createPhotoRope(canvas,photoUrl,timelineUrl);
+    const ready=fallback.ready.then(()=>fallback.render(initialProgress));
+    return {...fallback,ready};
+  }
+  let progress=clamp01(initialProgress),prepared=false,last=-1;
+  const photo=new Image(),timeline=new Image();photo.src=photoUrl;timeline.src=timelineUrl;
+  function shader(type,source){
+    const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);
+    if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw new Error('Rope shader unavailable');
+    return shader;
+  }
+  const vertex=shader(gl.VERTEX_SHADER,'attribute vec2 position; attribute vec2 uv; varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position,0.0,1.0);}');
+  const fragment=shader(gl.FRAGMENT_SHADER,`precision highp float;
+    varying vec2 vUv; uniform sampler2D photo; uniform sampler2D timeline; uniform float progress;
+    void main(){
+      vec4 color=texture2D(photo,vUv);vec2 encoded=texture2D(timeline,vUv).rg;
+      float arrival=(encoded.r*65280.0+encoded.g*255.0)/65535.0;
+      float visible=smoothstep(arrival,arrival+0.045,progress);
+      gl_FragColor=vec4(color.rgb,color.a*visible);
+    }`);
+  const program=gl.createProgram();gl.attachShader(program,vertex);gl.attachShader(program,fragment);gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error('Rope program unavailable');
+  gl.useProgram(program);
+  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,0,1,1,-1,1,1,-1,1,0,0,-1,1,0,0,1,-1,1,1,1,1,1,0]),gl.STATIC_DRAW);
+  for(const [name,offset] of [['position',0],['uv',8]]){
+    const location=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(location);gl.vertexAttribPointer(location,2,gl.FLOAT,false,16,offset);
+  }
+  const progressUniform=gl.getUniformLocation(program,'progress');
+  const textures=[gl.createTexture(),gl.createTexture()];
+  function upload(){
+    [photo,timeline].forEach((image,index)=>{
+      gl.activeTexture(gl.TEXTURE0+index);gl.bindTexture(gl.TEXTURE_2D,textures[index]);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      const filter=index?gl.NEAREST:gl.LINEAR;
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,filter);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filter);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+      gl.uniform1i(gl.getUniformLocation(program,index?'timeline':'photo'),index);
+    });
+  }
+  function render(value){
+    progress=clamp01(value);
+    if(!prepared||Math.abs(progress-last)<.00005||gl.isContextLost())return;
+    gl.uniform1f(progressUniform,progress);gl.drawArrays(gl.TRIANGLES,0,6);
+    last=progress;canvas.dataset.progress=progress.toFixed(4);
+  }
+  function resize(){
+    if(!canvas.clientWidth)return;
+    const width=Math.min(2172,Math.max(600,Math.round(canvas.clientWidth*Math.min(devicePixelRatio||1,2))));
+    if(canvas.width!==width){canvas.width=width;canvas.height=Math.round(width/3);}
+    gl.viewport(0,0,canvas.width,canvas.height);last=-1;render(progress);
+  }
+  const ready=Promise.all([photo.decode(),timeline.decode()]).then(()=>{
+    upload();prepared=true;resize();render(progress);canvas.hidden=false;
+    canvas.parentElement.querySelector('[data-rope-fallback]')?.setAttribute('hidden','');
+    new ResizeObserver(resize).observe(canvas);
+  });
+  canvas.addEventListener('webglcontextlost',event=>{
+    event.preventDefault();canvas.hidden=true;
+    canvas.parentElement.querySelector('[data-rope-fallback]')?.removeAttribute('hidden');
+  });
+  return {ready,render,cancel(){}};
+}

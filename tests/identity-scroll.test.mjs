@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {identityScrollProgress,initIdentityScroll} from '../identity-scroll.js';
+
+function setup({width=1512,height=900,stageHeight=420}={}){
+  const frames=new Map(),listeners={},docListeners={},draws=[];let id=0,time=0,resolve,reject;
+  const media={matches:false,addEventListener(_,fn){this.change=fn;}};
+  const win={innerWidth:width,innerHeight:height,matchMedia:()=>media,addEventListener(type,fn){listeners[type]=fn;},requestAnimationFrame(fn){frames.set(++id,fn);return id;},cancelAnimationFrame(id){frames.delete(id);}};
+  function node(){const classes=new Set();return {hidden:false,dataset:{},style:{setProperty(k,v){this[k]=v;}},classList:{add(n){classes.add(n);},remove(n){classes.delete(n);},toggle(n,on){on?classes.add(n):classes.delete(n);},contains:n=>classes.has(n)},removeAttribute(){},addEventListener(){}};}
+  const home=node(),hero=node(),pin=node(),scene=node(),artwork=node(),canvas=node(),fallback=node(),steps=[node(),node(),node()];
+  let top=96,artTop=600;
+  hero.getBoundingClientRect=()=>({top,height:1537});artwork.getBoundingClientRect=()=>({top:artTop,height:200});
+  scene.getBoundingClientRect=()=>({height:stageHeight});scene.querySelectorAll=()=>steps;scene.querySelector=()=>artwork;
+  artwork.querySelector=selector=>selector==='[data-rope-canvas]'?canvas:fallback;
+  const doc={hidden:false,querySelector:()=>({getBoundingClientRect:()=>({height:80})}),addEventListener(type,fn){docListeners[type]=fn;}};
+  const ready=new Promise((yes,no)=>{resolve=yes;reject=no;});
+  const renderer={ready,render:p=>draws.push(p)};
+  const controller=initIdentityScroll(home,hero,pin,scene,renderer,{window:win,document:doc});
+  const settle=()=>{let limit=160;while(frames.size&&limit--){time+=16;const pending=[...frames.values()];frames.clear();pending.forEach(fn=>fn(time));}assert(limit>0,'Easing must settle without an endless render loop');};
+  return {win,doc,home,hero,scene,canvas,fallback,steps,media,listeners,docListeners,controller,draws,frames,resolve,reject,settle,setTop:n=>{top=n;},setArtTop:n=>{artTop=n;}};
+}
+
+test('scroll progress is bounded, reversible and completes the original knot',()=>{
+  const values=[];
+  for(let top=96;top>=-704;top-=40)values.push(identityScrollProgress({top,height:1500,viewport:900,pinned:true,distance:765,pinTop:96}));
+  assert.equal(values[0],.32);assert.equal(values.at(-1),1);
+  assert(values.every((p,i)=>p>=.32&&p<=1&&(!i||p>=values[i-1])));
+  assert(identityScrollProgress({top:-200,height:1500,viewport:900,pinned:true,distance:765,pinTop:96})<1);
+  assert.equal(identityScrollProgress({reduced:true}),1);
+});
+
+test('desktop pins only a viewport-fitting identity, scrub follows scroll and reverses with no autoplay',async()=>{
+  const s=setup();s.resolve();await Promise.resolve();s.settle();
+  assert(s.hero.classList.contains('has-scroll-knot'));assert.equal(s.draws.at(-1),.32);
+  assert.equal(s.frames.size,0);
+  s.setTop(-800);s.listeners.scroll();s.settle();assert.equal(s.draws.at(-1),1);
+  assert(s.steps[2].classList.contains('is-current'));
+  s.setTop(-200);s.listeners.scroll();s.settle();assert(s.draws.at(-1)>.32&&s.draws.at(-1)<1);
+  assert.equal(s.frames.size,0);
+});
+
+test('mobile and short screens keep native page flow and finish while the rope is visible',async()=>{
+  for(const config of [{width:390,height:740,stageHeight:850},{width:1512,height:600,stageHeight:550}]){
+    const s=setup(config);s.resolve();await Promise.resolve();s.settle();
+    assert(!s.hero.classList.contains('has-scroll-knot'));
+    s.setArtTop(80);s.listeners.scroll();s.settle();assert.equal(s.draws.at(-1),1);
+  }
+});
+
+test('leaving, hidden documents and reduced motion cancel pending animation and keep the final image available',async()=>{
+  const s=setup();s.resolve();await Promise.resolve();s.settle();
+  s.setTop(-350);s.listeners.scroll();s.controller.setActive(false);assert.equal(s.frames.size,0);
+  s.listeners.scroll();assert.equal(s.frames.size,0);
+  s.controller.setActive(true);s.settle();assert(s.draws.at(-1)>.32);
+  s.doc.hidden=true;s.docListeners.visibilitychange();assert.equal(s.frames.size,0);
+  s.doc.hidden=false;s.docListeners.visibilitychange();s.settle();
+  s.media.matches=true;s.media.change();s.settle();
+  assert.equal(s.draws.at(-1),1);assert(!s.hero.classList.contains('has-scroll-knot'));
+  assert.equal(s.scene.dataset.motionState,'static');
+});
+
+test('failed artwork preparation restores the original photograph and removes the scroll runway',async()=>{
+  const s=setup();s.fallback.hidden=true;s.reject(new Error('image unavailable'));
+  await Promise.resolve();await Promise.resolve();
+  assert.equal(s.canvas.hidden,true);assert.equal(s.fallback.hidden,false);
+  assert.equal(s.scene.dataset.motionState,'fallback');assert(!s.hero.classList.contains('has-scroll-knot'));
+});

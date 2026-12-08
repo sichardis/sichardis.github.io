@@ -1,0 +1,26 @@
+/* Native document scroll drives the existing photographic rope; no wheel interception. */
+.home-editorial .identity-hero.has-scroll-knot {
+  display:block;
+  align-content:normal;
+  position:relative;
+  min-height:0;
+  height:calc(var(--identity-pin-height) + var(--identity-scroll-distance));
+  padding-block:0;
+}
+.home-editorial .identity-hero.has-scroll-knot .identity-pin {
+  position:sticky;
+  top:var(--identity-pin-top);
+  min-height:var(--identity-pin-height);
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  padding-block:24px;
+}
+.home-editorial .identity-pin > .identity-stage { width:100%; }
+.home-editorial .identity-stage[data-motion-state="preparing"] [data-rope-fallback] { opacity:0; }
+.home-editorial .identity-stage .identity-step::before { transition-duration:350ms; }
+@media(prefers-reduced-motion:reduce){
+  .home-editorial .identity-hero.has-scroll-knot { height:auto; }
+  .home-editorial .identity-hero.has-scroll-knot .identity-pin { position:static;min-height:0; }
+  .home-editorial .identity-stage .identity-step::before { transition:none; }
+}
