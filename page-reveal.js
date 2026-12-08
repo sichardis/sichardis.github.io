@@ -23,8 +23,8 @@ export function createPageReveal(roots, getTargets, {window: win = window} = {})
         const animation = element.animate([
           {opacity: 0, transform: 'translateY(24px)'},
           {opacity: 1, transform: 'translateY(0)'},
-        ], {duration:800, delay:win.innerWidth > 800 ? targets.get(element) : 0,
-          easing:'cubic-bezier(.16, 1, .3, 1)', fill:'backwards'});
+        ], {duration:1100, delay:win.innerWidth > 800 ? targets.get(element) : 0,
+          easing:'cubic-bezier(.22, .61, .36, 1)', fill:'backwards'});
         animations.set(element, animation);
         const finished = () => { if (animations.get(element) === animation) animations.delete(element); };
         animation.finished.then(finished, finished);
@@ -68,14 +68,14 @@ export function initPageReveals(about, projects, contact, options) {
     collect(about, '.about-section-heading, .record-columns > div > section, .record-columns > section > .record-heading');
     collect(about, '.record-columns > section .record-row');
     collect(about, '.tool-columns > section > h3');
-    collect(about, '.tools-grid > .tool-card', 70, 2);
+    collect(about, '.tools-grid > .tool-card', 110, 2);
     collect(about, '.attitude-rows > article');
     collect(contact, '.contact-heading');
     contact?.querySelectorAll('.contact-form').forEach(element => targets.set(element, 100));
     return targets;
   }, options);
   const catalog = createPageReveal([projects], () => new Map(
-    [...(projects?.querySelectorAll('#work-grid > .project-card') || [])].map((element, i) => [element, (i % 3) * 80])
+    [...(projects?.querySelectorAll('#work-grid > .project-card') || [])].map((element, i) => [element, (i % 3) * 120])
   ), options);
   return {
     setRoute(page) { profile.setActive(page === 'about'); catalog.setActive(page === 'projects'); },

@@ -10,7 +10,7 @@ export function initHomeReveals(home, contact, {window: win = window} = {}) {
   collect(home, '.featured-index, .profile-portrait > .section-description', 70);
   collect(home, '#featured-grid', 100);
   collect(home, '.featured-section .section-end');
-  collect(home, '.home-capability', 0, 90);
+  collect(home, '.home-capability', 0, 140);
   collect(home, '.profile-photo-link', 60);
   collect(home, '.profile-content', 140);
   collect(contact, '.contact-heading');
@@ -36,8 +36,8 @@ export function initHomeReveals(home, contact, {window: win = window} = {}) {
         const animation = element.animate([
           {opacity: 0, transform: 'translateY(24px)'},
           {opacity: 1, transform: 'translateY(0)'},
-        ], {duration: 800, delay: win.innerWidth > 800 ? targets.get(element) : 0,
-          easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'backwards'});
+        ], {duration: 1100, delay: win.innerWidth > 800 ? targets.get(element) : 0,
+          easing: 'cubic-bezier(.22, .61, .36, 1)', fill: 'backwards'});
         animations.add(animation);
         animation.finished.then(() => animations.delete(animation), () => animations.delete(animation));
       } catch { /* Content stays visible if animation is unavailable. */ }
