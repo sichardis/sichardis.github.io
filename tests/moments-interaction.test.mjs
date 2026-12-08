@@ -53,6 +53,7 @@ test('gallery photos remain inside their columns without overlaps at mobile, tab
     const {positions,height}=layoutMomentGallery(width);
     assert.equal(positions.length,momentsData.length);
     assert(height>0);
+    assert(positions.every(p=>p.width===positions[0].width&&p.height===positions[0].height),'Every photo has the same size');
     positions.forEach((p,i)=>{
       assert(p.left>=0&&p.left+p.width<=width+.01,p.id);
       assert(p.top>=0&&p.top+p.height<=height+.01,p.id);

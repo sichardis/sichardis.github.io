@@ -48,7 +48,7 @@ export const momentsData = [
     connection:'성과를 소개할 때 수상 사실에 더해 조사와 설계, 검증을 거쳐 방향을 구체화한 과정을 함께 전달하려고 합니다.' },
 ];
 
-// Three aligned columns, with curated image sizes and staggered starting heights.
+// Equal-size landscape photos in three columns, with staggered starting heights.
 export const momentGalleryImages = [
   ['drawing-together',1050,700,1,0],
   ['chak-exhibition',1600,1200,.84,.5],
@@ -81,10 +81,9 @@ export function layoutMomentGallery(width, images=momentGalleryImages) {
   const nextTop=Array.from({length:columns},(_,i)=>columns===1||i===0?0:i===1?Math.min(112,width*.078):Math.min(48,width*.03));
   const positions=images.map((image,index)=>{
     const column=index%columns;
-    const scale=columns===1?Math.max(.92,image.scale):image.scale;
-    const photoWidth=columnWidth*scale;
+    const photoWidth=columnWidth;
     const height=photoWidth*2/3;
-    const left=column*(columnWidth+gap)+(columnWidth-photoWidth)*image.align;
+    const left=column*(columnWidth+gap);
     const top=nextTop[column];nextTop[column]=top+height+rowGap;
     return {id:image.id,left,top,width:photoWidth,height};
   });
