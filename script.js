@@ -14,6 +14,7 @@ import { initSmoothScrolling } from './smooth-scroll.js';
 import { initHomeReveals } from './home-reveal.js';
 import { initPageReveals } from './page-reveal.js';
 import { initDocumentMenus } from './document-menus.js';
+import { initProfileRecords } from './profile-records.js';
 
 initSmoothScrolling();
 
@@ -670,6 +671,7 @@ queueFeaturedIndexUpdate();
 initContactForm($('#contact-form'), contactConfig);
 initFooterContacts($('.site-footer'));
 initDocumentMenus();
+initProfileRecords();
 
 const threadScene = $('.identity-stage');
 const threadSteps = [...threadScene.querySelectorAll('.identity-step')];

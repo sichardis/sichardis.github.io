@@ -104,7 +104,7 @@
 .project-detail .detail-meta-row .detail-pdf:is(:hover,:focus-visible) { background:var(--accent); color:#fff; }
 .project-detail .detail-heading h1 { font-size: clamp(28px, 2.5vw, 40px); font-weight: 650; }
 .project-detail .detail-subtitle { color: #666; font-size: 18px; }
-.project-detail .bridge-hero > .detail-lead { max-width: 50rem; margin-bottom: calc(28 * var(--detail-unit)); color: #333; }
+.project-detail .bridge-hero > .detail-lead { max-width: none; margin-bottom: calc(28 * var(--detail-unit)); color: #333; }
 .project-detail .detail-cover { display: block; width: 100%; height: auto; max-height: none; margin: 0; object-fit: contain; border: 1px solid #eee; border-radius: 8px; }
 .project-detail .bridge-section { margin-top: calc(64 * var(--detail-unit)); padding-top: 0; }
 .project-detail .bridge-section + .bridge-section { margin-top: calc(48 * var(--detail-unit)); padding-top: calc(32 * var(--detail-unit)); border-top: 1px solid #e8e8e8; }

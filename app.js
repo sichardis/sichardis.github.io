@@ -24,7 +24,7 @@ const projects = [
     "detail": "./assets/bridge-detail.jpg",
     "pdf": "./assets/bridge.pdf",
     "role": "서비스 기획 총괄 · 팀 협업",
-    "lead": "시니어의 경험을 지원 직무에 맞게 정리하고, 커리어 프로필로 연결하는 서비스를 기획했습니다.",
+    "lead": "시니어의 경험을 지원 직무에 맞는 커리어 프로필로 연결했습니다.",
     "question": "데스크 리서치와 온라인 설문을 통해 재취업을 준비하는 시니어가 자신의 경력을 이력서와 프로필로 정리하는 데 어려움을 겪는다는 점을 확인했습니다.",
     "approach": "조사 결과를 바탕으로 기능의 우선순위를 정하고 사용자 여정 지도, 정보 구조도, 이용 흐름도를 작성했습니다. 이용자가 대화로 경험을 설명한 뒤 정리된 내용을 확인하고 수정할 수 있도록 설계했습니다.",
     "outcome": "경력 정리에는 자동화를 활용하고, 최종 표현은 이용자가 결정하는 원칙을 세웠습니다. 팀원들과 함께 제32회 커뮤니케이션디자인 국제어워드 디지털미디어디자인 부문 특별상을 받았습니다."
@@ -43,7 +43,7 @@ const projects = [
     "detail": "./assets/bluedog-detail.jpg",
     "pdf": "./assets/bluedog.pdf",
     "role": "서비스 기획 · 스토리보드 작성",
-    "lead": "은퇴견과 과천 시민을 산책·입양·돌봄으로 잇는 서비스를 기획하며, 현장 조사부터 이용 흐름 설계까지 참여했습니다.",
+    "lead": "현장 조사를 바탕으로 은퇴견과 시민을 잇는 돌봄 서비스를 기획했습니다.",
     "question": "현장 관찰과 보호자 인터뷰에서 산책 중 안전과 입양 전 준비가 중요하다는 점을 확인했습니다.",
     "approach": "은퇴견을 알아보는 순간부터 입양 신청, 체험 산책, 심사 결과 확인까지의 흐름을 정리하고 예약 조건과 예외 상황을 스토리보드에 담았습니다.",
     "outcome": "팀원들과 현장 조사부터 사용자 분석, 정보 구조와 이용 흐름까지 담은 서비스 기획서를 완성했습니다."
@@ -62,7 +62,7 @@ const projects = [
     "detail": "./assets/korail-detail.jpg",
     "pdf": "./assets/korail.pdf",
     "role": "사용성 평가 · 개선 설계",
-    "lead": "사용성 테스트에서 예약 승차권을 찾기 어려운 이유를 파악하고, 메뉴 구조를 개선한 프로토타입을 아이트래킹으로 검증했습니다.",
+    "lead": "예약 승차권 조회 구조를 개선하고, 아이트래킹으로 이용 흐름을 검증했습니다.",
     "question": "1차 사용성 테스트에서 참여자들이 예약 내역을 찾느라 여러 메뉴를 오가는 모습을 확인했습니다.",
     "approach": "개선 대상을 메뉴 구조로 바꾸고 예약 기능을 '나의 티켓'에 모으는 안을 설계했습니다. 흐름을 스토리보드로 정리한 뒤 2차 테스트와 아이트래킹으로 다시 살폈습니다.",
     "outcome": "참가자 5명의 2차 평가에서 예약 내역 확인은 평균 6.4초, 결제 화면 진입은 평균 3.6초가 걸렸습니다. 수행 시간과 탐색 경로를 분석해 개선안의 검증 결과를 보고서로 완성했습니다."
@@ -81,7 +81,7 @@ const projects = [
     "tone": "tone-green",
     "word": "착!",
     "role": "팀장 · 서비스 기획",
-    "lead": "작은 선행을 미션으로 실천하고 인증과 공감으로 나누며, 한 사람의 실천을 다음 사람의 참여로 이어갑니다.",
+    "lead": "현장 캠페인과 앱·SNS를 연결해 일상 속 선행과 기록을 이어가도록 기획했습니다.",
     "question": "선행에 관심이 있어도 무엇부터 할지 떠올리기 어렵고, 실천한 일을 꾸준히 기록하는 데도 부담이 있었습니다.",
     "approach": "팀장으로서 팀원들과 참여 흐름과 서비스 구조를 설계하고, 웹앱 시험 운영 결과를 최종 프로토타입에 반영했습니다.",
     "outcome": "기록·재방문·공감 데이터를 검토해 그룹 스티커판과 캘린더, 월간 리포트를 반영한 최종 프로토타입을 설계했습니다. 이 프로젝트는 제33회 계원예술대학교 조형예술제에서 학과 우수작으로 선정됐습니다.",
@@ -103,7 +103,7 @@ const projects = [
     "tone": "tone-coral",
     "word": "Rocket Fresh",
     "role": "요구 분석 · 화면 설계",
-    "lead": "장보기 목적에 맞는 상품과 레시피를 쉽게 찾도록 사용자 요구를 분석하고 메인페이지 개선안을 제안했습니다.",
+    "lead": "사용자 요구를 바탕으로 상품과 레시피를 찾기 쉬운 메인페이지를 제안했습니다.",
     "question": "메인페이지에서 무엇을 바꿀지보다 왜 바꿔야 하는지를 먼저 생각했습니다.",
     "approach": "사용자 요구를 분석하고 카테고리·필터·레시피 장보기의 개선 방향을 화면 설계로 구체화했습니다.",
     "outcome": "이 경험을 계기로 2학년 기획 세부전공을 선택했습니다."
@@ -122,7 +122,7 @@ const projects = [
     "tone": "tone-blue",
     "word": "Kaywon University",
     "role": "UX 리뉴얼 기획 · 화면 설계",
-    "lead": "재학생과 입시생의 정보 탐색 요구를 조사하고, 학사·입시 정보를 빠르게 찾는 메인페이지 구조를 제안했습니다.",
+    "lead": "재학생과 입시생이 학사·입시 정보를 쉽게 찾도록 메인페이지 구조를 제안했습니다.",
     "question": "웹사이트에서 필요한 정보를 찾는 경험을 더 명확하게 만들 수 있는지 살펴봤습니다.",
     "approach": "사용자별 퀵서비스와 콘텐츠 배치의 개선 방향을 화면 설계로 정리했습니다.",
     "outcome": "팀원들과 설문 결과와 대학 웹사이트 비교를 바탕으로 메인페이지 UX 리뉴얼 제안서를 완성했습니다."
@@ -414,7 +414,7 @@ const caseStudies = {
       "팀원들과 사용자 조사 결과를 페르소나, 사용자 여정 지도, 정보 구조도와 이용 흐름도에 반영해 시니어 커리어 브랜딩 서비스 기획서를 완성했습니다.",
       "대화로 경험을 정리하고 지원 직무에 맞는 프로필을 만드는 과정을 설계했습니다. 이 프로젝트로 제32회 커뮤니케이션디자인 국제어워드 디지털미디어디자인 부문 특별상을 받았습니다."
     ],
-    "lead": "시니어의 경험을 지원 직무에 맞게 정리하고, 커리어 프로필로 연결하는 서비스를 기획했습니다.",
+    "lead": "시니어의 경험을 지원 직무에 맞는 커리어 프로필로 연결했습니다.",
     "teamPhotos": [
       {
         "src": "./assets/optimized/bridge-team-1.webp?v=img-0973",
@@ -451,7 +451,7 @@ const caseStudies = {
     "period": "2026.03.11–2026.06.03",
     "role": "서비스 기획 참여",
     "type": "서비스 기획",
-    "lead": "은퇴견과 과천 시민을 산책·입양·돌봄으로 잇는 서비스를 기획하며, 현장 조사부터 이용 흐름 설계까지 참여했습니다.",
+    "lead": "현장 조사를 바탕으로 은퇴견과 시민을 잇는 돌봄 서비스를 기획했습니다.",
     "documentLabel": "기획서",
     "team": "3인",
     "tasks": "지역 환경·유사 사례 조사, 서비스 전략 수립, 사용자 세분화·페르소나 및 여정 지도 작성,\n기능 도출과 카드 소팅, 이용 시나리오 분석, 정보 구조와 서비스 이용 흐름 정리",
@@ -525,7 +525,7 @@ const caseStudies = {
     "period": "2026.03–2026.07",
     "role": "공동 기획 · 사용성 검증",
     "type": "UX 개선",
-    "lead": "사용성 테스트에서 예약 승차권을 찾기 어려운 이유를 파악하고, 메뉴 구조를 개선한 프로토타입을 아이트래킹으로 검증했습니다.",
+    "lead": "예약 승차권 조회 구조를 개선하고, 아이트래킹으로 이용 흐름을 검증했습니다.",
     "documentLabel": "보고서",
     "team": "3인",
     "tasks": "기존 이용 경로 분석, 1·2차 사용성 테스트와 아이트래킹 결과 분석, 핵심 문제와 개선 우선순위 정리,\n경쟁 서비스 벤치마킹, 기능·명칭·탐색 경로 개선안 수립, 프로토타입 평가 및 결과 보고서 작성",
@@ -600,7 +600,7 @@ const caseStudies = {
     "period": "2025.11.07–2025.12.19",
     "role": "공동 기획",
     "type": "UX 리뉴얼 제안",
-    "lead": "장보기 목적에 맞는 상품과 레시피를 쉽게 찾도록 사용자 요구를 분석하고 메인페이지 개선안을 제안했습니다.",
+    "lead": "사용자 요구를 바탕으로 상품과 레시피를 찾기 쉬운 메인페이지를 제안했습니다.",
     "documentLabel": "제안서",
     "team": "5인",
     "tasks": "사용자 설문·요구 분석, 페르소나 작성, 자사·경쟁 서비스 비교, 핵심 문제와 리뉴얼 방향 정리,\n기존·개선 정보 구조 비교, 목적별 카테고리·필터와 레시피 장보기 기능 제안",
@@ -679,7 +679,7 @@ const caseStudies = {
     "period": "2025.09–2025.12",
     "role": "설문 설계 · 결과 해석",
     "type": "UX 리뉴얼 제안",
-    "lead": "재학생과 입시생의 정보 탐색 요구를 조사하고, 학사·입시 정보를 빠르게 찾는 메인페이지 구조를 제안했습니다.",
+    "lead": "재학생과 입시생이 학사·입시 정보를 쉽게 찾도록 메인페이지 구조를 제안했습니다.",
     "documentLabel": "제안서",
     "team": "4인",
     "tasks": "사용자 설문 설계·결과 해석, 대학 웹사이트 비교 분석, 주·부 사용자 요구 정리,\n정보 접근성 문제 정의, 사용자별 퀵서비스·콘텐츠 개선 방향 수립",
@@ -755,7 +755,7 @@ const caseStudies = {
     "period": "2026.05.27–2026.06.09",
     "role": "화면설계서 작성",
     "type": "모바일 화면설계",
-    "lead": "입양 신청과 산책 예약에서 필요한 입력 항목, 버튼 활성화 조건, 확인 팝업과 결과별 이동을 화면설계서에 정리했습니다.",
+    "lead": "입양 신청과 산책 예약의 입력 조건부터 결과별 이동까지 정의했습니다.",
     "documentLabel": "화면설계서",
     "team": "1인 작성",
     "tasks": "메뉴 정보 구조·서비스 플로우 정리, 모바일 공통 UI·번호 체계 정의, 화면별 서비스 정책 작성, 입양 신청 입력·활성화 조건 정의, 예약 선택·확인 팝업 작성, 커뮤니티·마이페이지·게임 상태 정리",
@@ -931,7 +931,7 @@ const caseStudies = {
     "period": "2025.11.14–2025.11.28 · v0.5",
     "role": "화면설계서 공동 작성",
     "type": "반응형 화면설계",
-    "lead": "PC·태블릿·모바일에서 검색과 필터, 상품 정렬, 레시피 재료 선택과 장바구니 담기가 어떻게 동작하는지 정의했습니다.",
+    "lead": "기기별 검색·필터·레시피 탐색과 장바구니 이용 흐름을 정의했습니다.",
     "documentLabel": "화면설계서",
     "team": "5인 작성",
     "tasks": "공통 UI·제스처 표기 정의, 화면 ID·경로·요소 번호 작성, PC·태블릿·모바일 레이아웃 대응, 검색·카테고리·필터 동작 정의, 상품 정렬·더 보기·담기 작성, 레시피 재료 선택·장바구니 연결 정의",
@@ -1102,7 +1102,7 @@ const caseStudies = {
     "period": "2025.10.13–2025.10.23 · v0.4",
     "role": "화면설계서 공동 작성",
     "type": "반응형 화면설계",
-    "lead": "입학생·재학생·교직원별 퀵서비스와 즐겨찾기, 메뉴와 캘린더의 동작을 PC·모바일·태블릿 화면별로 정리했습니다.",
+    "lead": "이용자별 퀵서비스와 메뉴·캘린더의 동작을 기기별로 정의했습니다.",
     "documentLabel": "화면설계서",
     "team": "4인 작성",
     "tasks": "AS-IS·TO-BE 정보 구조 정리, 공통 UI·해상도·제스처 정의, 기기별 화면 ID·설명 작성, GNB·보조 패널 열기·닫기 정의, 사용자별 퀵서비스·즐겨찾기 작성, 공지·캘린더·작품의 조작·이동 정의",
@@ -1288,7 +1288,7 @@ const caseStudies = {
     "role": "팀장 · 서비스 기획 총괄",
     "team": "6인",
     "documentLabel": "기획서",
-    "lead": "현장 캠페인·앱·SNS를 연결해 작은 배려를 시작하고, 경험을 기록·공감하며 다음 실천으로 이어가도록 기획한 프로젝트입니다.",
+    "lead": "현장 캠페인과 앱·SNS를 연결해 일상 속 선행과 기록을 이어가도록 기획했습니다.",
     "tasks": "서비스 기획 총괄, 화면설계서 작성, 발표 PPT 제작, 공동 아이디어 제안·사용성 검증",
     "goal": "작은 선행을 부담 없이 시작하고, 기록과 공감으로 이어가도록 돕고자 했습니다.",
     "background": [
@@ -1445,7 +1445,7 @@ const caseStudies = {
     "role": "화면설계서 공동 작성",
     "team": "2인 공동 작성",
     "documentLabel": "화면설계서",
-    "lead": "미션 선택부터 감정·사진 기록, 그룹 참여와 기록 회고까지 앱의 이용 흐름을 구체화했습니다. 공동 문서에는 소개 웹의 콘텐츠 구성과 체험·자료 연결도 함께 담았습니다.",
+    "lead": "앱의 선행 기록·그룹 참여 흐름과 소개 웹의 콘텐츠 구성을 정의했습니다.",
     "tasks": "앱 정보 구조·이용 흐름 검토, 앱 진입·공동 착 스토리보드 작성, 감정·메모·사진 기록 정책 정의, 그룹 생성·검색·진행 상태 정의, 피드 필터·달력·리포트·설정 화면 작성",
     "goal": "사용자가 누르고 입력한 뒤 어떤 화면과 상태를 만나게 되는지 전달하고자 했습니다.",
     "background": [
@@ -2915,6 +2915,145 @@ function initDocumentMenus(doc = document) {
 return {initDocumentMenus};
 })();
 
+// profile-records.js
+__modules["profile-records.js"] = (() => {
+// Descriptions draw on the confirmed résumé, project records and existing photos.
+// Activities without a supplied photo deliberately have no substitute image.
+const profileRecords = {
+  'award-dalant': {
+    image:'./assets/optimized/moments/chak-dalant-award.webp',
+    alt:'2026 달란트 창업경진대회 장려상 수상 기념사진',
+    description:'선행 캠페인 서비스 ‘착!’으로 장려상을 수상했습니다. 서비스 기획을 총괄하고 화면설계서와 발표자료를 작성하며 아이디어를 구체화했습니다.',
+    skills:['서비스 기획','화면 설계','발표자료 구성'], project:'chak',
+  },
+  'award-exhibition': {
+    image:'./assets/optimized/moments/chak-exhibition.webp',
+    alt:'서비스 소개와 체험 화면을 배치한 착! 졸업전시 부스',
+    description:'졸업 프로젝트 ‘착!’이 학과 우수작으로 선정되었습니다. 팀원들과 서비스 소개와 체험 화면, 안내물을 전시 부스에 담았습니다.',
+    skills:['기획 의도 전달','체험 흐름 구성','팀 협업'], project:'chak',
+  },
+  'award-bridge': {
+    image:'./assets/optimized/bridge-team-3.webp',
+    alt:'브릿지 팀이 받은 커뮤니케이션디자인 국제어워드 특별상 상장',
+    description:'시니어 커리어 브랜딩 서비스 ‘브릿지’로 특별상을 수상했습니다. 사용자 조사부터 서비스 구조와 이용 흐름까지 팀원들과 함께 정리했습니다.',
+    skills:['사용자 조사','서비스 구조 설계','기획 내용 전달'], project:'bridge',
+  },
+  'activity-admissions': {
+    description:'계원예술대학교 디지털미디어디자인과 수시 2차 면접에 스태프로 참여했습니다.',
+    skills:['행사 운영 지원','현장 협업'],
+  },
+  'activity-chak': {
+    image:'./assets/optimized/chak-team-1.webp',
+    alt:'화이트보드에 화면을 그리며 논의하는 착! 팀',
+    description:'서비스 기획을 총괄하고 화면설계서와 발표자료를 작성했습니다. 팀 역할과 일정을 조율하며, 아이디어 제안과 사용성 검증은 팀원들과 함께 진행했습니다.',
+    skills:['기획 총괄','팀 역할·일정 조율','사용성 검증'], project:'chak',
+  },
+  'activity-exhibition': {
+    image:'./assets/optimized/moments/exhibition-vinyl-team.webp',
+    alt:'졸업전시 준비 중 시트지 부착 작업을 함께하는 전시팀',
+    description:'졸업준비위원회 전시팀에서 전시 배치와 준비·운영을 지원했습니다. 시트지 부착 작업을 함께하며 전시 공간을 완성해 갔습니다.',
+    skills:['공간 배치','작업 분담','현장 협업'],
+  },
+  'activity-esg': {
+    description:'환경 실천 카드뉴스를 기획·제작하고, 환경실천·의왕로컬팀의 운영을 맡았습니다.',
+    skills:['콘텐츠 기획','카드뉴스 제작','팀 운영'],
+  },
+  'activity-club': {
+    description:'기획동아리 카드뉴스팀의 팀장으로 주제와 구성을 기획하고 제작 과정을 조율했습니다.',
+    skills:['주제 선정','콘텐츠 구성','제작 과정 조율'],
+  },
+  'activity-mentoring': {
+    description:'신입생 학과 생활 멘토링에 멘토로 참여했습니다.',
+    skills:['상대방의 관점에서 설명하기','소통'],
+  },
+  'activity-ot': {
+    image:'./assets/optimized/moments/freshman-orientation.webp',
+    alt:'신입생 OT 스태프로 무대에서 프로그램을 안내하는 모습',
+    description:'신입생 OT 스태프로 참여해 무대에서 프로그램을 안내했습니다. 처음 듣는 사람의 입장에서 전달할 내용을 정리하는 경험이었습니다.',
+    skills:['프로그램 안내','상황에 맞는 전달','행사 운영 지원'],
+  },
+  'activity-festival': {
+    description:'계원예술대학교 축제에서 학과 부스 스태프로 참여했습니다.',
+    skills:['부스 운영 지원','팀 협업'],
+  },
+};
+
+function createProfileRecordController(root, toggle, panel, doc = document, onOpen = () => {}) {
+  let pinned = false, dismissed = false;
+  const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+  const setOpen = open => {
+    if (open) onOpen();
+    root.dataset.recordOpen = String(open);
+    toggle.setAttribute('aria-expanded', String(open));
+    panel.setAttribute('aria-hidden', String(!open));
+    panel.inert = !open;
+  };
+  const close = () => { pinned = false; setOpen(false); };
+  setOpen(false);
+  toggle.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'touch' && !dismissed) setOpen(true);
+  });
+  root.addEventListener('pointerleave', () => {
+    dismissed = false;
+    if (!pinned && !root.contains(doc.activeElement)) setOpen(false);
+  });
+  toggle.addEventListener('focus', () => { if (!dismissed) setOpen(true); });
+  root.addEventListener('focusout', event => {
+    if (!root.contains(event.relatedTarget)) { dismissed = false; if (!pinned) setOpen(false); }
+  });
+  toggle.addEventListener('click', () => {
+    if (pinned && isOpen()) { dismissed = true; close(); }
+    else { dismissed = false; pinned = true; setOpen(true); }
+  });
+  root.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !isOpen()) return;
+    event.preventDefault();
+    dismissed = true;
+    close();
+    toggle.focus({preventScroll:true});
+  });
+  return {close, contains:target => root.contains(target)};
+}
+
+function initProfileRecords(doc = document, win = window) {
+  const controllers = [];
+  const escape = value => String(value).replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
+  doc.querySelectorAll('[data-profile-record]').forEach(root => {
+    const id = root.dataset.profileRecord, record = profileRecords[id];
+    const dd = root.querySelector('dd');
+    if (!record || !dd || root.querySelector('.profile-record-toggle')) return;
+    const title = [...dd.childNodes].filter(node => node.nodeName !== 'SMALL')
+      .map(node => node.textContent.trim()).filter(Boolean).join(' ');
+    const summary = doc.createElement('div'); summary.className = 'profile-record-summary';
+    const copy = doc.createElement('div'); copy.className = 'profile-record-title';
+    while (dd.firstChild) copy.append(dd.firstChild);
+    const toggle = doc.createElement('button');
+    toggle.type = 'button'; toggle.className = 'profile-record-toggle';
+    toggle.setAttribute('aria-label', `${title} 상세 내용`);
+    toggle.setAttribute('aria-controls', `profile-record-${id}`);
+    toggle.innerHTML = '<span aria-hidden="true"></span>';
+    summary.append(copy, toggle);
+    const panel = doc.createElement('div');
+    panel.id = `profile-record-${id}`; panel.className = 'profile-record-panel';
+    panel.setAttribute('role','region'); panel.setAttribute('aria-label',`${title} 상세 내용`);
+    panel.innerHTML = `<div class="profile-record-clip"><div class="profile-record-card">${record.image ? `<img src="${escape(record.image)}" alt="${escape(record.alt)}" width="900" height="600" loading="lazy" decoding="async">` : ''}<div class="profile-record-copy"><p>${escape(record.description)}</p><h4>여기에서 엮은 매듭</h4><ul>${record.skills.map(skill=>`<li>${escape(skill)}</li>`).join('')}</ul>${record.project ? `<a href="#/project/${escape(record.project)}">프로젝트 풀어보기 <span aria-hidden="true">↗</span></a>` : ''}</div></div></div>`;
+    dd.append(summary, panel);
+    const controller = createProfileRecordController(root,toggle,panel,doc,() => {
+      controllers.forEach(other => { if (other !== controller) other.close(); });
+    });
+    controllers.push(controller);
+  });
+  const closeAll = () => controllers.forEach(controller => controller.close());
+  doc.addEventListener('pointerdown', event => controllers.forEach(controller => {
+    if (!controller.contains(event.target)) controller.close();
+  }));
+  win.addEventListener('hashchange', closeAll);
+  return {closeAll};
+}
+
+return {profileRecords, createProfileRecordController, initProfileRecords};
+})();
+
 // script.js
 __modules["script.js"] = (() => {
 const { projects: sourceProjects, featuredIds } = __modules["data.js"];
@@ -2933,6 +3072,7 @@ const { initSmoothScrolling } = __modules["smooth-scroll.js"];
 const { initHomeReveals } = __modules["home-reveal.js"];
 const { initPageReveals } = __modules["page-reveal.js"];
 const { initDocumentMenus } = __modules["document-menus.js"];
+const { initProfileRecords } = __modules["profile-records.js"];
 initSmoothScrolling();
 
 const pdfProjectNames = {
@@ -3588,6 +3728,7 @@ queueFeaturedIndexUpdate();
 initContactForm($('#contact-form'), contactConfig);
 initFooterContacts($('.site-footer'));
 initDocumentMenus();
+initProfileRecords();
 
 const threadScene = $('.identity-stage');
 const threadSteps = [...threadScene.querySelectorAll('.identity-step')];

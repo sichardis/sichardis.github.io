@@ -1,0 +1,41 @@
+/* Evidence stays underneath its own record, preserving the résumé columns. */
+[data-profile-record] > dd { min-width: 0; }
+.profile-record-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.profile-record-title { min-width: 0; flex: 1; }
+[data-page="about"] .profile-record-toggle {
+  flex: 0 0 36px; display: grid; place-items: center; width: 36px; height: 36px;
+  min-width: 36px; min-height: 36px; margin: -4px -10px 0 0; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--accent);
+  cursor: pointer; translate: none; box-shadow: none;
+}
+.profile-record-toggle > span { width: 10px; height: 10px; border-radius: 50%; background: currentColor; transition: transform 220ms ease, box-shadow 220ms ease; }
+[data-page="about"] .profile-record-toggle:is(:hover,:focus-visible) { background: transparent; color: var(--accent); translate: none; }
+.profile-record-toggle:is(:hover,:focus-visible) > span,
+[data-record-open="true"] .profile-record-toggle > span { transform: scale(1.15); box-shadow: 0 0 0 6px #f98d2214; }
+.profile-record-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.profile-record-panel { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows 360ms cubic-bezier(.22,1,.36,1), opacity 240ms ease, visibility 0s 360ms; }
+.profile-record-clip { min-height: 0; overflow: hidden; }
+[data-record-open="true"] .profile-record-panel { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition-delay: 0s; }
+.profile-record-card { overflow: hidden; margin-top: 18px; border: 1px solid #f98d2226; border-radius: var(--box-radius, 8px); background: #fffaf5; }
+.profile-record-card > img { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: contain; background: #fff; }
+.profile-record-copy { padding: 22px; }
+.profile-record-copy > p { margin: 0; color: #555; font-size: 15px; line-height: 1.8; word-break: keep-all; overflow-wrap: anywhere; }
+.profile-record-copy > h4 { margin: 20px 0 10px; color: #333; font-size: 14px; font-weight: 600; line-height: 1.6; }
+.profile-record-copy > ul { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 0; margin: 0; list-style: none; }
+.profile-record-copy > ul > li { color: var(--accent); font-size: 14px; line-height: 1.7; }
+.profile-record-copy > a { display: inline-flex; align-items: center; gap: 12px; margin-top: 20px; padding-bottom: 3px; color: #333; font-size: 14px; line-height: 1.5; border-bottom: 1px solid #ddd0c2; }
+.profile-record-copy > a:is(:hover,:focus-visible) { color: var(--accent); border-color: var(--accent); }
+@media (min-width: 1100px) {
+  .profile-record-copy { padding: calc(22 * var(--desktop-unit)); }
+  .profile-record-copy > p { font-size: calc(15 * var(--desktop-unit)); }
+  .profile-record-copy > h4, .profile-record-copy > ul > li, .profile-record-copy > a { font-size: calc(14 * var(--desktop-unit)); }
+}
+@media (max-width: 680px) {
+  [data-profile-record] { grid-template-columns: 1fr; gap: 7px; }
+  [data-page="about"] .profile-record-toggle { flex-basis: 44px; width: 44px; height: 44px; min-height: 44px; margin-top: -8px; }
+  .profile-record-copy { padding: 18px; }
+  .profile-record-copy > p { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-record-panel, .profile-record-toggle > span { transition: none; }
+}
