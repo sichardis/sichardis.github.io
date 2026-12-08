@@ -1,0 +1,95 @@
+/* Shared panel rhythm for planning projects and screen-design documents. */
+.project-detail {
+  --panel-padding: calc(24 * var(--detail-unit));
+  --panel-copy-gap: calc(16 * var(--detail-unit));
+  --panel-action-gap: calc(24 * var(--detail-unit));
+}
+
+/* The disclosure owns its padding; nested media and paragraphs add no offsets. */
+#content .project-detail .chak-details-body {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--panel-copy-gap);
+  padding: var(--panel-padding);
+}
+.project-detail .chak-case-story .chak-details-body > :is(p, ul, ol, .chak-user-grid) {
+  margin: 0;
+}
+.project-detail .chak-case-story .chak-details-body > :is(p, ul, ol) {
+  padding-block: 0;
+  border: 0;
+}
+.project-detail .chak-case-story .chak-details-body > p { padding-inline: 0; }
+.project-detail .chak-case-story .chak-details-body > :is(ul, ol) {
+  padding-inline: calc(22 * var(--detail-unit)) 0;
+}
+.project-detail .chak-case-story .chak-details-body > :is(button, a) {
+  align-self: flex-start;
+  flex: 0 0 auto;
+  margin: calc(var(--panel-action-gap) - var(--panel-copy-gap)) 0 0;
+}
+.project-detail .chak-case-story .chak-details-body .chak-user-grid article > p { margin: 0; }
+.project-detail .chak-case-story .chak-details-body .chak-user-grid article > h3 {
+  margin: calc(8 * var(--detail-unit)) 0 calc(12 * var(--detail-unit));
+}
+
+/* Text starts at the media's top edge; its action rests on the bottom edge. */
+.project-detail .chak-case-story .chak-details-body .chak-campaign {
+  margin: 0;
+  align-items: stretch;
+}
+.project-detail .chak-campaign > img { display: block; align-self: start; }
+.project-detail :is(.chak-campaign > figcaption, .experience-copy) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: stretch;
+  min-width: 0;
+}
+.project-detail .chak-campaign > figcaption > strong {
+  display: block;
+  margin: 0;
+  line-height: 1.6;
+}
+.project-detail .chak-case-story .chak-campaign > figcaption > p {
+  margin: calc(12 * var(--detail-unit)) 0 var(--panel-action-gap);
+}
+.project-detail .chak-campaign > figcaption > .chak-evidence-link,
+.project-detail .experience-copy > .experience-link {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  margin-top: auto;
+}
+.project-detail .experience-card { padding: var(--panel-padding); gap: calc(28 * var(--detail-unit)); }
+.project-detail .experience-copy { padding: 0; }
+.project-detail .experience-copy > h3 { margin: 0; }
+.project-detail .experience-copy > p { margin: calc(12 * var(--detail-unit)) 0 var(--panel-action-gap); }
+
+/* Text-only callouts use one copy rhythm and a clearly separated action. */
+.project-detail :is(.project-video-card, .detail-download-row, .chak-experience-callout) {
+  padding: var(--panel-padding);
+}
+.project-detail .project-video-card { display: flex; flex-direction: column; align-items: flex-start; }
+.project-detail .project-video-card > h3 { margin: 0; }
+.project-detail .project-video-card > p { margin: calc(12 * var(--detail-unit)) 0 0; padding: 0; border: 0; }
+.project-detail .bridge-section :is(.project-video-card, .experience-copy) > p { padding: 0; border: 0; }
+.project-detail .project-video-card > .project-video-link { margin-top: var(--panel-action-gap); }
+.project-detail .chak-case-story .chak-experience-callout {
+  padding: var(--panel-padding);
+  align-items: flex-start;
+  gap: var(--panel-action-gap);
+}
+.project-detail .chak-case-story .chak-experience-callout h3 { margin: 0; }
+.project-detail .chak-case-story .chak-experience-callout p { margin: calc(12 * var(--detail-unit)) 0 0; }
+.project-detail .chak-experience-callout > .experience-link { align-self: flex-end; flex-shrink: 0; }
+
+@media (max-width: 1050px) {
+  .project-detail .chak-case-story .chak-details-body .chak-campaign { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .project-detail .chak-campaign > figcaption > .chak-evidence-link,
+  .project-detail .experience-copy > .experience-link { margin-top: 0; }
+}
+@media (max-width: 700px) {
+  .project-detail { --panel-padding: 20px; --panel-copy-gap: 16px; --panel-action-gap: 24px; }
+  .project-detail .chak-experience-callout > .experience-link { align-self: flex-start; }
+}
