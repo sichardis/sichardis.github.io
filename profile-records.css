@@ -13,11 +13,11 @@
 .profile-record-toggle:is(:hover,:focus-visible) > span,
 [data-record-open="true"] .profile-record-toggle > span { transform: scale(1.15); box-shadow: 0 0 0 6px #f98d2214; }
 .profile-record-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.profile-record-panel { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows 360ms cubic-bezier(.22,1,.36,1), opacity 240ms ease, visibility 0s 360ms; }
+.profile-record-panel { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows 480ms cubic-bezier(.25,.1,.25,1), opacity 320ms ease, visibility 0s 480ms; }
 .profile-record-clip { min-height: 0; overflow: hidden; }
 [data-record-open="true"] .profile-record-panel { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition-delay: 0s; }
 .profile-record-card { overflow: hidden; margin-top: 18px; border: 1px solid #f98d2226; border-radius: var(--box-radius, 8px); background: #fffaf5; }
-.profile-record-card > img { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: contain; background: #fff; }
+.profile-record-card > img { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; object-position: center; background: #fff; }
 .profile-record-copy { padding: 22px; }
 .profile-record-copy > p { margin: 0; color: #555; font-size: 15px; line-height: 1.8; word-break: keep-all; overflow-wrap: anywhere; }
 .profile-record-copy > h4 { margin: 20px 0 10px; color: #333; font-size: 14px; font-weight: 600; line-height: 1.6; }
