@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {access, stat} from 'node:fs/promises';
-import {momentsData, prepareMomentImages} from '../moments.js';
+import {momentsData, prepareMomentImages, revealMomentPhotos} from '../moments.js';
 
 const deferred = () => {
   let resolve, reject;
@@ -46,4 +46,17 @@ test('every story has a thumbnail and an original, with a lighter initial galler
   }
   assert.equal(new Set(momentsData.map(item => item.id)).size, momentsData.length);
   assert(thumbnailBytes < originalBytes * .15);
+});
+
+
+test('knot photos reveal in visual left-to-right order within a short total duration', () => {
+  const calls=[];
+  const make=(id,left)=>({getBoundingClientRect:()=>({left,top:0}),animate(frames,options){calls.push({id,frames,options});return {finished:Promise.resolve()};}});
+  const buttons=[make('right',800),make('left',20),make('crossing',400)];
+  assert.equal(revealMomentPhotos(buttons).length,3);
+  assert.deepEqual(calls.map(call=>call.id),['left','crossing','right']);
+  assert.deepEqual(calls.map(call=>call.options.delay),[0,22,44]);
+  assert(calls.every(call=>call.options.fill==='backwards'));
+  assert(340+(momentsData.length-1)*22<750);
+  calls.length=0;assert.deepEqual(revealMomentPhotos(buttons,{reduced:true}),[]);assert.equal(calls.length,0);
 });

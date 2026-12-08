@@ -2421,6 +2421,17 @@ async function prepareMomentImages(images) {
   if (results.some(result => result.status === 'rejected')) throw new Error('Photo preparation failed');
 }
 
+// Reveal from the visual left edge, including the crossed strands of the knot.
+function revealMomentPhotos(buttons, {reduced = false} = {}) {
+  if (reduced || buttons.some(button => typeof button.animate !== 'function')) return [];
+  return buttons.map(button => ({button, bounds:button.getBoundingClientRect()}))
+    .sort((a,b) => a.bounds.left - b.bounds.left || a.bounds.top - b.bounds.top)
+    .map(({button}, index) => button.animate([
+      {opacity:0, translate:'-12px 8px', scale:'.96'},
+      {opacity:.55, translate:'0px 0px', scale:'1'},
+    ], {duration:340, delay:index * 22, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards'}));
+}
+
 function initMoments(root) {
   const $ = selector => root.querySelector(selector);
   const photos = $('.moments-photos');
@@ -2460,6 +2471,7 @@ function initMoments(root) {
       await prepareMomentImages(thumbnails);
       root.dataset.photosState = 'ready';
       photos.inert = false;
+      if (!root.hidden && !currentId) showOverview();
     } catch {
       root.dataset.photosState = 'error';
       loadingText.textContent = '사진을 불러오지 못했어요.';
@@ -2470,6 +2482,22 @@ function initMoments(root) {
   retry.addEventListener('click', () => preparePhotos(true));
   preparePhotos();
 
+  function showOverview() {
+    if (root.hidden || currentId || root.dataset.photosState !== 'ready') return;
+    cancelAnimationFrame(frame);
+    retieAnimations.forEach(animation => animation.cancel());
+    root.classList.add('is-retying');
+    const version = selectionVersion;
+    frame = requestAnimationFrame(() => {
+      if (version !== selectionVersion || currentId || root.hidden) return;
+      retieAnimations = revealMomentPhotos(buttons, {reduced:reduceMotion.matches});
+      Promise.allSettled(retieAnimations.map(animation => animation.finished)).then(() => {
+        if (version !== selectionVersion) return;
+        retieAnimations = [];
+        root.classList.remove('is-retying');
+      });
+    });
+  }
   function cancelFlight() {
     retieAnimations.forEach(animation => animation.cancel());
     retieAnimations = [];
@@ -2501,13 +2529,11 @@ function initMoments(root) {
     if (nextId === currentId && root.dataset.initialized) return;
     root.dataset.initialized = 'true';
     const wasReading = Boolean(currentId);
-    const returnOrigins = wasReading && !item ? buttons.map(button => button.getBoundingClientRect()) : null;
     const source = pendingSource ?? (wasReading ? hero.getBoundingClientRect() : null);
     pendingSource = null;
     cancelFlight();
     currentId = nextId;
     const version = ++selectionVersion;
-    if (returnOrigins) root.classList.add('is-retying');
     root.classList.toggle('is-reading', Boolean(item));
     $('.moments-intro').hidden = Boolean(item);
     $('.moments-toolbar').hidden = !item;
@@ -2549,27 +2575,7 @@ function initMoments(root) {
     } else {
       photos.scrollLeft = 0;
       $('[data-moments-status]').textContent = '사진들이 다시 경험의 매듭으로 모였습니다.';
-      if (returnOrigins && !reduceMotion.matches) {
-        // All photos finish together. No separate selected-photo flight can arrive late.
-        frame = requestAnimationFrame(() => {
-          if (version !== selectionVersion) return;
-          retieAnimations = buttons.map((button, index) => {
-            const end = button.getBoundingClientRect(), start = returnOrigins[index];
-            const dx = start.left + start.width / 2 - end.left - end.width / 2;
-            const dy = start.top + start.height / 2 - end.top - end.height / 2;
-            return button.animate([
-              {translate:`${dx}px ${dy}px`, scale:String(start.width / end.width)},
-              {translate:`${-dx * .012}px ${-dy * .012}px`, scale:'1.025', offset:.84},
-              {translate:'0px 0px', scale:'1'},
-            ], {duration:1100, easing:'cubic-bezier(.22,1,.36,1)'});
-          });
-          Promise.allSettled(retieAnimations.map(animation => animation.finished)).then(() => {
-            if (version !== selectionVersion) return;
-            retieAnimations = [];
-            root.classList.remove('is-retying');
-          });
-        });
-      } else root.classList.remove('is-retying');
+      showOverview();
     }
   }
   root.addEventListener('click',event => {
@@ -2596,10 +2602,11 @@ function initMoments(root) {
     }
   });
   window.addEventListener('resize',cancelFlight);
-  return {setRoute,leave:cancelFlight};
+  reduceMotion.addEventListener('change', cancelFlight);
+  return {setRoute,leave() { cancelFlight(); delete root.dataset.initialized; }};
 }
 
-return {momentsData, prepareMomentImages, initMoments};
+return {momentsData, prepareMomentImages, revealMomentPhotos, initMoments};
 })();
 
 // smooth-scroll.js
