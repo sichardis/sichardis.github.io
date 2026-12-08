@@ -2431,7 +2431,7 @@ function layoutMomentGallery(width, images=momentGalleryImages) {
   if (!(width>0)) return {height:0,positions:[]};
   const columns=width<560?1:width<1000?2:3;
   const gap=Math.min(56,Math.max(24,width*.03));
-  const rowGap=Math.min(80,Math.max(36,width*.05));
+  const rowGap=Math.min(140,Math.max(80,width*.075));
   const columnWidth=(width-gap*(columns-1))/columns;
   const nextTop=Array.from({length:columns},(_,i)=>columns===1||i===0?0:i===1?Math.min(112,width*.078):Math.min(48,width*.03));
   const positions=images.map((image,index)=>{
@@ -2443,6 +2443,45 @@ function layoutMomentGallery(width, images=momentGalleryImages) {
     return {id:image.id,left,top,width:photoWidth,height};
   });
   return {positions,height:Math.max(...nextTop)-rowGap};
+}
+
+// A single thread crosses behind the photographs, alternating direction by row.
+function momentThreadSegments(width,positions) {
+  if(!positions.length)return [];
+  const columns=width<560?1:width<1000?2:3;
+  const rows=[];
+  for(let i=0;i<positions.length;i+=columns){
+    const row=positions.slice(i,i+columns);
+    rows.push((i/columns)%2?row.reverse():row);
+  }
+  const ordered=rows.flat();
+  const center=p=>({x:p.left+p.width/2,y:p.top+p.height/2});
+  return ordered.slice(1).map((to,i)=>{
+    const from=ordered[i],a=center(from),b=center(to);
+    const turn=Math.abs(a.x-b.x)<1;
+    const edge=a.x>width/2?width-4:4;
+    const bend=(b.x-a.x)*.52;
+    const middle=(from.top+from.height+to.top)/2;
+    const gap=Math.max(0,to.top-from.top-from.height);
+    const loopX=Math.min(58,from.width*.17),loopY=Math.min(66,gap*.64);
+    const d=turn
+      ?`M ${a.x} ${a.y} C ${edge} ${a.y}, ${edge} ${middle-loopY}, ${a.x} ${middle} C ${a.x-loopX} ${middle-loopY}, ${a.x-loopX} ${middle+loopY}, ${a.x} ${middle} C ${a.x+loopX} ${middle-loopY}, ${a.x+loopX} ${middle+loopY}, ${a.x} ${middle} C ${edge} ${middle+loopY}, ${edge} ${b.y}, ${b.x} ${b.y}`
+      :`M ${a.x} ${a.y} C ${a.x+bend} ${a.y}, ${b.x-bend} ${b.y}, ${b.x} ${b.y}`;
+    return {from:from.id,to:to.id,d,top:Math.min(a.y,b.y),bottom:Math.max(a.y,b.y),turn};
+  });
+}
+
+// Unfold from the selected photograph's horizontal seam, without stretching photos.
+function unfoldMomentReader(reader,source,{reduced=false,reverse=false}={}) {
+  if(reduced||typeof reader.animate!=='function')return null;
+  const rect=reader.getBoundingClientRect();
+  const seam=source&&rect.height?Math.max(18,Math.min(82,(source.top+source.height/2-rect.top)/rect.height*100)):50;
+  reader.style.setProperty?.('--moment-seam',`${seam}%`);
+  const folded={clipPath:`inset(${seam}% 0 ${100-seam}% 0 round 12px)`,opacity:.65};
+  const open={clipPath:'inset(0% 0 0% 0 round 12px)',opacity:1};
+  return reader.animate(reverse?[open,folded]:[folded,open],{
+    duration:reverse?360:620,easing:'cubic-bezier(.22,1,.36,1)',fill:'both',
+  });
 }
 
 async function prepareMomentImages(images) {
@@ -2483,12 +2522,13 @@ function expandMomentImage(image,source,{reduced=false,reverse=false}={}) {
 function initMoments(root) {
   const $=selector=>root.querySelector(selector);
   const photos=$('.moments-photos'),stage=$('.moments-stage');
+  const thread=$('.moments-thread'),strands=[...root.querySelectorAll('.moments-reader-strand')];
   const reader=$('.moments-reader'),readerBody=$('.moments-reader-body');
   const figure=$('.moments-selected'),hero=figure.querySelector('img');
   const story=$('.moments-story');
   const status=$('[data-moments-status]'),loadingText=$('[data-moments-loading-text]'),retry=$('[data-moments-retry]');
   const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
-  let currentId=null,version=0,frame=0,animations=[],returnId=null;
+  let currentId=null,version=0,frame=0,animations=[],returnId=null,threadFrame=0,threadParts=[],threadWidth=0;
   const route=id=>id?`#/moments/${id}`:'#/moments';
   const records=momentGalleryImages.map(image=>momentsData.find(item=>item.id===image.id));
   root.dataset.photosState='loading';photos.inert=true;
@@ -2503,11 +2543,30 @@ function initMoments(root) {
     const layout=layoutMomentGallery(photos.clientWidth);
     if(!layout.positions.length)return;
     stage.style.height=`${layout.height}px`;
+    if(thread&&threadWidth!==photos.clientWidth){
+      threadWidth=photos.clientWidth;
+      thread.setAttribute('viewBox',`0 0 ${threadWidth} ${layout.height}`);
+      const segments=momentThreadSegments(threadWidth,layout.positions);
+      thread.innerHTML=segments.map(segment=>`<g class="moment-thread-part" data-from="${segment.from}" data-to="${segment.to}"><path class="moment-thread-halo" d="${segment.d}" pathLength="1"/><path class="moment-thread-line" d="${segment.d}" pathLength="1"/></g>`).join('');
+      threadParts=[...thread.querySelectorAll('.moment-thread-part')].map((element,index)=>({element,...segments[index],progress:0}));
+      updateThread();
+    }
     layout.positions.forEach((position,index)=>{
       const button=buttons[index];
       for(const key of ['left','top','width','height'])button.style[key]=`${position[key]}px`;
     });
   }
+  function updateThread() {
+    threadFrame=0;
+    if(!thread||root.hidden)return;
+    const top=stage.getBoundingClientRect().top;
+    for(const part of threadParts){
+      const next=reduceMotion.matches?1:Math.max(0,Math.min(1,(window.innerHeight*.88-top-part.top)/Math.max(120,part.bottom-part.top)));
+      part.progress=Math.max(part.progress,next);
+      part.element.style.setProperty('--thread-progress',part.progress);
+    }
+  }
+  function queueThread(){if(!threadFrame)threadFrame=requestAnimationFrame(updateThread);}
   function cancelMotion() {
     cancelAnimationFrame(frame);
     animations.forEach(animation=>animation.cancel());animations=[];
@@ -2518,10 +2577,11 @@ function initMoments(root) {
   }
   function markSelection(id) {
     buttons.forEach(button=>button.classList.toggle('is-selected',button.dataset.moment===id));
+    threadParts.forEach(part=>part.element.classList.toggle('is-loosened',Boolean(id&&(part.from===id||part.to===id))));
   }
   function showOverview() {
     if(root.hidden||currentId||root.dataset.photosState!=='ready')return;
-    layout();const token=version;
+    layout();updateThread();const token=version;
     frame=requestAnimationFrame(()=>{
       if(token!==version||root.hidden||currentId)return;
       const visible=buttons.filter(button=>{
@@ -2534,7 +2594,7 @@ function initMoments(root) {
     if(token!==version||currentId)return;
     cancelMotion();
     if(reader.open)reader.close();
-    root.classList.remove('is-reading');markSelection(null);
+    root.classList.remove('is-reading');reader.classList.remove('is-closing');markSelection(null);
     if(focus&&!root.hidden)buttonFor(returnId)?.focus({preventScroll:true});
     status.textContent='사진 모아보기로 돌아왔습니다.';
   }
@@ -2560,24 +2620,30 @@ function initMoments(root) {
     const fromGallery=!wasOpen&&root.dataset.initialized&&root.dataset.photosState==='ready';
     const source=fromGallery&&item?buttonFor(item.id).querySelector('img').getBoundingClientRect():null;
     cancelMotion();currentId=nextId;const token=++version;
-    root.dataset.initialized='true';layout();
+    root.dataset.initialized='true';layout();reader.classList.remove('is-closing');
     if(item) {
       returnId=item.id;fillStory(item);markSelection(item.id);
       root.classList.add('is-reading');
       if(!reader.open)reader.showModal();
       frame=requestAnimationFrame(()=>{
         if(token!==version||root.hidden||!currentId)return;
-        const expanding=expandMomentImage(hero,source,{reduced:reduceMotion.matches});
-        if(expanding)animations.push(expanding);
-        motion(story,[{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0'}],{duration:360,easing:'cubic-bezier(.22,1,.36,1)'});
-        if(!expanding)motion(figure,[{opacity:0},{opacity:1}],{duration:240,easing:'ease-out'});
+        if(!wasOpen){
+          const unfolding=unfoldMomentReader(reader,source,{reduced:reduceMotion.matches});
+          if(unfolding)animations.push(unfolding);
+          strands.forEach((strand,index)=>motion(strand,[
+            {opacity:1,transform:'translateX(0) scaleX(1)'},
+            {opacity:0,transform:`translateX(${index?22:-22}%) scaleX(.76)`},
+          ],{duration:560,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'}));
+        }
+        motion(figure,[{opacity:0,translate:'0 8px'},{opacity:1,translate:'0 0'}],{duration:420,delay:wasOpen?0:100,fill:'backwards',easing:'cubic-bezier(.22,1,.36,1)'});
+        motion(story,[{opacity:0,translate:'0 12px'},{opacity:1,translate:'0 0'}],{duration:440,delay:wasOpen?0:160,fill:'backwards',easing:'cubic-bezier(.22,1,.36,1)'});
         $('[data-moments-photo-title]').focus({preventScroll:true});
       });
     } else if(wasOpen) {
       returnId=oldId||returnId;
       const target=buttonFor(returnId)?.querySelector('img').getBoundingClientRect();
-      const onScreen=target&&target.bottom>0&&target.top<window.innerHeight;
-      const closing=onScreen?expandMomentImage(hero,target,{reduced:reduceMotion.matches,reverse:true}):null;
+      reader.classList.add('is-closing');
+      const closing=unfoldMomentReader(reader,target,{reduced:reduceMotion.matches,reverse:true});
       if(closing)animations.push(closing);
       const fading=motion(story,[{opacity:1},{opacity:0}],{duration:180,easing:'ease-out'});
       const pending=closing||fading;
@@ -2621,20 +2687,21 @@ function initMoments(root) {
     if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();next(event.key==='ArrowRight'?1:-1);}
   });
   function settleMotion() {
-    cancelMotion();layout();
+    cancelMotion();layout();updateThread();
     if(!currentId&&reader.open)finishClose(version);
   }
   window.addEventListener('resize',settleMotion);
+  window.addEventListener('scroll',queueThread,{passive:true});
   reduceMotion.addEventListener('change',settleMotion);
   retry.addEventListener('click',()=>preparePhotos(true));preparePhotos();
   return {setRoute,leave(){
-    ++version;cancelMotion();currentId=null;
+    ++version;cancelMotion();cancelAnimationFrame(threadFrame);threadFrame=0;currentId=null;
     if(reader.open)reader.close();
-    root.classList.remove('is-reading');markSelection(null);delete root.dataset.initialized;
+    root.classList.remove('is-reading');reader.classList.remove('is-closing');markSelection(null);delete root.dataset.initialized;
   }};
 }
 
-return {momentsData, momentGalleryImages, layoutMomentGallery, prepareMomentImages, revealMomentPhotos, expandMomentImage, initMoments};
+return {momentsData, momentGalleryImages, layoutMomentGallery, momentThreadSegments, unfoldMomentReader, prepareMomentImages, revealMomentPhotos, expandMomentImage, initMoments};
 })();
 
 // smooth-scroll.js

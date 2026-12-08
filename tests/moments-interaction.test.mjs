@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {initMoments,momentsData,momentGalleryImages,layoutMomentGallery,expandMomentImage} from '../moments.js';
+import {initMoments,momentsData,momentGalleryImages,layoutMomentGallery,expandMomentImage,momentThreadSegments,unfoldMomentReader} from '../moments.js';
 
 const flush=async()=>{for(let i=0;i<15;i++)await Promise.resolve();};
 function surface(t) {
@@ -18,7 +18,7 @@ function surface(t) {
   globalThis.Image=Photo;
   function node(name) {
     const classes=new Set(),attrs=new Map();
-    return {name,hidden:false,dataset:{},style:{},handlers:{},attrs,
+    return {name,hidden:false,dataset:{},style:{setProperty(k,v){this[k]=v;}},handlers:{},attrs,
       classList:{add(...names){names.forEach(n=>classes.add(n));},remove(...names){names.forEach(n=>classes.delete(n));},toggle(n,on){if(on)classes.add(n);else classes.delete(n);},contains:n=>classes.has(n)},
       addEventListener(type,fn){this.handlers[type]=fn;},setAttribute:(k,v)=>attrs.set(k,v),getAttribute:k=>attrs.get(k),
       focus(){this.focused=true;},
@@ -26,23 +26,28 @@ function surface(t) {
     };
   }
   const root=node('root');root.hidden=true;
+  const strands=[node('strand'),node('strand')];root.querySelectorAll=()=>strands;
   const buttons=momentGalleryImages.map(({id})=>{
     const button=node(id),image=new Photo();button.dataset.moment=id;
     button.getBoundingClientRect=()=>{const left=parseFloat(button.style.left)||0,top=(parseFloat(button.style.top)||0)+340,width=parseFloat(button.style.width)||100,height=parseFloat(button.style.height)||80;return {left,top,width,height,right:left+width,bottom:top+height};};
     image.getBoundingClientRect=button.getBoundingClientRect;button.querySelector=()=>image;return button;
   });
   const photos=node('photos');photos.clientWidth=1338;photos.querySelectorAll=()=>buttons;
-  const reader=node('reader');reader.open=false;reader.showModal=()=>{reader.open=true;};reader.close=()=>{reader.open=false;};
+  const reader=node('reader');reader.getBoundingClientRect=()=>({left:80,top:100,width:1200,height:700});reader.open=false;reader.showModal=()=>{reader.open=true;};reader.close=()=>{reader.open=false;};
   const hero=Object.assign(new Photo(),node('hero'));
   hero.getBoundingClientRect=()=>({left:100,top:200,width:650,height:433,right:750,bottom:633});
   const figure=node('figure');figure.querySelector=()=>hero;
   const story=node('story'),stage=node('stage'),body=node('body');
-  const nodes=new Map([['.moments-photos',photos],['.moments-stage',stage],['.moments-reader',reader],['.moments-reader-body',body],['.moments-selected',figure],['.moments-story',story]]);
+  stage.getBoundingClientRect=()=>({top:340});
+  const thread=node('thread');let parts=[];
+  Object.defineProperty(thread,'innerHTML',{set(value){parts=[...value.matchAll(/data-from="([^"]+)" data-to="([^"]+)"/g)].map(([,from,to])=>Object.assign(node('part'),{from,to}));}});
+  thread.querySelectorAll=()=>parts;
+  const nodes=new Map([['.moments-thread',thread],['.moments-photos',photos],['.moments-stage',stage],['.moments-reader',reader],['.moments-reader-body',body],['.moments-selected',figure],['.moments-story',story]]);
   for(const selector of ['[data-moments-status]','[data-moments-loading-text]','[data-moments-retry]','[data-moments-project]','[data-moments-photo-title]','[data-moments-context]'])nodes.set(selector,node(selector));
   root.querySelector=selector=>nodes.get(selector);
   const controller=initMoments(root);
   const runFrames=()=>{const pending=[...frames.values()];frames.clear();pending.forEach(callback=>callback());};
-  return {root,controller,reader,hero,story,buttons,photos,stage,calls,media,nodes,listeners,runFrames};
+  return {root,controller,reader,hero,story,buttons,photos,stage,calls,media,nodes,listeners,runFrames,thread,strands,parts:()=>parts};
 }
 async function overview(t) {
   const s=surface(t);await flush();s.root.hidden=false;s.controller.setRoute();s.runFrames();s.calls.forEach(a=>a.finish());await flush();s.calls.length=0;return s;
@@ -67,12 +72,13 @@ test('gallery photos remain inside their columns without overlaps at mobile, tab
   assert.deepEqual(new Set(momentGalleryImages.map(p=>p.id)),new Set(momentsData.map(p=>p.id)));
 });
 
-test('opening a story expands only the selected photo and retains the complete gallery layout',async t=>{
+test('opening a story unfolds its reader and retains the complete gallery layout',async t=>{
   const s=await overview(t),before=s.buttons.map(b=>b.getBoundingClientRect());
   s.controller.setRoute(momentGalleryImages[0].id);s.runFrames();
   assert(s.reader.open);
-  assert.equal(s.calls.filter(a=>a.target==='hero').length,1);
-  assert(s.calls.every(a=>['hero','story','figure'].includes(a.target)));
+  assert.equal(s.calls.filter(a=>a.target==='reader').length,1);
+  assert(s.calls.find(a=>a.target==='reader').keyframes[0].clipPath.includes('inset('));
+  assert(s.calls.every(a=>['reader','story','figure','strand'].includes(a.target)));
   assert.deepEqual(s.buttons.map(b=>b.getBoundingClientRect()),before);
   assert(s.nodes.get('[data-moments-photo-title]').focused);
   assert.equal(s.nodes.get('[data-moments-context]').textContent,'1 / 18');
@@ -82,7 +88,7 @@ test('closing returns to the same photo and restores focus after the image finis
   const s=await overview(t),id=momentGalleryImages[0].id;
   s.controller.setRoute(id);s.runFrames();s.calls.forEach(a=>a.finish());await flush();s.calls.length=0;
   s.controller.setRoute();
-  const returning=s.calls.find(a=>a.target==='hero');assert(returning);assert(s.reader.open);
+  const returning=s.calls.find(a=>a.target==='reader');assert(returning);assert(s.reader.open);
   returning.finish();await flush();
   assert.equal(s.reader.open,false);assert.equal(s.root.classList.contains('is-reading'),false);assert(s.buttons[0].focused);
 });
@@ -128,4 +134,45 @@ test('native dialog Escape and arrow keys use shareable routes in the displayed 
   assert.equal(actual.frames[0].transform,'scale(.97)');
   assert.equal(actual.frames[1].transform,'scale(1)');
   assert.equal(actual.frames[0].opacity,0);
+ });
+
+ test('one continuous thread visits every photograph exactly once in alternating row directions',()=>{
+  for(const width of [280,768,1338,1720]){
+    const layout=layoutMomentGallery(width),segments=momentThreadSegments(width,layout.positions);
+    assert.equal(segments.length,momentsData.length-1);
+    const order=[segments[0].from,...segments.map(s=>s.to)];
+    assert.equal(new Set(order).size,momentsData.length);
+    segments.slice(1).forEach((part,i)=>assert.equal(segments[i].to,part.from));
+    assert(segments.every(s=>s.top>=0&&s.bottom<=layout.height&&!s.d.includes('NaN')));
+    if(width>=1000)assert.deepEqual(order.slice(0,6),[...momentGalleryImages.slice(0,3),...momentGalleryImages.slice(3,6).reverse()].map(p=>p.id));
+  }
+ });
+ test('reader unfold respects reduced motion and closes along the same source seam',()=>{
+  let actual;
+  const reader={style:{},getBoundingClientRect:()=>({top:100,height:600}),animate:(frames,options)=>actual={frames,options}};
+  const source={top:200,height:200};
+  unfoldMomentReader(reader,source);
+  assert(actual.frames[0].clipPath.startsWith('inset(33.333'));
+  assert.equal(actual.options.duration,620);
+  const opening=actual.frames;
+  unfoldMomentReader(reader,source,{reverse:true});
+  assert.deepEqual(actual.frames,[opening[1],opening[0]]);
+  assert.equal(unfoldMomentReader(reader,source,{reduced:true}),null);
+ });
+
+ test('scroll draws the connecting thread without moving photos, and selection only loosens adjacent pieces',async t=>{
+  const s=await overview(t);
+  const before=s.buttons.map(b=>b.getBoundingClientRect());
+  assert.equal(s.parts().length,momentsData.length-1);
+  assert(s.parts().some(p=>p.style['--thread-progress']===0));
+  s.stage.getBoundingClientRect=()=>({top:-2000});s.listeners.scroll();s.runFrames();
+  assert(s.parts().some(p=>p.style['--thread-progress']===1));
+  assert.deepEqual(s.buttons.map(b=>b.getBoundingClientRect()),before);
+  s.controller.setRoute(momentGalleryImages[1].id);s.runFrames();
+  const loosened=s.parts().filter(p=>p.classList.contains('is-loosened'));
+  assert.equal(loosened.length,2);
+  assert(loosened.every(p=>p.from===momentGalleryImages[1].id||p.to===momentGalleryImages[1].id));
+  assert.equal(s.calls.filter(a=>a.target==='strand').length,2);
+  s.media.matches=true;s.controller.setRoute();
+  assert(s.parts().every(p=>!p.classList.contains('is-loosened')));
  });

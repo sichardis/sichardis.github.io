@@ -21,15 +21,15 @@
   <link rel="stylesheet" href="./page-heading.css?v=compact-profile-20261208">
   <link rel="stylesheet" href="./detail-reading.css?v=concise-leads-20261208">
   <link rel="stylesheet" href="./text-flow.css?v=word-wrap-20261202">
-  <link rel="stylesheet" href="./moments.css?v=equal-gallery-3x2-20261208">
-  <link rel="stylesheet" href="./desktop-layout.css?v=equal-gallery-3x2-20261208">
+  <link rel="stylesheet" href="./moments.css?v=thread-unfold-20261208">
+  <link rel="stylesheet" href="./desktop-layout.css?v=thread-unfold-20261208">
   <link rel="stylesheet" href="./home-strengths.css?v=single-profile-20261208">
   <link rel="stylesheet" href="./accessibility.css?v=unified-buttons-20261208">
   <link rel="stylesheet" href="./chak-detail.css?v=shared-story-20261208">
   <link rel="stylesheet" href="./home-reveal.css?v=scroll-reveal-20261208">
   <link rel="stylesheet" href="./page-reveal.css?v=scroll-reveal-20261208">
   <link rel="stylesheet" href="./document-menus.css?v=aligned-actions-20261208">
-  <script defer src="./app.js?v=equal-gallery-3x2-20261208"></script>
+  <script defer src="./app.js?v=thread-unfold-20261208"></script>
   <link rel="stylesheet" href="./ui-controls.css?v=unified-buttons-20261208">
 </head>
 <body>
@@ -338,12 +338,14 @@
       </section>
       <section class="moments-gallery container" aria-label="프로젝트와 활동 사진">
         <div class="moments-stage">
+          <svg class="moments-thread" aria-hidden="true" focusable="false"></svg>
           <div class="moments-photos" role="group" aria-label="경험 사진 선택"></div>
           <div class="moments-loading" role="status" aria-live="polite"><p data-moments-loading-text>사진을 준비하고 있어요.</p><button type="button" data-moments-retry hidden>다시 불러오기</button></div>
         </div>
         <p class="sr-only" data-moments-status role="status" aria-live="polite"></p>
       </section>
       <dialog class="moments-reader" id="moments-reader" aria-labelledby="moments-photo-title">
+        <svg class="moments-reader-seam" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="moments-reader-strand" d="M -20 50 C 160 50 280 12 440 50 C 530 82 650 10 604 28 C 565 44 570 75 600 50"/><path class="moments-reader-strand" d="M 1220 50 C 1040 50 920 88 760 50 C 670 18 550 90 596 72 C 635 56 630 25 600 50"/></svg>
         <div class="moments-toolbar"><button type="button" data-moments-close><span aria-hidden="true">←</span> 모아온 실마리로 돌아가기</button><div class="moments-reader-navigation"><button type="button" data-moments-prev aria-label="이전 장면 보기">←</button><p data-moments-context></p><button type="button" data-moments-next aria-label="다음 장면 보기">→</button></div></div>
         <div class="moments-reader-body">
           <header class="moments-reader-heading"><p data-moments-project></p><h2 id="moments-photo-title" data-moments-photo-title tabindex="-1"></h2></header>
