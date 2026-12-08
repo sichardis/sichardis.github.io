@@ -251,7 +251,9 @@ export function initMoments(root) {
     original.decode().then(()=>{
       if(token===version&&currentId===item.id&&!root.hidden)hero.src=original.src;
     }).catch(()=>{});
-    $('[data-moments-project]').textContent=`${item.project} · ${item.category}`;
+    const repeatedProject=item.category===item.project||item.category.startsWith(item.project+' ');
+    const category=repeatedProject?item.category.slice(item.project.length).replace(/^[\s·]+/,''):item.category;
+    $('[data-moments-project]').textContent=[item.project,category].filter(Boolean).join(' · ');
     $('[data-moments-photo-title]').textContent=item.title;
     $('[data-moments-context]').textContent=`${records.indexOf(item)+1} / ${records.length}`;
     story.innerHTML=`<div class="moments-story-body"><section><h3>경험한 장면</h3><p>${esc(item.scene)}</p></section><section><h3>발견한 실마리</h3><p>${esc(item.clue)}</p></section><section><h3>기획으로 이어가기</h3><p>${esc(item.connection)}</p></section><div class="moments-story-actions"><a class="document-button" href="${item.profile?'#/about':'#/project/'+item.projectId}">${item.profile?'프로필 이력 보기':'관련 프로젝트 보기'}</a></div></div>`;
