@@ -36,7 +36,7 @@
 .moments-reader[open] { display:flex; flex-direction:column; }
 .moments-reader::backdrop { background:#ffffffc9; backdrop-filter:blur(6px); animation:moment-backdrop-in 480ms ease both; }
 .moments-reader.is-closing::backdrop { animation:moment-backdrop-out 360ms ease both; }
-.moments-reader .moments-toolbar { flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:20px; min-height:var(--popup-toolbar-height); padding:10px 24px; border-bottom:1px solid #eee; }
+.moments-reader .moments-toolbar { flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:20px; min-height:var(--popup-toolbar-height); padding:10px 24px; border-bottom:0; }
 .moments-reader .moments-toolbar button { display:inline-flex; align-items:center; justify-content:center; gap:8px; background:#fff; color:#333; }
 .moments-reader-navigation { display:flex; align-items:center; gap:14px; flex:0 0 auto; }
 .moments-reader-navigation > p { min-width:52px; text-align:center; font-size:14px; color:#777; font-variant-numeric:tabular-nums; }

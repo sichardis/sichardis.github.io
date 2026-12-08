@@ -2,26 +2,32 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {knotStrokePose} from '../knot-stroke.js';
 
-test('the complete faint guide remains unchanged while the live strand changes shape',()=>{
-  const guide=knotStrokePose(0).guide;
-  for(const p of [0,.25,.48,.72,.87,1])assert.equal(knotStrokePose(p).guide,guide);
-  assert.notEqual(knotStrokePose(.25).path,knotStrokePose(.48).path);
-  assert.equal(knotStrokePose(.25).points.length,knotStrokePose(.72).points.length);
-  assert(knotStrokePose(.48).points.some((p,i)=>Math.hypot(p[0]-knotStrokePose(.25).points[i][0],p[1]-knotStrokePose(.25).points[i][1])>200));
+test('the guide stays fixed and the fed strand stays close to the photographed route',()=>{
+  const original=knotStrokePose(1),guide=original.guide;
+  for(let step=0;step<=100;step++){
+    const pose=knotStrokePose(step/100);assert.equal(pose.guide,guide);
+    assert.equal(pose.points.length,original.points.length);
+    pose.points.forEach((point,i)=>assert(Math.hypot(point[0]-original.points[i][0],point[1]-original.points[i][1])<=32.0001));
+  }
+  assert.notDeepEqual(knotStrokePose(.5).points,original.points);
 });
 
-test('the free end travels into the loop and then emerges to the right as the loop tightens',()=>{
-  const extended=knotStrokePose(.22),loop=knotStrokePose(.50),through=knotStrokePose(.73),tied=knotStrokePose(1);
-  assert(through.tip[0]<loop.tip[0]-400);
-  assert(through.tip[0]>1180&&through.tip[0]<1700&&through.tip[1]>130&&through.tip[1]<540);
-  assert(tied.tip[0]>through.tip[0]+500);
-  const span=p=>{const ys=p.points.slice(32,81).map(p=>p[1]);return Math.max(...ys)-Math.min(...ys);};
-  assert(span(tied)<span(loop)*.65);
-  assert(through.tailOver<.01);assert.equal(tied.tailOver,1);
-  assert(extended.tip[0]>2000);
+test('the visible end follows the original loop in order before continuing into the outgoing strand',()=>{
+  let previous=0,previousFeed=Infinity;
+  for(let step=0;step<=94;step++){
+    const pose=knotStrokePose(step/100);
+    assert(pose.revealExtent>=previous);assert(pose.textureFeed<=previousFeed);
+    const index=pose.revealExtent*(pose.points.length-1),i=Math.floor(index),f=index-i;
+    const expected=i===pose.points.length-1?pose.points[i]:[0,1].map(k=>pose.points[i][k]+(pose.points[i+1][k]-pose.points[i][k])*f);
+    assert.deepEqual(pose.tip,expected);
+    previous=pose.revealExtent;previousFeed=pose.textureFeed;
+  }
+  const final=knotStrokePose(1);assert.equal(final.revealExtent,1);assert.equal(final.textureFeed,0);
+  assert.deepEqual(final.tip,final.points.at(-1));
+  assert.equal(knotStrokePose(0).loopFront,'');assert.equal(knotStrokePose(0).tailFront,'');
 });
 
-test('material anchors move continuously through all keyframes and reverse to exactly the same pose',()=>{
+test('rope geometry moves continuously through the scroll range and reverses to the same pose',()=>{
   for(const p of [.22,.50,.73,.94]){
     const before=knotStrokePose(p-.00001),after=knotStrokePose(p+.00001);
     assert(before.points.every((a,i)=>Math.hypot(a[0]-after.points[i][0],a[1]-after.points[i][1])<.1));
@@ -43,7 +49,7 @@ test('textured ribbon stays finite, continuous and within the hero throughout ty
     const mesh=ropeRibbon(samples);assert(mesh.length>0&&mesh.length%24===0);
     assert(mesh.every(Number.isFinite));
     assert.deepEqual([samples[0].x,samples[0].y],pose.points[0]);
-    assert(Math.hypot(samples.at(-1).x-pose.tip[0],samples.at(-1).y-pose.tip[1])<.0001);
+    assert(Math.hypot(samples.at(-1).x-pose.points.at(-1)[0],samples.at(-1).y-pose.points.at(-1)[1])<.0001);
     for(const range of [[32,48],[80,104]]){
       const front=ropeRibbon(samples,...range);
       assert(front.length>0&&front.every(Number.isFinite));
@@ -57,7 +63,7 @@ test('completion retains the same rope geometry and material with no final-photo
   for(const p of [.94,.95,.97,.99,1])assert.deepEqual(knotStrokePose(p).points,knotStrokePose(1).points);
   assert(knotStrokePose(1).guide.includes('C1530 400 1465 458 1397 448'));
 });
-test('movement has continuous velocity across the loop and threading poses',()=>{
+test('movement has continuous velocity along the original rope route',()=>{
   const h=.00001;
   for(const p of [.5,.73]){
     const a=knotStrokePose(p-h).points,b=knotStrokePose(p).points,c=knotStrokePose(p+h).points;
@@ -68,7 +74,7 @@ test('movement has continuous velocity across the loop and threading poses',()=>
   }
 });
 
-test('fiber spacing follows physical rope length without stretching as the loop opens',()=>{
+test('fiber spacing follows physical rope length without stretching while the strand feeds',()=>{
   for(const p of [0,.1,.22,.35,.5,.66,.73,.86,.94,1]){
     const samples=sampleRopeCurve(knotStrokePose(p).points),mesh=ropeRibbon(samples);
     for(let i=0;i<samples.length-1;i++)for(let band=0;band<4;band++){
@@ -79,7 +85,7 @@ test('fiber spacing follows physical rope length without stretching as the loop 
     }
   }
 });
-test('the native transverse rope width stays constant through unfurling, threading and completion',()=>{
+test('the native transverse rope width stays constant along the fed strand and at completion',()=>{
   for(const p of [0,.22,.35,.5,.73,.9,.94,1]){
     const samples=sampleRopeCurve(knotStrokePose(p).points),mesh=ropeRibbon(samples);
     for(let i=0;i<mesh.length;i+=96){

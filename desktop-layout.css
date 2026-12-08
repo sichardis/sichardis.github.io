@@ -106,7 +106,7 @@
   .project-card-award,
   .project-card--panel .project-card-meta,
   .project-card-tags > span { font-size: clamp(14px, calc(14 * var(--desktop-unit)), 20px); }
-  .about-profile .about-profile-grid { column-gap: calc(60 * var(--desktop-unit)); row-gap: calc(24 * var(--desktop-unit)); margin-top: calc(40 * var(--desktop-unit)); }
+  .about-profile .about-profile-grid { grid-template-columns: minmax(0, calc(348 * var(--desktop-unit))) minmax(0, 1fr); column-gap: calc(60 * var(--desktop-unit)); row-gap: calc(24 * var(--desktop-unit)); margin-top: calc(40 * var(--desktop-unit)); }
   .about-profile-copy > .about-hero-intro,
   .about-profile-copy .about-facts dd { font-size: calc(16 * var(--desktop-unit)); }
   .about-profile-copy .about-facts dt,

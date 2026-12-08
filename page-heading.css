@@ -46,7 +46,7 @@
 
 /* A single portrait balances the biography and document links. */
 .about-profile .about-profile-grid {
-  grid-template-columns: minmax(0, clamp(220px, 20vw, 320px)) minmax(0, 1fr);
+  grid-template-columns: minmax(0, clamp(270px, 23vw, 400px)) minmax(0, 1fr);
   grid-template-areas: "portraits copy" "portraits documents";
   grid-template-rows: 1fr auto;
   column-gap: clamp(36px, 4vw, 76px);
@@ -55,7 +55,7 @@
 }
 .about-profile .about-portraits { grid-template-columns:minmax(0, 1fr); gap:0; }
 .about-profile .about-portraits img { border-radius: 8px; }
-.about-profile-copy { align-self: center; }
+.about-profile-copy { align-self: start; }
 .about-profile-copy > .about-hero-intro { margin: 0; font-size: 16px; line-height: 1.8; color: #555; word-break: keep-all; }
 .about-profile-copy .about-facts { margin-top: 28px; gap: 0 36px; }
 .about-profile-copy .about-facts > div { display: block; padding: 16px 0; }

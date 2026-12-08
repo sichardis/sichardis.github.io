@@ -2321,14 +2321,14 @@ function createRopeMaterial(canvas, photo, poseAt) {
   const shader=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error('Rope shader unavailable');return s;};
   const vertex='attribute vec2 position;attribute vec2 uv;varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,0.,1.);}';
   const program=fragment=>{const p=gl.createProgram();gl.attachShader(p,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,fragment));gl.bindAttribLocation(p,0,'position');gl.bindAttribLocation(p,1,'uv');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('Rope material unavailable');return p;};
-  const ribbon=program('precision highp float;varying vec2 vUv;uniform sampler2D fibers;uniform float opacity;uniform float extent;uniform float ropeLength;void main(){vec4 c=texture2D(fibers,vUv);float distance=vUv.x*512.;float head=1.-smoothstep(extent-40.,extent,distance);float caps=smoothstep(0.,300.,distance)*smoothstep(0.,250.,ropeLength-distance);float a=c.a*opacity*head*caps;gl_FragColor=vec4(c.rgb*a,a);}');
+  const ribbon=program('precision highp float;varying vec2 vUv;uniform sampler2D fibers;uniform float opacity;uniform float extent;uniform float ropeLength;uniform float textureFeed;void main(){vec4 c=texture2D(fibers,vec2(vUv.x+textureFeed/512.,vUv.y));float distance=vUv.x*512.;float head=1.-smoothstep(extent-40.,extent,distance);float caps=smoothstep(0.,300.,distance)*smoothstep(0.,250.,ropeLength-distance);float a=c.a*opacity*head*caps;gl_FragColor=vec4(c.rgb*a,a);}');
   // Fibers keep their photographed scale while rope is fed through the changing loop.
   const composite=program('precision highp float;varying vec2 vUv;uniform sampler2D moving;uniform sampler2D original;void main(){vec4 main=texture2D(moving,vec2(vUv.x,1.-vUv.y));vec4 guide=texture2D(original,vUv);guide.rgb*=guide.a;guide*=.13;gl_FragColor=main+guide*(1.-main.a);}');
   const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
   for(const [loc,offset] of [[0,0],[1,8]]){gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,16,offset);}
   const texture=(image,repeat=false)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);if(image)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);if(repeat){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const ext=gl.getExtension('EXT_texture_filter_anisotropic');if(ext)gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));}return t;};
   const full=texture(photo),fibers=texture(createPhotographicAtlas(photo,sampleRopeCurve(poseAt(1).points)),true),moving=texture(null),framebuffer=gl.createFramebuffer();
-  const opacity=gl.getUniformLocation(ribbon,'opacity'),extent=gl.getUniformLocation(ribbon,'extent'),ropeLength=gl.getUniformLocation(ribbon,'ropeLength');
+  const opacity=gl.getUniformLocation(ribbon,'opacity'),extent=gl.getUniformLocation(ribbon,'extent'),ropeLength=gl.getUniformLocation(ribbon,'ropeLength'),textureFeed=gl.getUniformLocation(ribbon,'textureFeed');
   gl.useProgram(ribbon);gl.uniform1i(gl.getUniformLocation(ribbon,'fibers'),0);
   gl.useProgram(composite);gl.uniform1i(gl.getUniformLocation(composite,'moving'),0);gl.uniform1i(gl.getUniformLocation(composite,'original'),1);
   gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
@@ -2347,7 +2347,7 @@ function createRopeMaterial(canvas, photo, poseAt) {
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(ribbon);gl.enable(gl.BLEND);gl.bindTexture(gl.TEXTURE_2D,fibers);
-    const pose=poseAt(value),samples=sampleRopeCurve(pose.points),head=pose.revealExtent*(samples.length-1),i=Math.min(samples.length-2,Math.floor(head)),fraction=head-i;gl.uniform1f(extent,samples[i].s+(samples[i+1].s-samples[i].s)*fraction);gl.uniform1f(ropeLength,samples.at(-1).s);
+    const pose=poseAt(value),samples=sampleRopeCurve(pose.points),head=pose.revealExtent*(samples.length-1),i=Math.min(samples.length-2,Math.floor(head)),fraction=head-i;gl.uniform1f(extent,samples[i].s+(samples[i+1].s-samples[i].s)*fraction);gl.uniform1f(ropeLength,samples.at(-1).s);gl.uniform1f(textureFeed,pose.textureFeed||0);
     draw(ropeRibbon(samples),1);
     draw(ropeRibbon(samples,32,48),pose.loopOver*(1-pose.tailOver));
     draw(ropeRibbon(samples,80,104),pose.tailOver);
@@ -2390,22 +2390,26 @@ function resample(d,count){
 }
 const assemble=(loop,tail)=>[...resample(standing,33),...resample(loop,49).slice(1),...resample(tail,33).slice(1)];
 const tied=assemble(tiedLoop,tiedTail);
-const loose=assemble('M1195 350 C1300 355 1440 335 1550 280','M1550 280 C1750 180 1955 101 2130 95');
-const open=assemble('M1195 350 C1280 350 1260 100 1430 100 C1575 100 1690 220 1690 350 C1690 480 1575 590 1430 590 C1290 590 1195 490 1195 350','M1195 350 C1195 265 1280 210 1350 240 C1460 285 1590 500 1770 470 C1950 440 2050 370 2130 300');
-const through=assemble('M1195 350 C1240 350 1320 145 1460 145 C1600 145 1670 260 1670 365 C1670 490 1540 540 1420 520 C1260 495 1200 410 1220 310','M1220 310 C1210 225 1280 190 1350 220 C1430 250 1530 350 1510 410');
-const poses=[{at:.22,points:loose},{at:.50,points:open},{at:.73,points:through},{at:.94,points:tied}];
-// Monotone Hermite tangents keep velocity continuous between poses, with no overshoot.
-function tangent(i,anchor,k){
-  if(i===0||i===poses.length-1)return 0;
-  const a=poses[i-1],b=poses[i],c=poses[i+1],h0=b.at-a.at,h1=c.at-b.at;
-  const d0=(b.points[anchor][k]-a.points[anchor][k])/h0,d1=(c.points[anchor][k]-b.points[anchor][k])/h1;
-  if(d0*d1<=0)return 0;
-  const w0=2*h1+h0,w1=h1+2*h0;return (w0+w1)/(w0/d0+w1/d1);
-}
-function blendPose(p){
-  if(p>=.94)return tied.map(q=>q.slice());
-  const right=poses.findIndex(q=>q.at>=p),left=right-1,a=poses[left],b=poses[right],h=b.at-a.at,t=(p-a.at)/h,t2=t*t,t3=t2*t;
-  return a.points.map((point,i)=>point.map((v,k)=>(2*t3-3*t2+1)*v+(t3-2*t2+t)*h*tangent(left,i,k)+(-2*t3+3*t2)*b.points[i][k]+(t3-t2)*h*tangent(right,i,k)));
+// Keep the moving strand on the photographed route. A small, local bend at the
+// travelling end lets it feed into the loop without opening a second, oversized loop.
+const lengths=tied.map((point,i)=>i?Math.hypot(point[0]-tied[i-1][0],point[1]-tied[i-1][1]):0);
+for(let i=1;i<lengths.length;i++)lengths[i]+=lengths[i-1];
+const totalLength=lengths.at(-1);
+function fedPose(p){
+  const travel=ease(clamp(p/.94)),headDistance=totalLength*(.02+.98*travel);
+  let i=1;while(i<lengths.length-1&&lengths[i]<headDistance)i++;
+  const f=(headDistance-lengths[i-1])/(lengths[i]-lengths[i-1]||1);
+  const revealExtent=(i-1+f)/(tied.length-1);
+  const slack=32*Math.sin(Math.PI*travel);
+  const points=tied.map((point,j)=>{
+    const before=tied[Math.max(0,j-1)],after=tied[Math.min(tied.length-1,j+1)];
+    const dx=after[0]-before[0],dy=after[1]-before[1],size=Math.hypot(dx,dy)||1;
+    // The broad bend follows the free end, then settles back onto the same centerline.
+    const behind=(lengths[j]-headDistance)/230;
+    const offset=slack*Math.exp(-behind*behind)*Math.cos(behind*.8);
+    return [point[0]-dy/size*offset,point[1]+dx/size*offset];
+  });
+  return {points,revealExtent,textureFeed:(totalLength-headDistance)*.12};
 }
 function strokePath(points,start=0,end=points.length-1){
   if(!points.length)return '';const n=v=>Number(v.toFixed(3));let d=`M ${n(points[start][0])} ${n(points[start][1])}`;
@@ -2415,19 +2419,18 @@ function strokePath(points,start=0,end=points.length-1){
   }return d;
 }
 function knotStrokePose(value){
-  const p=clamp(value);let points;
-  const revealExtent=p<=.22?.035+.965*ease(p/.22):1;
-  points=p<=.22?loose.map(q=>q.slice()):blendPose(p);
+  const p=clamp(value),pose=fedPose(p),{points,revealExtent,textureFeed}=pose;
   const lastIndex=(points.length-1)*revealExtent,index=Math.floor(lastIndex),f=lastIndex-index;
   const visible=points.slice(0,index+1);
   if(index<points.length-1)visible.push([0,1].map(k=>points[index][k]+(points[index+1][k]-points[index][k])*f));
-  return {points,path:strokePath(visible),guide:originalKnotPath,loopFront:strokePath(points,32,48),tailFront:strokePath(points,80,104),loopOver:ease(clamp((p-.27)/.18)),tailOver:ease(clamp((p-.72)/.2)),tip:points.at(-1),revealExtent};
+  const front=(start,end)=>visible.length>start+1?strokePath(visible,start,Math.min(end,visible.length-1)):'';
+  return {points,path:strokePath(visible),guide:originalKnotPath,loopFront:front(32,48),tailFront:front(80,104),loopOver:1,tailOver:ease(clamp((lastIndex-80)/8)),tip:visible.at(-1),revealExtent,textureFeed};
 }
 
 function createKnotStroke(artwork){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 2172 724');svg.setAttribute('role','img');
-  svg.setAttribute('aria-label','스크롤하면 실이 고리를 만들고, 끝이 고리를 통과한 뒤 조여져 매듭이 되는 모습');
+  svg.setAttribute('aria-label','스크롤하면 밧줄이 원본의 곡선을 따라 고리 안으로 이어져 매듭을 완성하는 모습');
   svg.classList.add('hero-rope','identity-knot-stroke');
   svg.innerHTML=`<path class="knot-stroke-guide"/><path class="knot-stroke-live"/><g class="knot-loop-front"><path class="knot-stroke-gap"/><path class="knot-stroke-live"/></g><g class="knot-tail-front"><path class="knot-stroke-gap"/><path class="knot-stroke-live"/></g>`;
   const guide=svg.querySelector('.knot-stroke-guide'),live=svg.querySelector('.knot-stroke-live');
