@@ -15,7 +15,7 @@ import { initHomeReveals } from './home-reveal.js';
 import { initPageReveals } from './page-reveal.js';
 import { initDocumentMenus } from './document-menus.js';
 import { initProfileRecords } from './profile-records.js';
-import { initIdentityScroll } from './identity-scroll.js';
+import { initIdentityScroll, identityGradientVisibility } from './identity-scroll.js';
 
 let identityMotion;
 
@@ -341,7 +341,9 @@ function queueHeaderSurfaceUpdate() {
     const home = $('.home-editorial');
     const header = $('.site-header');
     const hero = home.querySelector('.identity-hero');
-    header.classList.toggle('is-over-identity', !home.hidden && hero.getBoundingClientRect().bottom > header.getBoundingClientRect().bottom);
+    const heroBottom=hero.getBoundingClientRect().bottom,headerBottom=header.getBoundingClientRect().bottom;
+    header.classList.toggle('is-over-identity', !home.hidden && heroBottom>headerBottom);
+    document.body.style.setProperty('--identity-gradient-visibility',identityGradientVisibility({heroBottom,headerBottom,viewport:window.innerHeight,active:!home.hidden}).toFixed(4));
   });
 }
 window.addEventListener('scroll', queueHeaderSurfaceUpdate, {passive: true});

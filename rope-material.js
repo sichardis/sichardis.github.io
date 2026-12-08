@@ -1,6 +1,6 @@
 // A curved ribbon carries the actual fibers sampled from the supplied rope photo.
 // Geometry moves with the strand; its texture never acts as a reveal mask.
-export function sampleRopeCurve(points, subdivisions=20) {
+export function sampleRopeCurve(points, subdivisions=4) {
   const samples=[];let arc=0,previous;
   for(let i=0;i<points.length-1;i++){
     const a=points[Math.max(0,i-1)],b=points[i],c=points[i+1],d=points[Math.min(points.length-1,i+2)];
@@ -16,7 +16,7 @@ export function sampleRopeCurve(points, subdivisions=20) {
   return samples;
 }
 
-export function ropeRibbon(samples, start=0, end=18, radius=64) {
+export function ropeRibbon(samples, start=0, end=Infinity, radius=64) {
   const vertices=[];
   const vertex=(p,side)=>[2*(p.x+p.nx*radius*side)/2172-1,1-2*(p.y+p.ny*radius*side)/724,p.s/640,(side+1)/2];
   for(let i=0;i<samples.length-1;i++){
@@ -63,31 +63,41 @@ export function createRopeMaterial(canvas, photo, poseAt) {
   const gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'low-power'});
   if(!gl)throw new Error('Textured rope canvas unavailable');
   const shader=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error('Rope shader unavailable');return s;};
-  const program=gl.createProgram();
-  gl.attachShader(program,shader(gl.VERTEX_SHADER,'attribute vec2 position;attribute vec2 uv;varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,0.,1.);}'));
-  gl.attachShader(program,shader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 vUv;uniform sampler2D fibers;uniform float opacity;uniform float ropeEnd;uniform float textured;void main(){vec4 c=texture2D(fibers,vUv);float caps=mix(1.,smoothstep(0.,.11,vUv.x)*smoothstep(0.,.11,ropeEnd-vUv.x),textured);float alpha=c.a*opacity*caps;gl_FragColor=vec4(c.rgb*alpha,alpha);}'));
-  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error('Rope material unavailable');gl.useProgram(program);
+  const vertex='attribute vec2 position;attribute vec2 uv;varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,0.,1.);}';
+  const program=fragment=>{const p=gl.createProgram();gl.attachShader(p,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,fragment));gl.bindAttribLocation(p,0,'position');gl.bindAttribLocation(p,1,'uv');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('Rope material unavailable');return p;};
+  const ribbon=program('precision mediump float;varying vec2 vUv;uniform sampler2D fibers;uniform float opacity;uniform float ropeEnd;void main(){vec4 c=texture2D(fibers,vUv);float caps=smoothstep(0.,.11,vUv.x)*smoothstep(0.,.11,ropeEnd-vUv.x);float a=c.a*opacity*caps;gl_FragColor=vec4(c.rgb*a,a);}');
+  // At completion this samples the supplied photograph itself, with no geometric approximation.
+  const composite=program('precision highp float;varying vec2 vUv;uniform sampler2D moving;uniform sampler2D original;uniform float settle;void main(){vec4 rope=texture2D(moving,vec2(vUv.x,1.-vUv.y));vec4 photo=texture2D(original,vUv);photo.rgb*=photo.a;vec4 main=mix(rope,photo,settle);vec4 guide=photo*.13*(1.-settle);gl_FragColor=main+guide*(1.-main.a);}');
   const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
-  for(const [name,offset] of [['position',0],['uv',8]]){const loc=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,16,offset);}
-  const texture=(image,repeat=false)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);return t;};
-  const full=texture(photo),fibers=texture(originalMaterial(photo),true),opacity=gl.getUniformLocation(program,'opacity'),ropeEnd=gl.getUniformLocation(program,'ropeEnd'),textured=gl.getUniformLocation(program,'textured');
-  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  for(const [loc,offset] of [[0,0],[1,8]]){gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,16,offset);}
+  const texture=(image,repeat=false)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);if(image)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);return t;};
+  const full=texture(photo),fibers=texture(originalMaterial(photo),true),moving=texture(null),framebuffer=gl.createFramebuffer();
+  const opacity=gl.getUniformLocation(ribbon,'opacity'),ropeEnd=gl.getUniformLocation(ribbon,'ropeEnd'),settle=gl.getUniformLocation(composite,'settle');
+  gl.useProgram(ribbon);gl.uniform1i(gl.getUniformLocation(ribbon,'fibers'),0);
+  gl.useProgram(composite);gl.uniform1i(gl.getUniformLocation(composite,'moving'),0);gl.uniform1i(gl.getUniformLocation(composite,'original'),1);
+  gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   const quad=new Float32Array([-1,1,0,0,-1,-1,0,1,1,1,1,0,1,1,1,0,-1,-1,0,1,1,-1,1,1]);
-  const draw=(data,t,alpha,isStrand=false)=>{if(!data.length||alpha<=0)return;gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1f(opacity,alpha);gl.uniform1f(textured,isStrand?1:0);gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,data.length/4);};
-  let last=-1;
+  const draw=(data,alpha)=>{if(!data.length||alpha<=0)return;gl.uniform1f(opacity,alpha);gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,data.length/4);};
+  let last=-1,bufferWidth=0;
   function render(value){
     if(Math.abs(value-last)<.00001||gl.isContextLost())return;last=value;
     const width=Math.min(2172,Math.max(600,Math.round((canvas.clientWidth||1080)*Math.min(window.devicePixelRatio||1,2))));
     if(canvas.width!==width){canvas.width=width;canvas.height=Math.round(width/3);}
-    gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
-    const finish=Math.max(0,Math.min(1,(value-.85)/.15));
-    draw(quad,full,.13*(1-finish*finish*(3-2*finish)));
-    const pose=poseAt(value),samples=sampleRopeCurve(pose.points);
-    // Draw in strand order, then bring the loop / outgoing tail forward at crossings.
-    gl.uniform1f(ropeEnd,samples.at(-1).s/640);
-    draw(ropeRibbon(samples),fibers,1,true);
-    draw(ropeRibbon(samples,4,6),fibers,pose.loopOver*(1-pose.tailOver),true);
-    draw(ropeRibbon(samples,14,17),fibers,pose.tailOver,true);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,moving);
+    if(bufferWidth!==width){
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,canvas.width,canvas.height,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,moving,0);bufferWidth=width;
+      if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw new Error('Rope surface unavailable');
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(ribbon);gl.enable(gl.BLEND);gl.bindTexture(gl.TEXTURE_2D,fibers);
+    const pose=poseAt(value),samples=sampleRopeCurve(pose.points);gl.uniform1f(ropeEnd,samples.at(-1).s/640);
+    draw(ropeRibbon(samples),1);
+    draw(ropeRibbon(samples,32,48),pose.loopOver*(1-pose.tailOver));
+    draw(ropeRibbon(samples,80,104),pose.tailOver);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.BLEND);gl.useProgram(composite);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,moving);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,full);
+    gl.uniform1f(settle,pose.photoBlend);gl.bufferData(gl.ARRAY_BUFFER,quad,gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,6);
     canvas.dataset.progress=String(value);
   }
   return {render,resize(){last=-1;},cancel(){}};

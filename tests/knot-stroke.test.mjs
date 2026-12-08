@@ -11,18 +11,18 @@ test('the complete faint guide remains unchanged while the live strand changes s
 });
 
 test('the free end travels into the loop and then emerges to the right as the loop tightens',()=>{
-  const extended=knotStrokePose(.25),loop=knotStrokePose(.48),through=knotStrokePose(.72),tied=knotStrokePose(1);
+  const extended=knotStrokePose(.22),loop=knotStrokePose(.50),through=knotStrokePose(.73),tied=knotStrokePose(1);
   assert(through.tip[0]<loop.tip[0]-400);
   assert(through.tip[0]>1180&&through.tip[0]<1700&&through.tip[1]>130&&through.tip[1]<540);
   assert(tied.tip[0]>through.tip[0]+500);
-  const span=p=>{const ys=p.points.slice(4,15).map(p=>p[1]);return Math.max(...ys)-Math.min(...ys);};
+  const span=p=>{const ys=p.points.slice(32,81).map(p=>p[1]);return Math.max(...ys)-Math.min(...ys);};
   assert(span(tied)<span(loop)*.65);
-  assert.equal(through.tailOver,0);assert.equal(tied.tailOver,1);
+  assert(through.tailOver<.01);assert.equal(tied.tailOver,1);
   assert(extended.tip[0]>2000);
 });
 
 test('material anchors move continuously through all keyframes and reverse to exactly the same pose',()=>{
-  for(const p of [.25,.48,.72,.87]){
+  for(const p of [.22,.50,.73,.94]){
     const before=knotStrokePose(p-.00001),after=knotStrokePose(p+.00001);
     assert(before.points.every((a,i)=>Math.hypot(a[0]-after.points[i][0],a[1]-after.points[i][1])<.1));
   }
@@ -44,9 +44,26 @@ test('textured ribbon stays finite, continuous and within the hero throughout ty
     assert(mesh.every(Number.isFinite));
     assert.deepEqual([samples[0].x,samples[0].y],pose.points[0]);
     assert(Math.hypot(samples.at(-1).x-pose.tip[0],samples.at(-1).y-pose.tip[1])<.0001);
-    for(const range of [[4,6],[14,17]]){
+    for(const range of [[32,48],[80,104]]){
       const front=ropeRibbon(samples,...range);
       assert(front.length>0&&front.every(Number.isFinite));
     }
+  }
+});
+
+test('round source geometry stays fixed during the transition to the exact original photograph',()=>{
+  assert.equal(knotStrokePose(.94).photoBlend,0);
+  assert.equal(knotStrokePose(1).photoBlend,1);
+  for(const p of [.94,.95,.97,.99,1])assert.deepEqual(knotStrokePose(p).points,knotStrokePose(1).points);
+  assert(knotStrokePose(1).guide.includes('C1530 400 1465 458 1397 448'));
+});
+test('movement has continuous velocity across the loop and threading poses',()=>{
+  const h=.00001;
+  for(const p of [.5,.73]){
+    const a=knotStrokePose(p-h).points,b=knotStrokePose(p).points,c=knotStrokePose(p+h).points;
+    b.forEach((q,i)=>q.forEach((v,k)=>{
+      const before=(v-a[i][k])/h,after=(c[i][k]-v)/h;
+      assert(Math.abs(before-after)<1+.01*Math.max(Math.abs(before),Math.abs(after)));
+    }));
   }
 });

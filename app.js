@@ -2241,7 +2241,7 @@ return {isMobileContactDevice, initFooterContacts};
 __modules["rope-material.js"] = (() => {
 // A curved ribbon carries the actual fibers sampled from the supplied rope photo.
 // Geometry moves with the strand; its texture never acts as a reveal mask.
-function sampleRopeCurve(points, subdivisions=20) {
+function sampleRopeCurve(points, subdivisions=4) {
   const samples=[];let arc=0,previous;
   for(let i=0;i<points.length-1;i++){
     const a=points[Math.max(0,i-1)],b=points[i],c=points[i+1],d=points[Math.min(points.length-1,i+2)];
@@ -2257,7 +2257,7 @@ function sampleRopeCurve(points, subdivisions=20) {
   return samples;
 }
 
-function ropeRibbon(samples, start=0, end=18, radius=64) {
+function ropeRibbon(samples, start=0, end=Infinity, radius=64) {
   const vertices=[];
   const vertex=(p,side)=>[2*(p.x+p.nx*radius*side)/2172-1,1-2*(p.y+p.ny*radius*side)/724,p.s/640,(side+1)/2];
   for(let i=0;i<samples.length-1;i++){
@@ -2304,31 +2304,41 @@ function createRopeMaterial(canvas, photo, poseAt) {
   const gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'low-power'});
   if(!gl)throw new Error('Textured rope canvas unavailable');
   const shader=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error('Rope shader unavailable');return s;};
-  const program=gl.createProgram();
-  gl.attachShader(program,shader(gl.VERTEX_SHADER,'attribute vec2 position;attribute vec2 uv;varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,0.,1.);}'));
-  gl.attachShader(program,shader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 vUv;uniform sampler2D fibers;uniform float opacity;uniform float ropeEnd;uniform float textured;void main(){vec4 c=texture2D(fibers,vUv);float caps=mix(1.,smoothstep(0.,.11,vUv.x)*smoothstep(0.,.11,ropeEnd-vUv.x),textured);float alpha=c.a*opacity*caps;gl_FragColor=vec4(c.rgb*alpha,alpha);}'));
-  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error('Rope material unavailable');gl.useProgram(program);
+  const vertex='attribute vec2 position;attribute vec2 uv;varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,0.,1.);}';
+  const program=fragment=>{const p=gl.createProgram();gl.attachShader(p,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,fragment));gl.bindAttribLocation(p,0,'position');gl.bindAttribLocation(p,1,'uv');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('Rope material unavailable');return p;};
+  const ribbon=program('precision mediump float;varying vec2 vUv;uniform sampler2D fibers;uniform float opacity;uniform float ropeEnd;void main(){vec4 c=texture2D(fibers,vUv);float caps=smoothstep(0.,.11,vUv.x)*smoothstep(0.,.11,ropeEnd-vUv.x);float a=c.a*opacity*caps;gl_FragColor=vec4(c.rgb*a,a);}');
+  // At completion this samples the supplied photograph itself, with no geometric approximation.
+  const composite=program('precision highp float;varying vec2 vUv;uniform sampler2D moving;uniform sampler2D original;uniform float settle;void main(){vec4 rope=texture2D(moving,vec2(vUv.x,1.-vUv.y));vec4 photo=texture2D(original,vUv);photo.rgb*=photo.a;vec4 main=mix(rope,photo,settle);vec4 guide=photo*.13*(1.-settle);gl_FragColor=main+guide*(1.-main.a);}');
   const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
-  for(const [name,offset] of [['position',0],['uv',8]]){const loc=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,16,offset);}
-  const texture=(image,repeat=false)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);return t;};
-  const full=texture(photo),fibers=texture(originalMaterial(photo),true),opacity=gl.getUniformLocation(program,'opacity'),ropeEnd=gl.getUniformLocation(program,'ropeEnd'),textured=gl.getUniformLocation(program,'textured');
-  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  for(const [loc,offset] of [[0,0],[1,8]]){gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,16,offset);}
+  const texture=(image,repeat=false)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);if(image)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);return t;};
+  const full=texture(photo),fibers=texture(originalMaterial(photo),true),moving=texture(null),framebuffer=gl.createFramebuffer();
+  const opacity=gl.getUniformLocation(ribbon,'opacity'),ropeEnd=gl.getUniformLocation(ribbon,'ropeEnd'),settle=gl.getUniformLocation(composite,'settle');
+  gl.useProgram(ribbon);gl.uniform1i(gl.getUniformLocation(ribbon,'fibers'),0);
+  gl.useProgram(composite);gl.uniform1i(gl.getUniformLocation(composite,'moving'),0);gl.uniform1i(gl.getUniformLocation(composite,'original'),1);
+  gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   const quad=new Float32Array([-1,1,0,0,-1,-1,0,1,1,1,1,0,1,1,1,0,-1,-1,0,1,1,-1,1,1]);
-  const draw=(data,t,alpha,isStrand=false)=>{if(!data.length||alpha<=0)return;gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1f(opacity,alpha);gl.uniform1f(textured,isStrand?1:0);gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,data.length/4);};
-  let last=-1;
+  const draw=(data,alpha)=>{if(!data.length||alpha<=0)return;gl.uniform1f(opacity,alpha);gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,data.length/4);};
+  let last=-1,bufferWidth=0;
   function render(value){
     if(Math.abs(value-last)<.00001||gl.isContextLost())return;last=value;
     const width=Math.min(2172,Math.max(600,Math.round((canvas.clientWidth||1080)*Math.min(window.devicePixelRatio||1,2))));
     if(canvas.width!==width){canvas.width=width;canvas.height=Math.round(width/3);}
-    gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
-    const finish=Math.max(0,Math.min(1,(value-.85)/.15));
-    draw(quad,full,.13*(1-finish*finish*(3-2*finish)));
-    const pose=poseAt(value),samples=sampleRopeCurve(pose.points);
-    // Draw in strand order, then bring the loop / outgoing tail forward at crossings.
-    gl.uniform1f(ropeEnd,samples.at(-1).s/640);
-    draw(ropeRibbon(samples),fibers,1,true);
-    draw(ropeRibbon(samples,4,6),fibers,pose.loopOver*(1-pose.tailOver),true);
-    draw(ropeRibbon(samples,14,17),fibers,pose.tailOver,true);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,moving);
+    if(bufferWidth!==width){
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,canvas.width,canvas.height,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,moving,0);bufferWidth=width;
+      if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw new Error('Rope surface unavailable');
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(ribbon);gl.enable(gl.BLEND);gl.bindTexture(gl.TEXTURE_2D,fibers);
+    const pose=poseAt(value),samples=sampleRopeCurve(pose.points);gl.uniform1f(ropeEnd,samples.at(-1).s/640);
+    draw(ropeRibbon(samples),1);
+    draw(ropeRibbon(samples,32,48),pose.loopOver*(1-pose.tailOver));
+    draw(ropeRibbon(samples,80,104),pose.tailOver);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.BLEND);gl.useProgram(composite);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,moving);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,full);
+    gl.uniform1f(settle,pose.photoBlend);gl.bufferData(gl.ARRAY_BUFFER,quad,gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,6);
     canvas.dataset.progress=String(value);
   }
   return {render,resize(){last=-1;},cancel(){}};
@@ -2341,50 +2351,61 @@ return {sampleRopeCurve, ropeRibbon, createRopeMaterial};
 __modules["knot-stroke.js"] = (() => {
 const { createRopeMaterial } = __modules["rope-material.js"];
 const clamp=n=>Math.max(0,Math.min(1,n));
-const ease=n=>n*n*(3-2*n);
-const mix=(a,b,t)=>a.map((p,i)=>p.map((v,j)=>v+(b[i][j]-v)*t));
+const ease=n=>n*n*n*(10+n*(-15+6*n));
 
-// Material anchors of one continuous strand. The same anchors move through every pose.
-const tied=[[40,625],[450,465],[700,255],[1000,315],[1195,350],[1320,300],[1465,190],[1515,187],[1562,345],[1480,430],[1397,448],[1265,395],[1242,330],[1250,245],[1272,228],[1390,270],[1594,305],[1860,161],[2130,95]];
-const open=[[40,625],[450,465],[700,315],[970,340],[1135,365],[1180,205],[1390,90],[1600,120],[1740,300],[1700,500],[1510,570],[1290,500],[1135,365],[1150,620],[1430,645],[1690,580],[1900,480],[2060,390],[2130,300]];
-const through=[[40,625],[450,465],[700,255],[1000,315],[1195,350],[1250,240],[1420,130],[1610,160],[1700,330],[1590,520],[1380,540],[1190,430],[1180,310],[1260,180],[1430,195],[1540,300],[1490,390],[1330,335],[1440,270]];
-const lengths=[0];
-for(let i=1;i<tied.length;i++)lengths.push(lengths[i-1]+Math.hypot(tied[i][0]-tied[i-1][0],tied[i][1]-tied[i-1][1]));
-const loose=tied.map((_,i)=>{const u=lengths[i]/lengths.at(-1);return [40+2090*u,625-265*u-42*Math.sin(u*Math.PI*2)];});
-const pulled=tied.map(([x,y],i)=>i<4||i>16?[x,y]:[1400+(x-1400)*1.22,320+(y-320)*1.22]);
-const poses=[{at:.25,points:loose},{at:.48,points:open},{at:.72,points:through},{at:.87,points:pulled},{at:1,points:tied}];
-
+// Cubic centerline traced from the supplied photograph, including its round loop.
+const standing='M40 625 C290 615 373 545 450 465 C530 374 550 323 635 291 C735 234 830 240 900 272 C1000 309 1100 360 1195 350';
+const tiedLoop='M1195 350 C1240 354 1260 352 1290 331 C1340 298 1380 248 1425 217 C1440 205 1453 196 1465 190 C1480 179 1500 178 1515 187 C1570 195 1595 277 1562 345 C1530 400 1465 458 1397 448 C1297 441 1238 400 1242 330 C1240 270 1230 238 1272 228';
+const tiedTail='M1272 228 C1290 220 1315 228 1335 241 C1410 279 1500 311 1594 305 C1710 289 1770 217 1860 161 C1955 101 2020 88 2130 95';
+const originalKnotPath=standing+' '+tiedLoop+' '+tiedTail;
+function resample(d,count){
+  const n=d.match(/-?\d+(?:\.\d+)?/g).map(Number),samples=[n.slice(0,2)],lengths=[0];let a=samples[0];
+  for(let i=2;i<n.length;i+=6){
+    const b=n.slice(i,i+2),c=n.slice(i+2,i+4),e=n.slice(i+4,i+6);
+    for(let j=1;j<=120;j++){
+      const t=j/120,u=1-t,q=[0,1].map(k=>u*u*u*a[k]+3*u*u*t*b[k]+3*u*t*t*c[k]+t*t*t*e[k]);
+      lengths.push(lengths.at(-1)+Math.hypot(q[0]-samples.at(-1)[0],q[1]-samples.at(-1)[1]));samples.push(q);
+    }a=e;
+  }
+  let cursor=1;return Array.from({length:count},(_,i)=>{
+    const s=lengths.at(-1)*i/(count-1);while(cursor<lengths.length-1&&lengths[cursor]<s)cursor++;
+    const f=(s-lengths[cursor-1])/(lengths[cursor]-lengths[cursor-1]||1);
+    return [0,1].map(k=>samples[cursor-1][k]+(samples[cursor][k]-samples[cursor-1][k])*f);
+  });
+}
+const assemble=(loop,tail)=>[...resample(standing,33),...resample(loop,49).slice(1),...resample(tail,33).slice(1)];
+const tied=assemble(tiedLoop,tiedTail);
+const loose=assemble('M1195 350 C1300 355 1440 335 1550 280','M1550 280 C1750 180 1955 101 2130 95');
+const open=assemble('M1195 350 C1280 350 1260 100 1430 100 C1575 100 1690 220 1690 350 C1690 480 1575 590 1430 590 C1290 590 1195 490 1195 350','M1195 350 C1195 265 1280 210 1350 240 C1460 285 1590 500 1770 470 C1950 440 2050 370 2130 300');
+const through=assemble('M1195 350 C1240 350 1320 145 1460 145 C1600 145 1670 260 1670 365 C1670 490 1540 540 1420 520 C1260 495 1200 410 1220 310','M1220 310 C1230 245 1280 200 1340 235 C1400 270 1500 280 1530 335 C1550 385 1500 425 1450 400 C1400 375 1440 320 1480 300');
+const poses=[{at:.22,points:loose},{at:.50,points:open},{at:.73,points:through},{at:.94,points:tied}];
+// Monotone Hermite tangents keep velocity continuous between poses, with no overshoot.
+function tangent(i,anchor,k){
+  if(i===0||i===poses.length-1)return 0;
+  const a=poses[i-1],b=poses[i],c=poses[i+1],h0=b.at-a.at,h1=c.at-b.at;
+  const d0=(b.points[anchor][k]-a.points[anchor][k])/h0,d1=(c.points[anchor][k]-b.points[anchor][k])/h1;
+  if(d0*d1<=0)return 0;
+  const w0=2*h1+h0,w1=h1+2*h0;return (w0+w1)/(w0/d0+w1/d1);
+}
+function blendPose(p){
+  if(p>=.94)return tied.map(q=>q.slice());
+  const right=poses.findIndex(q=>q.at>=p),left=right-1,a=poses[left],b=poses[right],h=b.at-a.at,t=(p-a.at)/h,t2=t*t,t3=t2*t;
+  return a.points.map((point,i)=>point.map((v,k)=>(2*t3-3*t2+1)*v+(t3-2*t2+t)*h*tangent(left,i,k)+(-2*t3+3*t2)*b.points[i][k]+(t3-t2)*h*tangent(right,i,k)));
+}
 function strokePath(points,start=0,end=points.length-1){
-  if(!points.length)return '';
-  const n=v=>Number(v.toFixed(2));
-  let d=`M ${n(points[start][0])} ${n(points[start][1])}`;
+  if(!points.length)return '';const n=v=>Number(v.toFixed(3));let d=`M ${n(points[start][0])} ${n(points[start][1])}`;
   for(let i=start;i<end;i++){
     const a=points[Math.max(0,i-1)],b=points[i],c=points[i+1],e=points[Math.min(points.length-1,i+2)];
     d+=` C ${n(b[0]+(c[0]-a[0])/6)} ${n(b[1]+(c[1]-a[1])/6)}, ${n(c[0]-(e[0]-b[0])/6)} ${n(c[1]-(e[1]-b[1])/6)}, ${n(c[0])} ${n(c[1])}`;
-  }
-  return d;
+  }return d;
 }
-
 function knotStrokePose(value){
   const p=clamp(value);let points;
-  if(p<=.25){
-    // Unfurl the free end from left to right; the faint complete guide stays underneath.
-    const extent=.045+.955*ease(p/.25);
-    points=loose.map(([x,y],i)=>{
-      const u=lengths[i]/lengths.at(-1)*extent;
-      return [40+2090*u,625-265*u-42*Math.sin(u*Math.PI*2)];
-    });
-  } else {
-    const next=poses.findIndex(pose=>pose.at>=p),right=poses[next],left=poses[next-1];
-    points=mix(left.points,right.points,ease((p-left.at)/(right.at-left.at)));
-  }
-  return {
-    points,path:strokePath(points),guide:strokePath(tied),
-    // The moving end first passes under the loop, then emerges over its standing part.
-    loopFront:strokePath(points,4,6),tailFront:strokePath(points,14,17),
-    loopOver:ease(clamp((p-.32)/.1)),
-    tailOver:ease(clamp((p-.73)/.13)),tip:points.at(-1),
-  };
+  if(p<=.22){
+    const extent=.035+.965*ease(p/.22);
+    points=loose.map((_,i)=>{const index=i*extent,left=Math.floor(index),right=Math.min(loose.length-1,left+1),f=index-left;return [0,1].map(k=>loose[left][k]+(loose[right][k]-loose[left][k])*f);});
+  }else points=blendPose(p);
+  return {points,path:strokePath(points),guide:originalKnotPath,loopFront:strokePath(points,32,48),tailFront:strokePath(points,80,104),loopOver:ease(clamp((p-.27)/.18)),tailOver:ease(clamp((p-.72)/.2)),tip:points.at(-1),photoBlend:ease(clamp((p-.94)/.06))};
 }
 
 function createKnotStroke(artwork){
@@ -2426,7 +2447,7 @@ function createKnotStroke(artwork){
   return {ready,render,cancel(){}};
 }
 
-return {strokePath, knotStrokePose, createKnotStroke};
+return {originalKnotPath, strokePath, knotStrokePose, createKnotStroke};
 })();
 
 // moments.js
@@ -3214,6 +3235,12 @@ return {profileRecords, createProfileRecordController, initProfileRecords};
 __modules["identity-scroll.js"] = (() => {
 const clamp=value=>Math.max(0,Math.min(1,value));
 
+function identityGradientVisibility({heroBottom,headerBottom,viewport,active=true}){
+  if(!active)return 0;
+  // Hold the color while the identity is pinned; fade only as that section exits.
+  return clamp((heroBottom-headerBottom)/Math.max(1,viewport-headerBottom));
+}
+
 function identityScrollProgress({top,height,viewport,pinned=false,distance=0,pinTop=0,reduced=false}){
   if(reduced)return 1;
   const raw=pinned?clamp((pinTop-top)/Math.max(1,distance)):clamp((viewport*.88-top)/Math.max(140,height+viewport*.24));
@@ -3255,7 +3282,7 @@ function initIdentityScroll(home,hero,pin,scene,renderer,{window:win=window,docu
     if(!active||home.hidden||doc.hidden||!ready)return;
     target=read();
     const delta=previousTime?Math.min(48,time-previousTime):16;previousTime=time;
-    current=media.matches?1:current+(target-current)*(1-Math.exp(-delta/78));
+    current=media.matches?1:current+(target-current)*(1-Math.exp(-delta/190));
     if(Math.abs(target-current)<.0006)current=target;
     draw(current);
     if(current!==target)frame=win.requestAnimationFrame(tick);else previousTime=0;
@@ -3284,7 +3311,7 @@ function initIdentityScroll(home,hero,pin,scene,renderer,{window:win=window,docu
   return {setActive(value){active=value;cancel();if(value)refresh();},refresh};
 }
 
-return {identityScrollProgress, initIdentityScroll};
+return {identityGradientVisibility, identityScrollProgress, initIdentityScroll};
 })();
 
 // script.js
@@ -3306,7 +3333,7 @@ const { initHomeReveals } = __modules["home-reveal.js"];
 const { initPageReveals } = __modules["page-reveal.js"];
 const { initDocumentMenus } = __modules["document-menus.js"];
 const { initProfileRecords } = __modules["profile-records.js"];
-const { initIdentityScroll } = __modules["identity-scroll.js"];
+const { initIdentityScroll, identityGradientVisibility } = __modules["identity-scroll.js"];
 let identityMotion;
 
 initSmoothScrolling();
@@ -3631,7 +3658,9 @@ function queueHeaderSurfaceUpdate() {
     const home = $('.home-editorial');
     const header = $('.site-header');
     const hero = home.querySelector('.identity-hero');
-    header.classList.toggle('is-over-identity', !home.hidden && hero.getBoundingClientRect().bottom > header.getBoundingClientRect().bottom);
+    const heroBottom=hero.getBoundingClientRect().bottom,headerBottom=header.getBoundingClientRect().bottom;
+    header.classList.toggle('is-over-identity', !home.hidden && heroBottom>headerBottom);
+    document.body.style.setProperty('--identity-gradient-visibility',identityGradientVisibility({heroBottom,headerBottom,viewport:window.innerHeight,active:!home.hidden}).toFixed(4));
   });
 }
 window.addEventListener('scroll', queueHeaderSurfaceUpdate, {passive: true});

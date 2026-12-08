@@ -1,5 +1,11 @@
 const clamp=value=>Math.max(0,Math.min(1,value));
 
+export function identityGradientVisibility({heroBottom,headerBottom,viewport,active=true}){
+  if(!active)return 0;
+  // Hold the color while the identity is pinned; fade only as that section exits.
+  return clamp((heroBottom-headerBottom)/Math.max(1,viewport-headerBottom));
+}
+
 export function identityScrollProgress({top,height,viewport,pinned=false,distance=0,pinTop=0,reduced=false}){
   if(reduced)return 1;
   const raw=pinned?clamp((pinTop-top)/Math.max(1,distance)):clamp((viewport*.88-top)/Math.max(140,height+viewport*.24));
@@ -41,7 +47,7 @@ export function initIdentityScroll(home,hero,pin,scene,renderer,{window:win=wind
     if(!active||home.hidden||doc.hidden||!ready)return;
     target=read();
     const delta=previousTime?Math.min(48,time-previousTime):16;previousTime=time;
-    current=media.matches?1:current+(target-current)*(1-Math.exp(-delta/78));
+    current=media.matches?1:current+(target-current)*(1-Math.exp(-delta/190));
     if(Math.abs(target-current)<.0006)current=target;
     draw(current);
     if(current!==target)frame=win.requestAnimationFrame(tick);else previousTime=0;

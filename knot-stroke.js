@@ -1,49 +1,60 @@
 import {createRopeMaterial} from './rope-material.js';
 const clamp=n=>Math.max(0,Math.min(1,n));
-const ease=n=>n*n*(3-2*n);
-const mix=(a,b,t)=>a.map((p,i)=>p.map((v,j)=>v+(b[i][j]-v)*t));
+const ease=n=>n*n*n*(10+n*(-15+6*n));
 
-// Material anchors of one continuous strand. The same anchors move through every pose.
-const tied=[[40,625],[450,465],[700,255],[1000,315],[1195,350],[1320,300],[1465,190],[1515,187],[1562,345],[1480,430],[1397,448],[1265,395],[1242,330],[1250,245],[1272,228],[1390,270],[1594,305],[1860,161],[2130,95]];
-const open=[[40,625],[450,465],[700,315],[970,340],[1135,365],[1180,205],[1390,90],[1600,120],[1740,300],[1700,500],[1510,570],[1290,500],[1135,365],[1150,620],[1430,645],[1690,580],[1900,480],[2060,390],[2130,300]];
-const through=[[40,625],[450,465],[700,255],[1000,315],[1195,350],[1250,240],[1420,130],[1610,160],[1700,330],[1590,520],[1380,540],[1190,430],[1180,310],[1260,180],[1430,195],[1540,300],[1490,390],[1330,335],[1440,270]];
-const lengths=[0];
-for(let i=1;i<tied.length;i++)lengths.push(lengths[i-1]+Math.hypot(tied[i][0]-tied[i-1][0],tied[i][1]-tied[i-1][1]));
-const loose=tied.map((_,i)=>{const u=lengths[i]/lengths.at(-1);return [40+2090*u,625-265*u-42*Math.sin(u*Math.PI*2)];});
-const pulled=tied.map(([x,y],i)=>i<4||i>16?[x,y]:[1400+(x-1400)*1.22,320+(y-320)*1.22]);
-const poses=[{at:.25,points:loose},{at:.48,points:open},{at:.72,points:through},{at:.87,points:pulled},{at:1,points:tied}];
-
+// Cubic centerline traced from the supplied photograph, including its round loop.
+const standing='M40 625 C290 615 373 545 450 465 C530 374 550 323 635 291 C735 234 830 240 900 272 C1000 309 1100 360 1195 350';
+const tiedLoop='M1195 350 C1240 354 1260 352 1290 331 C1340 298 1380 248 1425 217 C1440 205 1453 196 1465 190 C1480 179 1500 178 1515 187 C1570 195 1595 277 1562 345 C1530 400 1465 458 1397 448 C1297 441 1238 400 1242 330 C1240 270 1230 238 1272 228';
+const tiedTail='M1272 228 C1290 220 1315 228 1335 241 C1410 279 1500 311 1594 305 C1710 289 1770 217 1860 161 C1955 101 2020 88 2130 95';
+export const originalKnotPath=standing+' '+tiedLoop+' '+tiedTail;
+function resample(d,count){
+  const n=d.match(/-?\d+(?:\.\d+)?/g).map(Number),samples=[n.slice(0,2)],lengths=[0];let a=samples[0];
+  for(let i=2;i<n.length;i+=6){
+    const b=n.slice(i,i+2),c=n.slice(i+2,i+4),e=n.slice(i+4,i+6);
+    for(let j=1;j<=120;j++){
+      const t=j/120,u=1-t,q=[0,1].map(k=>u*u*u*a[k]+3*u*u*t*b[k]+3*u*t*t*c[k]+t*t*t*e[k]);
+      lengths.push(lengths.at(-1)+Math.hypot(q[0]-samples.at(-1)[0],q[1]-samples.at(-1)[1]));samples.push(q);
+    }a=e;
+  }
+  let cursor=1;return Array.from({length:count},(_,i)=>{
+    const s=lengths.at(-1)*i/(count-1);while(cursor<lengths.length-1&&lengths[cursor]<s)cursor++;
+    const f=(s-lengths[cursor-1])/(lengths[cursor]-lengths[cursor-1]||1);
+    return [0,1].map(k=>samples[cursor-1][k]+(samples[cursor][k]-samples[cursor-1][k])*f);
+  });
+}
+const assemble=(loop,tail)=>[...resample(standing,33),...resample(loop,49).slice(1),...resample(tail,33).slice(1)];
+const tied=assemble(tiedLoop,tiedTail);
+const loose=assemble('M1195 350 C1300 355 1440 335 1550 280','M1550 280 C1750 180 1955 101 2130 95');
+const open=assemble('M1195 350 C1280 350 1260 100 1430 100 C1575 100 1690 220 1690 350 C1690 480 1575 590 1430 590 C1290 590 1195 490 1195 350','M1195 350 C1195 265 1280 210 1350 240 C1460 285 1590 500 1770 470 C1950 440 2050 370 2130 300');
+const through=assemble('M1195 350 C1240 350 1320 145 1460 145 C1600 145 1670 260 1670 365 C1670 490 1540 540 1420 520 C1260 495 1200 410 1220 310','M1220 310 C1230 245 1280 200 1340 235 C1400 270 1500 280 1530 335 C1550 385 1500 425 1450 400 C1400 375 1440 320 1480 300');
+const poses=[{at:.22,points:loose},{at:.50,points:open},{at:.73,points:through},{at:.94,points:tied}];
+// Monotone Hermite tangents keep velocity continuous between poses, with no overshoot.
+function tangent(i,anchor,k){
+  if(i===0||i===poses.length-1)return 0;
+  const a=poses[i-1],b=poses[i],c=poses[i+1],h0=b.at-a.at,h1=c.at-b.at;
+  const d0=(b.points[anchor][k]-a.points[anchor][k])/h0,d1=(c.points[anchor][k]-b.points[anchor][k])/h1;
+  if(d0*d1<=0)return 0;
+  const w0=2*h1+h0,w1=h1+2*h0;return (w0+w1)/(w0/d0+w1/d1);
+}
+function blendPose(p){
+  if(p>=.94)return tied.map(q=>q.slice());
+  const right=poses.findIndex(q=>q.at>=p),left=right-1,a=poses[left],b=poses[right],h=b.at-a.at,t=(p-a.at)/h,t2=t*t,t3=t2*t;
+  return a.points.map((point,i)=>point.map((v,k)=>(2*t3-3*t2+1)*v+(t3-2*t2+t)*h*tangent(left,i,k)+(-2*t3+3*t2)*b.points[i][k]+(t3-t2)*h*tangent(right,i,k)));
+}
 export function strokePath(points,start=0,end=points.length-1){
-  if(!points.length)return '';
-  const n=v=>Number(v.toFixed(2));
-  let d=`M ${n(points[start][0])} ${n(points[start][1])}`;
+  if(!points.length)return '';const n=v=>Number(v.toFixed(3));let d=`M ${n(points[start][0])} ${n(points[start][1])}`;
   for(let i=start;i<end;i++){
     const a=points[Math.max(0,i-1)],b=points[i],c=points[i+1],e=points[Math.min(points.length-1,i+2)];
     d+=` C ${n(b[0]+(c[0]-a[0])/6)} ${n(b[1]+(c[1]-a[1])/6)}, ${n(c[0]-(e[0]-b[0])/6)} ${n(c[1]-(e[1]-b[1])/6)}, ${n(c[0])} ${n(c[1])}`;
-  }
-  return d;
+  }return d;
 }
-
 export function knotStrokePose(value){
   const p=clamp(value);let points;
-  if(p<=.25){
-    // Unfurl the free end from left to right; the faint complete guide stays underneath.
-    const extent=.045+.955*ease(p/.25);
-    points=loose.map(([x,y],i)=>{
-      const u=lengths[i]/lengths.at(-1)*extent;
-      return [40+2090*u,625-265*u-42*Math.sin(u*Math.PI*2)];
-    });
-  } else {
-    const next=poses.findIndex(pose=>pose.at>=p),right=poses[next],left=poses[next-1];
-    points=mix(left.points,right.points,ease((p-left.at)/(right.at-left.at)));
-  }
-  return {
-    points,path:strokePath(points),guide:strokePath(tied),
-    // The moving end first passes under the loop, then emerges over its standing part.
-    loopFront:strokePath(points,4,6),tailFront:strokePath(points,14,17),
-    loopOver:ease(clamp((p-.32)/.1)),
-    tailOver:ease(clamp((p-.73)/.13)),tip:points.at(-1),
-  };
+  if(p<=.22){
+    const extent=.035+.965*ease(p/.22);
+    points=loose.map((_,i)=>{const index=i*extent,left=Math.floor(index),right=Math.min(loose.length-1,left+1),f=index-left;return [0,1].map(k=>loose[left][k]+(loose[right][k]-loose[left][k])*f);});
+  }else points=blendPose(p);
+  return {points,path:strokePath(points),guide:originalKnotPath,loopFront:strokePath(points,32,48),tailFront:strokePath(points,80,104),loopOver:ease(clamp((p-.27)/.18)),tailOver:ease(clamp((p-.72)/.2)),tip:points.at(-1),photoBlend:ease(clamp((p-.94)/.06))};
 }
 
 export function createKnotStroke(artwork){

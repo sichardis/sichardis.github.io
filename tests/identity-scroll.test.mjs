@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {identityScrollProgress,initIdentityScroll} from '../identity-scroll.js';
+import {identityScrollProgress,identityGradientVisibility,initIdentityScroll} from '../identity-scroll.js';
 
 function setup({width=1512,height=900,stageHeight=420}={}){
   const frames=new Map(),listeners={},docListeners={},draws=[];let id=0,time=0,resolve,reject;
@@ -64,4 +64,12 @@ test('failed artwork preparation restores the original photograph and removes th
   await Promise.resolve();await Promise.resolve();
   assert.equal(s.canvas.hidden,true);assert.equal(s.fallback.hidden,false);
   assert.equal(s.scene.dataset.motionState,'fallback');assert(!s.hero.classList.contains('has-scroll-knot'));
+});
+
+test('gradient holds through the entire pinned identity and fades only with its exit',()=>{
+  const visibility=heroBottom=>identityGradientVisibility({heroBottom,headerBottom:80,viewport:900});
+  for(const bottom of [2200,1800,1300,1000,900])assert.equal(visibility(bottom),1);
+  assert(visibility(700)<1&&visibility(700)>visibility(300));
+  assert.equal(visibility(80),0);assert.equal(visibility(-200),0);
+  assert.equal(identityGradientVisibility({heroBottom:1600,headerBottom:80,viewport:900,active:false}),0);
 });
