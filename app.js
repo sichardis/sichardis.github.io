@@ -2407,11 +2407,15 @@ const momentsData = [
 const knotPositions = [[5.0, 86.0, -2.6], [13.3, 81.99, -14.4], [20.66, 69.84, -23.96], [26.73, 52.09, -22.51], [33.69, 39.8, -11.35], [41.75, 39.58, 9.95], [49.8, 45.7, 9.61], [57.58, 44.43, -12.39], [64.6, 36.35, -12.71], [68.85, 40.02, -1.41], [66.67, 54.05, -2.99], [60.6, 54.8, -9.33], [58.98, 41.89, 3.81], [64.1, 39.62, 13.84], [72.03, 41.18, -9.51], [79.54, 31.68, -22.53], [86.79, 18.98, -19.71], [90.9, 17.15, -8.1], [95.0, 15.33, 3.5]];
 const photoOrder = [5,6,7,0,1,11,12,13,14,2,8,9,10,3,15,16,17,18,4]
   .filter(index => index !== 10).map(index => index > 10 ? index - 1 : index);
+// Open only the central loop; keep both trailing strands in their original positions.
+const knotLoopPositions = [[58.1,35],[66.2,27.5],[71.3,43],[64.1,64],[56.3,53],[61.4,45.5],[71,34.5]];
 // Redistribute all remaining photos along the same knot, without leaving a gap.
 const photoPositions = photoOrder.map((_, index) => {
   const position = index * (knotPositions.length - 1) / (photoOrder.length - 1);
   const low = Math.floor(position), high = Math.ceil(position), fraction = position - low;
-  return knotPositions[low].map((value, axis) => value + (knotPositions[high][axis] - value) * fraction);
+  const coordinates = knotPositions[low].map((value, axis) => value + (knotPositions[high][axis] - value) * fraction);
+  const loop = knotLoopPositions[index - 7];
+  return loop ? [loop[0],loop[1],coordinates[2]] : coordinates;
 });
 const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
