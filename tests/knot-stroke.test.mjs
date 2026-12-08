@@ -51,9 +51,9 @@ test('textured ribbon stays finite, continuous and within the hero throughout ty
   }
 });
 
-test('round source geometry stays fixed during the transition to the exact original photograph',()=>{
-  assert.equal(knotStrokePose(.94).photoBlend,0);
-  assert.equal(knotStrokePose(1).photoBlend,1);
+test('completion retains the same rope geometry and material with no final-photo blend',()=>{
+  assert(!('photoBlend' in knotStrokePose(.94)));
+  assert(!('photoBlend' in knotStrokePose(1)));
   for(const p of [.94,.95,.97,.99,1])assert.deepEqual(knotStrokePose(p).points,knotStrokePose(1).points);
   assert(knotStrokePose(1).guide.includes('C1530 400 1465 458 1397 448'));
 });
@@ -65,5 +65,23 @@ test('movement has continuous velocity across the loop and threading poses',()=>
       const before=(v-a[i][k])/h,after=(c[i][k]-v)/h;
       assert(Math.abs(before-after)<1+.01*Math.max(Math.abs(before),Math.abs(after)));
     }));
+  }
+});
+
+test('photographed fiber coordinates stay attached to material points while the loop changes length',()=>{
+  const original=ropeRibbon(sampleRopeCurve(knotStrokePose(1).points));
+  for(const p of [0,.1,.22,.35,.5,.66,.73,.86,.94,.97,1]){
+    const mesh=ropeRibbon(sampleRopeCurve(knotStrokePose(p).points));
+    assert.equal(mesh.length,original.length);
+    for(let i=0;i<mesh.length;i+=4){assert.equal(mesh[i+2],original[i+2]);assert.equal(mesh[i+3],original[i+3]);}
+  }
+});
+test('the native transverse rope width stays constant through unfurling, threading and completion',()=>{
+  for(const p of [0,.22,.35,.5,.73,.9,.94,1]){
+    const samples=sampleRopeCurve(knotStrokePose(p).points),mesh=ropeRibbon(samples);
+    for(let i=0;i<mesh.length;i+=24){
+      const width=Math.hypot((mesh[i+4]-mesh[i])*2172/2,(mesh[i+5]-mesh[i+1])*724/2);
+      assert(Math.abs(width-128)<.001,`Width changed at progress ${p}`);
+    }
   }
 });

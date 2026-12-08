@@ -50,11 +50,12 @@ export function strokePath(points,start=0,end=points.length-1){
 }
 export function knotStrokePose(value){
   const p=clamp(value);let points;
-  if(p<=.22){
-    const extent=.035+.965*ease(p/.22);
-    points=loose.map((_,i)=>{const index=i*extent,left=Math.floor(index),right=Math.min(loose.length-1,left+1),f=index-left;return [0,1].map(k=>loose[left][k]+(loose[right][k]-loose[left][k])*f);});
-  }else points=blendPose(p);
-  return {points,path:strokePath(points),guide:originalKnotPath,loopFront:strokePath(points,32,48),tailFront:strokePath(points,80,104),loopOver:ease(clamp((p-.27)/.18)),tailOver:ease(clamp((p-.72)/.2)),tip:points.at(-1),photoBlend:ease(clamp((p-.94)/.06))};
+  const revealExtent=p<=.22?.035+.965*ease(p/.22):1;
+  points=p<=.22?loose.map(q=>q.slice()):blendPose(p);
+  const lastIndex=(points.length-1)*revealExtent,index=Math.floor(lastIndex),f=lastIndex-index;
+  const visible=points.slice(0,index+1);
+  if(index<points.length-1)visible.push([0,1].map(k=>points[index][k]+(points[index+1][k]-points[index][k])*f));
+  return {points,path:strokePath(visible),guide:originalKnotPath,loopFront:strokePath(points,32,48),tailFront:strokePath(points,80,104),loopOver:ease(clamp((p-.27)/.18)),tailOver:ease(clamp((p-.72)/.2)),tip:points.at(-1),revealExtent};
 }
 
 export function createKnotStroke(artwork){
