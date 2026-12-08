@@ -4,8 +4,8 @@ const ease=n=>n*n*n*(10+n*(-15+6*n));
 
 // Cubic centerline traced from the supplied photograph, including its round loop.
 const standing='M40 625 C290 615 373 545 450 465 C530 374 550 323 635 291 C735 234 830 240 900 272 C1000 309 1100 360 1195 350';
-const tiedLoop='M1195 350 C1240 354 1260 352 1290 331 C1340 298 1380 248 1425 217 C1440 205 1453 196 1465 190 C1480 179 1500 178 1515 187 C1570 195 1595 277 1562 345 C1530 400 1465 458 1397 448 C1297 441 1238 400 1242 330 C1240 270 1230 238 1272 228';
-const tiedTail='M1272 228 C1290 220 1315 228 1335 241 C1410 279 1500 311 1594 305 C1710 289 1770 217 1860 161 C1955 101 2020 88 2130 95';
+const tiedLoop='M1195 350 C1290 350 1370 240 1455 204 C1524 175 1600 227 1592 306 C1584 386 1500 453 1405 449 C1315 445 1228 401 1228 322 C1228 255 1299 212 1359 242';
+const tiedTail='M1359 242 C1434 280 1500 311 1594 305 C1710 289 1770 217 1860 161 C1955 101 2020 88 2130 95';
 export const originalKnotPath=standing+' '+tiedLoop+' '+tiedTail;
 function resample(d,count){
   const n=d.match(/-?\d+(?:\.\d+)?/g).map(Number),samples=[n.slice(0,2)],lengths=[0];let a=samples[0];
@@ -23,7 +23,13 @@ function resample(d,count){
   });
 }
 const assemble=(loop,tail)=>[...resample(standing,33),...resample(loop,49).slice(1),...resample(tail,33).slice(1)];
-const tied=assemble(tiedLoop,tiedTail);
+// Two local smoothing passes remove tiny tangent changes at the traced joins.
+// Endpoints remain fixed, and the overall photographed silhouette is preserved.
+function roundCenterline(points){
+  for(let pass=0;pass<2;pass++)points=points.map((point,i)=>!i||i===points.length-1?point:[0,1].map(k=>(points[i-1][k]+4*point[k]+points[i+1][k])/6));
+  return points;
+}
+const tied=roundCenterline(assemble(tiedLoop,tiedTail));
 // Keep the moving strand on the photographed route. A small, local bend at the
 // travelling end lets it feed into the loop without opening a second, oversized loop.
 const lengths=tied.map((point,i)=>i?Math.hypot(point[0]-tied[i-1][0],point[1]-tied[i-1][1]):0);
@@ -34,7 +40,7 @@ function fedPose(p){
   let i=1;while(i<lengths.length-1&&lengths[i]<headDistance)i++;
   const f=(headDistance-lengths[i-1])/(lengths[i]-lengths[i-1]||1);
   const revealExtent=(i-1+f)/(tied.length-1);
-  const slack=32*Math.sin(Math.PI*travel);
+  const slack=8*Math.sin(Math.PI*travel);
   const points=tied.map((point,j)=>{
     const before=tied[Math.max(0,j-1)],after=tied[Math.min(tied.length-1,j+1)];
     const dx=after[0]-before[0],dy=after[1]-before[1],size=Math.hypot(dx,dy)||1;

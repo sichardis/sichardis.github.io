@@ -61,7 +61,7 @@ test('completion retains the same rope geometry and material with no final-photo
   assert(!('photoBlend' in knotStrokePose(.94)));
   assert(!('photoBlend' in knotStrokePose(1)));
   for(const p of [.94,.95,.97,.99,1])assert.deepEqual(knotStrokePose(p).points,knotStrokePose(1).points);
-  assert(knotStrokePose(1).guide.includes('C1530 400 1465 458 1397 448'));
+  assert(knotStrokePose(1).guide.includes('C1584 386 1500 453 1405 449'));
 });
 test('movement has continuous velocity along the original rope route',()=>{
   const h=.00001;
@@ -91,6 +91,19 @@ test('the native transverse rope width stays constant along the fed strand and a
     for(let i=0;i<mesh.length;i+=96){
       const width=Math.hypot((mesh[i+76]-mesh[i])*2172/2,(mesh[i+77]-mesh[i+1])*724/2);
       assert(Math.abs(width-128)<.001,`Width changed at progress ${p}`);
+    }
+  }
+});
+
+test('rounded bends keep the inside of the full-width rope from folding into a sharp cusp',()=>{
+  for(let step=0;step<=100;step++){
+    const samples=sampleRopeCurve(knotStrokePose(step/100).points);
+    for(let i=2;i<samples.length-2;i++){
+      const a=samples[i-1],b=samples[i+1];
+      const angle=Math.acos(Math.min(1,Math.max(-1,a.nx*b.nx+a.ny*b.ny)));
+      if(angle<.000001)continue;
+      const radius=(b.s-a.s)/angle;
+      assert(radius>70,`Inside edge would pinch at progress ${step/100}, anchor ${samples[i].anchor}: ${radius}`);
     }
   }
 });
