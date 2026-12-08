@@ -1,4 +1,4 @@
-/* Native document scroll drives the existing photographic rope; no wheel interception. */
+/* Native document scroll drives the moving vector strand; no wheel interception. */
 .home-editorial .identity-hero.has-scroll-knot {
   display:block;
   align-content:normal;
@@ -24,3 +24,9 @@
   .home-editorial .identity-hero.has-scroll-knot .identity-pin { position:static;min-height:0; }
   .home-editorial .identity-stage .identity-step::before { transition:none; }
 }
+
+.home-editorial .thread-artwork .identity-knot-stroke { display:block; width:100%; height:auto; aspect-ratio:3/1; overflow:visible; }
+.identity-knot-stroke path { fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.identity-knot-stroke .knot-stroke-guide { stroke:var(--accent,#ff8b1e); stroke-width:28; opacity:.14; }
+.identity-knot-stroke .knot-stroke-live { stroke:var(--accent,#ff8b1e); stroke-width:30; }
+.identity-knot-stroke .knot-stroke-gap { stroke:#fff; stroke-width:48; stroke-linecap:butt; }

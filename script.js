@@ -8,7 +8,7 @@ import { initContactForm } from './contact.js';
 import { pdfDocuments } from './pdf-documents.js';
 import { loadNamedPdf } from './pdf-reader.js';
 import { initFooterContacts } from './footer-contact.js';
-import { createScrollPhotoRope } from './rope-photo.js';
+import { createKnotStroke } from './knot-stroke.js';
 import { initMoments } from './moments.js';
 import { initSmoothScrolling } from './smooth-scroll.js';
 import { initHomeReveals } from './home-reveal.js';
@@ -681,8 +681,8 @@ initProfileRecords();
 const threadScene=$('.identity-stage');
 const threadArtwork=threadScene.querySelector('.thread-artwork');
 try {
-  const ropePhoto=createScrollPhotoRope(threadArtwork.querySelector('[data-rope-canvas]'),'./assets/identity-rope.png','./assets/identity-rope-flow.png?v=single-photo-stroke-20261128');
-  identityMotion=initIdentityScroll($('[data-page="home"]'),$('.identity-hero'),$('.identity-pin'),threadScene,ropePhoto);
+  const knotStroke=createKnotStroke(threadArtwork);
+  identityMotion=initIdentityScroll($('[data-page="home"]'),$('.identity-hero'),$('.identity-pin'),threadScene,knotStroke);
 } catch {
   threadScene.dataset.motionState='fallback';
   threadArtwork.querySelector('[data-rope-canvas]').hidden=true;

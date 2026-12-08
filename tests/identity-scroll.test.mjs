@@ -23,19 +23,19 @@ function setup({width=1512,height=900,stageHeight=420}={}){
 test('scroll progress is bounded, reversible and completes the original knot',()=>{
   const values=[];
   for(let top=96;top>=-704;top-=40)values.push(identityScrollProgress({top,height:1500,viewport:900,pinned:true,distance:765,pinTop:96}));
-  assert.equal(values[0],.32);assert.equal(values.at(-1),1);
-  assert(values.every((p,i)=>p>=.32&&p<=1&&(!i||p>=values[i-1])));
+  assert.equal(values[0],0);assert.equal(values.at(-1),1);
+  assert(values.every((p,i)=>p>=0&&p<=1&&(!i||p>=values[i-1])));
   assert(identityScrollProgress({top:-200,height:1500,viewport:900,pinned:true,distance:765,pinTop:96})<1);
   assert.equal(identityScrollProgress({reduced:true}),1);
 });
 
 test('desktop pins only a viewport-fitting identity, scrub follows scroll and reverses with no autoplay',async()=>{
   const s=setup();s.resolve();await Promise.resolve();s.settle();
-  assert(s.hero.classList.contains('has-scroll-knot'));assert.equal(s.draws.at(-1),.32);
+  assert(s.hero.classList.contains('has-scroll-knot'));assert.equal(s.draws.at(-1),0);
   assert.equal(s.frames.size,0);
-  s.setTop(-800);s.listeners.scroll();s.settle();assert.equal(s.draws.at(-1),1);
+  s.setTop(-1600);s.listeners.scroll();s.settle();assert.equal(s.draws.at(-1),1);
   assert(s.steps[2].classList.contains('is-current'));
-  s.setTop(-200);s.listeners.scroll();s.settle();assert(s.draws.at(-1)>.32&&s.draws.at(-1)<1);
+  s.setTop(-200);s.listeners.scroll();s.settle();assert(s.draws.at(-1)>0&&s.draws.at(-1)<1);
   assert.equal(s.frames.size,0);
 });
 
@@ -51,7 +51,7 @@ test('leaving, hidden documents and reduced motion cancel pending animation and 
   const s=setup();s.resolve();await Promise.resolve();s.settle();
   s.setTop(-350);s.listeners.scroll();s.controller.setActive(false);assert.equal(s.frames.size,0);
   s.listeners.scroll();assert.equal(s.frames.size,0);
-  s.controller.setActive(true);s.settle();assert(s.draws.at(-1)>.32);
+  s.controller.setActive(true);s.settle();assert(s.draws.at(-1)>0);
   s.doc.hidden=true;s.docListeners.visibilitychange();assert.equal(s.frames.size,0);
   s.doc.hidden=false;s.docListeners.visibilitychange();s.settle();
   s.media.matches=true;s.media.change();s.settle();

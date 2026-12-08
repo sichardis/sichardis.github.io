@@ -2237,187 +2237,80 @@ function initFooterContacts(footer, environment = {}) {
 return {isMobileContactDevice, initFooterContacts};
 })();
 
-// rope-photo.js
-__modules["rope-photo.js"] = (() => {
-// Original photographic pixels, revealed in path order. No final-image replacement.
-const clamp01 = value => Math.max(0, Math.min(1, value));
+// knot-stroke.js
+__modules["knot-stroke.js"] = (() => {
+const clamp=n=>Math.max(0,Math.min(1,n));
+const ease=n=>n*n*(3-2*n);
+const mix=(a,b,t)=>a.map((p,i)=>p.map((v,j)=>v+(b[i][j]-v)*t));
 
-function revealPhotoPixels(photo, times, progress, output, width = times.length, work = null) {
-  const count = times.length;
-  const height = count / width;
-  const mask = work?.mask || new Float32Array(count);
-  const horizontal = work?.horizontal || new Float32Array(count);
-  for (let i = 0; i < count; i++) {
-    const t = clamp01((progress - times[i]) / .045);
-    const main = t*t*(3-2*t);
-    mask[i] = main;
-  }
-  // Smooth the single reveal boundary at a consistent visual width. Only
-  // opacity is filtered; the original photographic color is never blurred.
-  const radius=Math.max(1,Math.round(width/180));
-  const divisor=radius*2+1;
-  for(let pass=0;pass<3;pass++) {
-    for(let y=0;y<height;y++) {
-      const row=y*width;let sum=0;
-      for(let k=-radius;k<=radius;k++) sum+=mask[row+Math.max(0,Math.min(width-1,k))];
-      for(let x=0;x<width;x++) {
-        horizontal[row+x]=sum/divisor;
-        sum+=mask[row+Math.min(width-1,x+radius+1)]-mask[row+Math.max(0,x-radius)];
-      }
-    }
-    for(let x=0;x<width;x++) {
-      let sum=0;
-      for(let k=-radius;k<=radius;k++) sum+=horizontal[Math.max(0,Math.min(height-1,k))*width+x];
-      for(let y=0;y<height;y++) {
-        mask[y*width+x]=sum/divisor;
-        sum+=horizontal[Math.min(height-1,y+radius+1)*width+x]-horizontal[Math.max(0,y-radius)*width+x];
-      }
-    }
-  }
-  output.set(photo);
-  for(let i=0;i<count;i++) output[i*4+3]=photo[i*4+3]*clamp01(mask[i]);
+// Material anchors of one continuous strand. The same anchors move through every pose.
+const tied=[[40,625],[450,465],[700,255],[1000,315],[1195,350],[1320,300],[1465,190],[1550,195],[1570,330],[1480,440],[1397,448],[1265,395],[1242,330],[1250,245],[1272,228],[1390,270],[1594,305],[1860,161],[2130,95]];
+const open=[[40,625],[450,465],[700,315],[970,340],[1135,365],[1180,205],[1390,90],[1600,120],[1740,300],[1700,500],[1510,570],[1290,500],[1135,365],[1150,620],[1430,645],[1690,580],[1900,480],[2060,390],[2130,300]];
+const through=[[40,625],[450,465],[700,255],[1000,315],[1195,350],[1250,240],[1420,130],[1610,160],[1700,330],[1590,520],[1380,540],[1190,430],[1180,310],[1260,180],[1430,195],[1540,300],[1490,390],[1330,335],[1440,270]];
+const lengths=[0];
+for(let i=1;i<tied.length;i++)lengths.push(lengths[i-1]+Math.hypot(tied[i][0]-tied[i-1][0],tied[i][1]-tied[i-1][1]));
+const loose=tied.map((_,i)=>{const u=lengths[i]/lengths.at(-1);return [40+2090*u,625-265*u-42*Math.sin(u*Math.PI*2)];});
+const pulled=tied.map(([x,y],i)=>i<4||i>16?[x,y]:[1400+(x-1400)*1.22,320+(y-320)*1.22]);
+const poses=[{at:.25,points:loose},{at:.48,points:open},{at:.72,points:through},{at:.87,points:pulled},{at:1,points:tied}];
 
+function strokePath(points,start=0,end=points.length-1){
+  if(!points.length)return '';
+  const n=v=>Number(v.toFixed(2));
+  let d=`M ${n(points[start][0])} ${n(points[start][1])}`;
+  for(let i=start;i<end;i++){
+    const a=points[Math.max(0,i-1)],b=points[i],c=points[i+1],e=points[Math.min(points.length-1,i+2)];
+    d+=` C ${n(b[0]+(c[0]-a[0])/6)} ${n(b[1]+(c[1]-a[1])/6)}, ${n(c[0]-(e[0]-b[0])/6)} ${n(c[1]-(e[1]-b[1])/6)}, ${n(c[0])} ${n(c[1])}`;
+  }
+  return d;
 }
 
-function createPhotoRope(canvas, photoUrl, timelineUrl) {
-  const photo = new Image();
-  const timeline = new Image();
-  photo.src = photoUrl;
-  timeline.src = timelineUrl;
-  let prepared;
-  let progress = 1;
-  let frame = 0;
-  const context = canvas.getContext('2d');
-  if (!context) throw new Error('Photographic rope canvas unavailable');
-  function surface(width, height) {
-    const element = document.createElement('canvas');
-    element.width = width;
-    element.height = height;
-    return element;
-  }
-  function prepare() {
-    const width = Math.min(2172, Math.max(600, Math.round((canvas.clientWidth || 1080) * Math.min(devicePixelRatio || 1, 2))));
-    const height = Math.round(width / 3);
-    canvas.width = width;
-    canvas.height = height;
-    const source = surface(width, height);
-    const ctx = source.getContext('2d', {willReadFrequently:true});
-    ctx.drawImage(photo, 0, 0, width, height);
-    const pixels = ctx.getImageData(0, 0, width, height).data;
-    ctx.clearRect(0, 0, width, height);
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(timeline, 0, 0, width, height);
-    const map = ctx.getImageData(0, 0, width, height).data;
-    const times = new Float32Array(width * height);
-    for (let i = 0, p = 0; i < times.length; i++, p += 4) {
-      times[i] = ((map[p] << 8) | map[p + 1]) / 65535;
-    }
-    prepared = {pixels, times, width, work:{mask:new Float32Array(times.length),horizontal:new Float32Array(times.length)}, output:context.createImageData(width, height)};
-  }
-  function render(value) {
-    progress = clamp01(value);
-    if (!prepared) return;
-    const {pixels,times,width,work,output} = prepared;
-    revealPhotoPixels(pixels,times,progress,output.data,width,work);
-    context.putImageData(output, 0, 0);
-    canvas.dataset.progress = progress.toFixed(4);
-  }
-  function cancel() { cancelAnimationFrame(frame); frame = 0; }
-  function play(duration = 4200) {
-    cancel();
-    render(0);
-    const start = performance.now();
-    const tick = now => {
-      render((now - start) / duration);
-      if (progress < 1) frame = requestAnimationFrame(tick);
-      else frame = 0;
-    };
-    frame = requestAnimationFrame(tick);
-  }
-  const ready = Promise.all([photo.decode(), timeline.decode()]).then(() => {
-    prepare();
-    render(1);
-    canvas.hidden = false;
-    canvas.parentElement.querySelector('[data-rope-fallback]')?.setAttribute('hidden','');
-    new ResizeObserver(() => {
-      if (!canvas.clientWidth) return;
-      const width = Math.min(2172, Math.max(600, Math.round(canvas.clientWidth * Math.min(devicePixelRatio || 1,2))));
-      if (width !== canvas.width) { prepare(); render(progress); }
-    }).observe(canvas);
-  });
-  return {ready, render, play, cancel};
-}
-
-// The same photograph and path map, scrubbed on the GPU for responsive scrolling.
-// A 2D canvas remains available on devices without WebGL.
-function createScrollPhotoRope(canvas, photoUrl, timelineUrl, initialProgress=.32) {
-  const gl=canvas.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:false,powerPreference:'low-power'});
-  if(!gl){
-    const fallback=createPhotoRope(canvas,photoUrl,timelineUrl);
-    const ready=fallback.ready.then(()=>fallback.render(initialProgress));
-    return {...fallback,ready};
-  }
-  let progress=clamp01(initialProgress),prepared=false,last=-1;
-  const photo=new Image(),timeline=new Image();photo.src=photoUrl;timeline.src=timelineUrl;
-  function shader(type,source){
-    const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);
-    if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw new Error('Rope shader unavailable');
-    return shader;
-  }
-  const vertex=shader(gl.VERTEX_SHADER,'attribute vec2 position; attribute vec2 uv; varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position,0.0,1.0);}');
-  const fragment=shader(gl.FRAGMENT_SHADER,`precision highp float;
-    varying vec2 vUv; uniform sampler2D photo; uniform sampler2D timeline; uniform float progress;
-    void main(){
-      vec4 color=texture2D(photo,vUv);vec2 encoded=texture2D(timeline,vUv).rg;
-      float arrival=(encoded.r*65280.0+encoded.g*255.0)/65535.0;
-      float visible=smoothstep(arrival,arrival+0.045,progress);
-      gl_FragColor=vec4(color.rgb,color.a*visible);
-    }`);
-  const program=gl.createProgram();gl.attachShader(program,vertex);gl.attachShader(program,fragment);gl.linkProgram(program);
-  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error('Rope program unavailable');
-  gl.useProgram(program);
-  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
-  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,0,1,1,-1,1,1,-1,1,0,0,-1,1,0,0,1,-1,1,1,1,1,1,0]),gl.STATIC_DRAW);
-  for(const [name,offset] of [['position',0],['uv',8]]){
-    const location=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(location);gl.vertexAttribPointer(location,2,gl.FLOAT,false,16,offset);
-  }
-  const progressUniform=gl.getUniformLocation(program,'progress');
-  const textures=[gl.createTexture(),gl.createTexture()];
-  function upload(){
-    [photo,timeline].forEach((image,index)=>{
-      gl.activeTexture(gl.TEXTURE0+index);gl.bindTexture(gl.TEXTURE_2D,textures[index]);
-      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-      const filter=index?gl.NEAREST:gl.LINEAR;
-      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,filter);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filter);
-      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
-      gl.uniform1i(gl.getUniformLocation(program,index?'timeline':'photo'),index);
+function knotStrokePose(value){
+  const p=clamp(value);let points;
+  if(p<=.25){
+    // Unfurl the free end from left to right; the faint complete guide stays underneath.
+    const extent=.045+.955*ease(p/.25);
+    points=loose.map(([x,y],i)=>{
+      const u=lengths[i]/lengths.at(-1)*extent;
+      return [40+2090*u,625-265*u-42*Math.sin(u*Math.PI*2)];
     });
+  } else {
+    const next=poses.findIndex(pose=>pose.at>=p),right=poses[next],left=poses[next-1];
+    points=mix(left.points,right.points,ease((p-left.at)/(right.at-left.at)));
   }
-  function render(value){
-    progress=clamp01(value);
-    if(!prepared||Math.abs(progress-last)<.00005||gl.isContextLost())return;
-    gl.uniform1f(progressUniform,progress);gl.drawArrays(gl.TRIANGLES,0,6);
-    last=progress;canvas.dataset.progress=progress.toFixed(4);
-  }
-  function resize(){
-    if(!canvas.clientWidth)return;
-    const width=Math.min(2172,Math.max(600,Math.round(canvas.clientWidth*Math.min(devicePixelRatio||1,2))));
-    if(canvas.width!==width){canvas.width=width;canvas.height=Math.round(width/3);}
-    gl.viewport(0,0,canvas.width,canvas.height);last=-1;render(progress);
-  }
-  const ready=Promise.all([photo.decode(),timeline.decode()]).then(()=>{
-    upload();prepared=true;resize();render(progress);canvas.hidden=false;
-    canvas.parentElement.querySelector('[data-rope-fallback]')?.setAttribute('hidden','');
-    new ResizeObserver(resize).observe(canvas);
-  });
-  canvas.addEventListener('webglcontextlost',event=>{
-    event.preventDefault();canvas.hidden=true;
-    canvas.parentElement.querySelector('[data-rope-fallback]')?.removeAttribute('hidden');
-  });
-  return {ready,render,cancel(){}};
+  return {
+    points,path:strokePath(points),guide:strokePath(tied),
+    // The moving end first passes under the loop, then emerges over its standing part.
+    loopFront:strokePath(points,4,6),tailFront:strokePath(points,14,17),
+    loopOver:ease(clamp((p-.32)/.1)),
+    tailOver:ease(clamp((p-.73)/.13)),tip:points.at(-1),
+  };
 }
 
-return {revealPhotoPixels, createPhotoRope, createScrollPhotoRope};
+function createKnotStroke(artwork){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 2172 724');svg.setAttribute('role','img');
+  svg.setAttribute('aria-label','스크롤하면 실이 고리를 만들고, 끝이 고리를 통과한 뒤 조여져 매듭이 되는 모습');
+  svg.classList.add('hero-rope','identity-knot-stroke');
+  svg.innerHTML=`<path class="knot-stroke-guide"/><path class="knot-stroke-live"/><g class="knot-loop-front"><path class="knot-stroke-gap"/><path class="knot-stroke-live"/></g><g class="knot-tail-front"><path class="knot-stroke-gap"/><path class="knot-stroke-live"/></g>`;
+  const guide=svg.querySelector('.knot-stroke-guide'),live=svg.querySelector('.knot-stroke-live');
+  const loop=svg.querySelector('.knot-loop-front'),tail=svg.querySelector('.knot-tail-front');
+  let last=-1;
+  function render(value){
+    if(Math.abs(last-value)<.00001)return;
+    const pose=knotStrokePose(value);last=value;
+    guide.setAttribute('d',pose.guide);live.setAttribute('d',pose.path);
+    for(const path of loop.querySelectorAll('path'))path.setAttribute('d',pose.loopFront);
+    for(const path of tail.querySelectorAll('path'))path.setAttribute('d',pose.tailFront);
+    loop.style.opacity=pose.loopOver*(1-pose.tailOver);tail.style.opacity=pose.tailOver;
+    svg.dataset.progress=clamp(value).toFixed(4);
+  }
+  render(0);artwork.append(svg);
+  artwork.querySelector('[data-rope-canvas]').hidden=true;
+  artwork.querySelector('[data-rope-fallback]').hidden=true;
+  return {ready:Promise.resolve(),render,cancel(){}};
+}
+
+return {strokePath, knotStrokePose, createKnotStroke};
 })();
 
 // moments.js
@@ -3208,14 +3101,14 @@ const clamp=value=>Math.max(0,Math.min(1,value));
 function identityScrollProgress({top,height,viewport,pinned=false,distance=0,pinTop=0,reduced=false}){
   if(reduced)return 1;
   const raw=pinned?clamp((pinTop-top)/Math.max(1,distance)):clamp((viewport*.88-top)/Math.max(140,height+viewport*.24));
-  // Keep the first end of the strand visible at rest, and the completed knot at 1.
-  return .32+.68*(raw*raw*(3-2*raw));
+  // Scroll changes the physical pose of the strand, including its free end.
+  return raw;
 }
 
 function initIdentityScroll(home,hero,pin,scene,renderer,{window:win=window,document:doc=document}={}){
   const media=win.matchMedia('(prefers-reduced-motion: reduce)');
   const steps=[...scene.querySelectorAll('.identity-step')],artwork=scene.querySelector('.thread-artwork');
-  let active=!home.hidden,ready=false,failed=false,frame=0,lastStep=-1,pinned=false,distance=0,pinTop=0,current=.32,target=.32,previousTime=0;
+  let active=!home.hidden,ready=false,failed=false,frame=0,lastStep=-1,pinned=false,distance=0,pinTop=0,current=0,target=0,previousTime=0;
   scene.dataset.motionState='preparing';
   steps.forEach(step=>{step.classList.add('is-visible');step.removeAttribute('aria-hidden');});
   function cancel(){win.cancelAnimationFrame(frame);frame=0;previousTime=0;}
@@ -3225,7 +3118,7 @@ function initIdentityScroll(home,hero,pin,scene,renderer,{window:win=window,docu
     const available=win.innerHeight-header-48;
     const content=scene.getBoundingClientRect().height+48;
     pinned=!media.matches&&win.innerWidth>=900&&available>=content&&available>=400;
-    distance=pinned?Math.min(900,Math.max(440,win.innerHeight*.85)):0;
+    distance=pinned?Math.min(1200,Math.max(600,win.innerHeight*1.18)):0;
     pinTop=header+16;
     hero.classList.toggle('has-scroll-knot',pinned);
     hero.style.setProperty('--identity-pin-height',`${available}px`);
@@ -3238,7 +3131,7 @@ function initIdentityScroll(home,hero,pin,scene,renderer,{window:win=window,docu
   }
   function draw(value){
     renderer.render(value);scene.dataset.scrollProgress=value.toFixed(4);
-    const step=Math.min(2,Math.floor(clamp((value-.32)/.68)*3));
+    const step=value<.28?0:value<.82?1:2;
     if(step!==lastStep){lastStep=step;steps.forEach((item,i)=>item.classList.toggle('is-current',i===step));}
   }
   function tick(time){
@@ -3290,7 +3183,7 @@ const { initContactForm } = __modules["contact.js"];
 const { pdfDocuments } = __modules["pdf-documents.js"];
 const { loadNamedPdf } = __modules["pdf-reader.js"];
 const { initFooterContacts } = __modules["footer-contact.js"];
-const { createScrollPhotoRope } = __modules["rope-photo.js"];
+const { createKnotStroke } = __modules["knot-stroke.js"];
 const { initMoments } = __modules["moments.js"];
 const { initSmoothScrolling } = __modules["smooth-scroll.js"];
 const { initHomeReveals } = __modules["home-reveal.js"];
@@ -3962,8 +3855,8 @@ initProfileRecords();
 const threadScene=$('.identity-stage');
 const threadArtwork=threadScene.querySelector('.thread-artwork');
 try {
-  const ropePhoto=createScrollPhotoRope(threadArtwork.querySelector('[data-rope-canvas]'),'./assets/identity-rope.png','./assets/identity-rope-flow.png?v=single-photo-stroke-20261128');
-  identityMotion=initIdentityScroll($('[data-page="home"]'),$('.identity-hero'),$('.identity-pin'),threadScene,ropePhoto);
+  const knotStroke=createKnotStroke(threadArtwork);
+  identityMotion=initIdentityScroll($('[data-page="home"]'),$('.identity-hero'),$('.identity-pin'),threadScene,knotStroke);
 } catch {
   threadScene.dataset.motionState='fallback';
   threadArtwork.querySelector('[data-rope-canvas]').hidden=true;
