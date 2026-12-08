@@ -157,10 +157,10 @@ function nextProjectId(items, id) {
 }
 
 function pdfPreviewMarkup(project, escape) {
-  if (project.pdfParts) return '<button class="detail-pdf" type="button" data-pdf-view>PDF 보기</button>';
+  if (project.pdfParts) return '<button class="detail-pdf" type="button" data-pdf-view>PDF 풀어보기</button>';
   if (!project.pdf) return '';
   const page = Number.isInteger(project.pdfStartPage) ? `#page=${project.pdfStartPage}` : '';
-  return `<a class="detail-pdf" data-pdf-file-view href="${escape(project.pdf + page)}" target="_blank" rel="noopener noreferrer">PDF 보기</a>`;
+  return `<a class="detail-pdf" data-pdf-file-view href="${escape(project.pdf + page)}" target="_blank" rel="noopener noreferrer">PDF 풀어보기</a>`;
 }
 
 function nextProjectPreviewMarkup(project, definition, escape) {
@@ -209,7 +209,7 @@ function pdfDownloadMarkup(project, escape) {
   const control = project.pdfParts
     ? '<button class="bridge-download" type="button" data-pdf-parts>PDF 다운로드</button>'
     : `<a class="bridge-download" data-pdf-download href="${escape(project.pdf)}" download="${escape(project.pdfFilename)}">PDF 다운로드</a>`;
-  return `<div class="detail-download-row"><p>원본 문서<span>${escape(project.pdfFilename)}</span>${pageHint ? `<small>${escape(pageHint)}</small>` : ''}</p>${control}</div>`;
+  return `<div class="detail-download-row"><p>원본 문서 담아가기<span>${escape(project.pdfFilename)}</span>${pageHint ? `<small>${escape(pageHint)}</small>` : ''}</p>${control}</div>`;
 }
 
 function teamPhotosMarkup(projectId, photos, escape) {

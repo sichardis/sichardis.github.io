@@ -83,7 +83,7 @@
 .project-detail .detail-toolbar .back-link:is(:hover, :focus-visible) { color: var(--accent); }
 .project-detail .detail-toolbar .detail-pdf { background: var(--accent-soft); color: #222; }
 .project-detail .detail-toolbar .detail-pdf:is(:hover, :focus-visible) { background: var(--accent); color: #fff; }
-.project-detail .detail-heading .eyebrow { color: #777; font-size: 13px; line-height: 1.6; letter-spacing: -.01em; margin-bottom: calc(12 * var(--detail-unit)); }
+.project-detail .detail-heading .eyebrow { color: #777; font-size: 16px; line-height: 1.6; letter-spacing: -.01em; margin-bottom: calc(12 * var(--detail-unit)); }
 .project-detail .detail-meta-divider { margin-inline: calc(8 * var(--detail-unit)); }
 .project-detail .detail-toolbar .detail-next-project { margin-left:auto; margin-right:0; }
 .project-detail .detail-next-wrap { position:relative; margin-left:auto; display:inline-flex; }
