@@ -49,7 +49,7 @@ test('every story has a thumbnail and an original, with a lighter initial galler
 });
 
 
-test('knot photos reveal in visual left-to-right order within a short total duration', () => {
+test('photos reveal in visual left-to-right order within a short total duration', () => {
   const calls=[];
   const make=(id,left)=>({getBoundingClientRect:()=>({left,top:0}),animate(frames,options){calls.push({id,frames,options});return {finished:Promise.resolve()};}});
   const buttons=[make('right',800),make('left',20),make('crossing',400)];
