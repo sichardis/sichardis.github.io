@@ -48,222 +48,234 @@ export const momentsData = [
     connection:'성과를 소개할 때 수상 사실에 더해 조사와 설계, 검증을 거쳐 방향을 구체화한 과정을 함께 전달하려고 합니다.' },
 ];
 
-// A loose field of photographs, with enough room for each card to drift.
-export const floatingPhotoPositions = [[8,20,-6],[24,12,5],[41,24,-4],[59,15,7],[76,24,-5],[92,12,4],[12,49,6],[28,58,-5],[45,45,3],[62,55,-6],[78,46,5],[92,56,-3],[7,82,-4],[24,87,4],[41,78,-5],[58,86,6],[74,79,-4],[91,85,3]];
-const photoOrder = [5,6,7,0,1,10,11,12,13,2,8,9,3,14,15,16,17,4];
-const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Three aligned columns, with curated image sizes and staggered starting heights.
+export const momentGalleryImages = [
+  ['drawing-together',1050,700,1,0],
+  ['chak-exhibition',1600,1200,.84,.5],
+  ['chak-dalant-award',1600,1067,.94,1],
+  ['korail-eye-tracking',1600,1200,.88,.5],
+  ['showing-flow',1050,700,1,0],
+  ['vinyl-teamwork',1200,1600,.8,1],
+  ['preparing-action',1050,700,1,0],
+  ['small-kindness',1050,700,.88,1],
+  ['freshman-orientation',1600,1067,1,0],
+  ['chak-exhibition-memory',1200,1600,.8,.5],
+  ['local-rules',1050,700,1,0],
+  ['meeting-dogs',1050,700,.88,1],
+  ['space-for-care',1050,700,1,0],
+  ['drinks-preparation',1600,1200,.86,.5],
+  ['hangang-kindness',1600,900,1,0],
+  ['drinks-sharing',1200,1600,.84,0],
+  ['chak-second-review',1600,1200,1,0],
+  ['finishing-together',1050,700,.9,1],
+].map(([id,width,height,scale,align])=>({id,width,height,scale,align}));
 
-// Wait for every decode, including on failure, before changing the group state.
+const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+export function layoutMomentGallery(width, images=momentGalleryImages) {
+  if (!(width>0)) return {height:0,positions:[]};
+  const columns=width<560?1:width<1000?2:3;
+  const gap=Math.min(56,Math.max(24,width*.03));
+  const rowGap=Math.min(80,Math.max(36,width*.05));
+  const columnWidth=(width-gap*(columns-1))/columns;
+  const nextTop=Array.from({length:columns},(_,i)=>columns===1||i===0?0:i===1?Math.min(112,width*.078):Math.min(48,width*.03));
+  const positions=images.map((image,index)=>{
+    const column=index%columns;
+    const scale=columns===1?Math.max(.92,image.scale):image.scale;
+    const photoWidth=columnWidth*scale;
+    const height=photoWidth*2/3;
+    const left=column*(columnWidth+gap)+(columnWidth-photoWidth)*image.align;
+    const top=nextTop[column];nextTop[column]=top+height+rowGap;
+    return {id:image.id,left,top,width:photoWidth,height};
+  });
+  return {positions,height:Math.max(...nextTop)-rowGap};
+}
+
 export async function prepareMomentImages(images) {
-  const results = await Promise.allSettled(images.map(image => image.decode()));
-  if (results.some(result => result.status === 'rejected')) throw new Error('Photo preparation failed');
+  const results=await Promise.allSettled(images.map(image=>image.decode()));
+  if(results.some(result=>result.status==='rejected'))throw new Error('Photo preparation failed');
 }
 
-// Keep the brief left-to-right entrance before the continuous drift begins.
-export function revealMomentPhotos(buttons, {reduced = false} = {}) {
-  if (reduced || buttons.some(button => typeof button.animate !== 'function')) return [];
-  return buttons.map(button => ({button, bounds:button.getBoundingClientRect()}))
-    .sort((a,b) => a.bounds.left - b.bounds.left || a.bounds.top - b.bounds.top)
-    .map(({button}, index) => button.animate([
-      {opacity:0, translate:'-12px 8px', scale:'.96'},
-      {opacity:.55, translate:'0px 0px', scale:'1'},
-    ], {duration:340, delay:index * 22, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards'}));
+export function revealMomentPhotos(buttons,{reduced=false}={}) {
+  if(reduced||buttons.some(button=>typeof button.animate!=='function'))return [];
+  return buttons.map(button=>({button,bounds:button.getBoundingClientRect()}))
+    .sort((a,b)=>a.bounds.left-b.bounds.left||a.bounds.top-b.bounds.top)
+    .map(({button},index)=>button.animate([
+      {opacity:0,translate:'0 18px'},
+      {opacity:1,translate:'0 0'},
+    ],{duration:420,delay:index*22,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}));
 }
 
-// The selected photos settle into a strip before the story is revealed.
-export function arrangeMomentPhotos(buttons, origins, container, {reduced = false} = {}) {
-  if (reduced || buttons.some(button => typeof button.animate !== 'function')) return [];
-  const area = container.getBoundingClientRect();
-  const destinations = buttons.map(button => ({button, rect:button.getBoundingClientRect(), width:button.offsetWidth, height:button.offsetHeight}));
-  return destinations.sort((a,b) => a.rect.left - b.rect.left).map(({button,rect,width,height},index) => {
-    const origin = origins.get(button);
-    if (!origin || !origin.width || !width) return null;
-    const turn = button.dataset.aligned === 'true' ? 0 : Number.parseFloat(button.style.getPropertyValue('--photo-turn')) || 0;
-    const center = r => ({x:r.left+r.width/2-area.left+container.scrollLeft,y:r.top+r.height/2-area.top});
-    const start = center(origin.rect), end = center(rect);
-    const endScale = button.dataset.aligned === 'true' && button.getAttribute('aria-pressed') === 'true' ? 1.18 : 1;
-    return button.animate([
-      {left:`${start.x}px`,top:`${start.y}px`,width:`${origin.width}px`,height:`${origin.height}px`,transform:`translate(-50%,-50%) rotate(${origin.turn}deg) scale(${origin.scale || 1})`,visibility:'visible'},
-      {left:`${end.x}px`,top:`${end.y}px`,width:`${width}px`,height:`${height}px`,transform:`translate(-50%,-50%) rotate(${turn}deg) scale(${endScale})`,visibility:'visible'},
-    ], {duration:460,delay:index*6,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
-  }).filter(Boolean);
+// Only the chosen photo moves. Every other photograph retains its position.
+export function expandMomentImage(image,source,{reduced=false,reverse=false}={}) {
+  if(reduced||!source?.width||!source?.height||typeof image.animate!=='function')return null;
+  const target=image.getBoundingClientRect();
+  if(!target.width||!target.height)return null;
+  // Cropped landscape previews can open an uncropped portrait. Never stretch it.
+  if(Math.abs(source.width/source.height-target.width/target.height)>.03) {
+    const small={opacity:0,transform:'scale(.97)'};
+    const large={opacity:1,transform:'scale(1)'};
+    return image.animate(reverse?[large,small]:[small,large],{
+      duration:reverse?320:420,easing:'cubic-bezier(.22,1,.36,1)',fill:'both',
+    });
+  }
+  const small={transformOrigin:'0 0',transform:`translate(${source.left-target.left}px,${source.top-target.top}px) scale(${source.width/target.width},${source.height/target.height})`};
+  const large={transformOrigin:'0 0',transform:'translate(0,0) scale(1,1)'};
+  return image.animate(reverse?[large,small]:[small,large],{
+    duration:reverse?400:520,easing:'cubic-bezier(.22,1,.36,1)',fill:'both',
+  });
 }
 
 export function initMoments(root) {
-  const $ = selector => root.querySelector(selector);
-  const photos = $('.moments-photos');
-  const figure = $('.moments-selected');
-  const hero = figure.querySelector('img');
-  const story = $('.moments-story');
-  const loadingText = $('[data-moments-loading-text]');
-  const retry = $('[data-moments-retry]');
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let currentId = null;
-  let frame = 0;
-  let selectionVersion = 0;
-  let animations = [];
-  const route = id => id ? `#/moments/${id}` : '#/moments';
-  root.dataset.photosState = 'loading';
-  photos.inert = true;
-  photos.innerHTML = floatingPhotoPositions.map(([x,y,turn],index) => {
-    const order = photoOrder[index], item = momentsData[order];
-    const mobileX = [19,50,81][index%3] + (index%2 ? 1 : -1);
-    const mobileY = 8 + Math.floor(index/3)*16;
-    return `<button class="moment-photo" type="button" data-moment="${item.id}" data-order="${order}" style="--photo-x:${x}%;--photo-y:${y}%;--photo-turn:${turn}deg;--mobile-x:${mobileX}%;--mobile-y:${mobileY}%;--float-x:${7+index%4*2}px;--float-y:${7+index%3*3}px;--float-duration:${6.4+index%6*.65}s;--float-delay:${index%5*.19}s;--photo-layer:${index+1};--thumb-slot:${order}" aria-label="${esc(item.project+' · '+item.title)}"><div class="moment-photo-visual"><img src="./assets/optimized/moments/thumbs/${item.id}.webp" width="420" height="280" alt="${esc(item.alt)}" loading="eager" decoding="async" fetchpriority="low" style="object-position:${item.position || '50% 50%'}"></div></button>`;
+  const $=selector=>root.querySelector(selector);
+  const photos=$('.moments-photos'),stage=$('.moments-stage');
+  const reader=$('.moments-reader'),readerBody=$('.moments-reader-body');
+  const figure=$('.moments-selected'),hero=figure.querySelector('img');
+  const story=$('.moments-story');
+  const status=$('[data-moments-status]'),loadingText=$('[data-moments-loading-text]'),retry=$('[data-moments-retry]');
+  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  let currentId=null,version=0,frame=0,animations=[],returnId=null;
+  const route=id=>id?`#/moments/${id}`:'#/moments';
+  const records=momentGalleryImages.map(image=>momentsData.find(item=>item.id===image.id));
+  root.dataset.photosState='loading';photos.inert=true;
+  photos.innerHTML=momentGalleryImages.map(image=>{
+    const item=records.find(record=>record.id===image.id);
+    return `<button class="moment-photo" type="button" data-moment="${item.id}" aria-haspopup="dialog" aria-controls="moments-reader" aria-label="${esc(item.project+' · '+item.title)}"><span class="moment-photo-visual"><img src="./assets/optimized/moments/gallery/${item.id}.webp" width="960" height="640" style="object-position:${esc(item.position||'50% 50%')}" alt="${esc(item.alt)}" loading="eager" decoding="async" fetchpriority="low"></span></button>`;
   }).join('');
-  const buttons = [...photos.querySelectorAll('button')];
-  const thumbnails = buttons.map(button => button.querySelector('img'));
-  root.style.setProperty('--moment-count', momentsData.length);
-
+  const buttons=[...photos.querySelectorAll('button')];
+  const thumbnails=buttons.map(button=>button.querySelector('img'));
+  const buttonFor=id=>buttons.find(button=>button.dataset.moment===id);
+  function layout() {
+    const layout=layoutMomentGallery(photos.clientWidth);
+    if(!layout.positions.length)return;
+    stage.style.height=`${layout.height}px`;
+    layout.positions.forEach((position,index)=>{
+      const button=buttons[index];
+      for(const key of ['left','top','width','height'])button.style[key]=`${position[key]}px`;
+    });
+  }
   function cancelMotion() {
     cancelAnimationFrame(frame);
-    animations.forEach(animation => animation.cancel());
-    animations = [];
-    root.classList.remove('is-arranging','is-revealing');
+    animations.forEach(animation=>animation.cancel());animations=[];
   }
-  function positions() {
-    return new Map(buttons.map(button => [button, {
-      rect:button.querySelector('img').getBoundingClientRect(),width:button.offsetWidth,height:button.offsetHeight,
-      turn:currentId ? 0 : Number.parseFloat(button.style.getPropertyValue('--photo-turn')) || 0,
-      scale:currentId ? (button.getAttribute('aria-pressed')==='true' ? 1.18 : 1) : (button.matches(':hover,:focus-visible') ? 1.3 : 1),
-    }]));
+  function motion(element,frames,options) {
+    if(reduceMotion.matches||typeof element.animate!=='function')return null;
+    const animation=element.animate(frames,options);animations.push(animation);return animation;
   }
-  function revealDetail(version, instant = false) {
-    if (version !== selectionVersion || !currentId || root.hidden) return;
-    figure.hidden = story.hidden = false;
-    const item = momentsData.find(record => record.id === currentId);
-    $('[data-moments-status]').textContent = `${item.title}. 아래로 스크롤하면 경험 설명이 이어집니다.`;
-    if (!instant && !reduceMotion.matches && typeof figure.animate === 'function') {
-      animations.push(figure.animate([{opacity:0,translate:'0 12px',scale:'.98'},{opacity:1,translate:'0 0',scale:'1'}],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'}));
-      animations.push(story.animate([{opacity:0},{opacity:1}],{duration:280,easing:'ease-out'}));
-    }
+  function markSelection(id) {
+    buttons.forEach(button=>button.classList.toggle('is-selected',button.dataset.moment===id));
   }
-  function playArrangement(origins, version, complete) {
-    root.classList.add('is-arranging');
-    frame = requestAnimationFrame(() => {
-      if (version !== selectionVersion || root.hidden) return;
-      const active = buttons.find(button => button.dataset.moment === currentId);
-      photos.scrollTo({left:active ? Math.max(0,active.offsetLeft-photos.clientWidth/2) : 0,behavior:'instant'});
-      const moving = arrangeMomentPhotos(buttons,origins,photos,{reduced:reduceMotion.matches});
-      animations = moving;
-      Promise.allSettled(moving.map(animation=>animation.finished)).then(() => {
-        if (version !== selectionVersion) return;
-        // Drop the temporary fill only after the underlying layout is visible.
-        root.classList.remove('is-arranging');
-        moving.forEach(animation=>animation.cancel());
-        animations = [];
-        complete?.();
+  function showOverview() {
+    if(root.hidden||currentId||root.dataset.photosState!=='ready')return;
+    layout();const token=version;
+    frame=requestAnimationFrame(()=>{
+      if(token!==version||root.hidden||currentId)return;
+      const visible=buttons.filter(button=>{
+        const rect=button.getBoundingClientRect();return rect.top<window.innerHeight&&rect.bottom>0;
       });
+      animations=revealMomentPhotos(visible,{reduced:reduceMotion.matches});
     });
   }
-  function showOverview(origins = null) {
-    if (root.hidden || currentId || root.dataset.photosState !== 'ready') return;
-    const version = selectionVersion;
-    if (origins) { playArrangement(origins,version); return; }
-    root.classList.add('is-revealing');
-    frame = requestAnimationFrame(() => {
-      if (version !== selectionVersion || currentId || root.hidden) return;
-      const appearing = revealMomentPhotos(buttons,{reduced:reduceMotion.matches});
-      animations = appearing;
-      Promise.allSettled(appearing.map(animation=>animation.finished)).then(() => {
-        if (version !== selectionVersion) return;
-        animations = [];
-        root.classList.remove('is-revealing');
-      });
-    });
+  function finishClose(token,focus=true) {
+    if(token!==version||currentId)return;
+    cancelMotion();
+    if(reader.open)reader.close();
+    root.classList.remove('is-reading');markSelection(null);
+    if(focus&&!root.hidden)buttonFor(returnId)?.focus({preventScroll:true});
+    status.textContent='사진 모아보기로 돌아왔습니다.';
   }
-  async function preparePhotos(reload = false) {
-    root.dataset.photosState = 'loading';
-    photos.setAttribute('aria-busy','true');
-    photos.inert = true;
-    loadingText.textContent = '사진을 준비하고 있어요.';
-    retry.hidden = true;
-    if (reload) thumbnails.forEach(image => {
-      if (!image.complete || !image.naturalWidth) image.src=image.src.split('?')[0]+'?retry='+Date.now();
+  function fillStory(item) {
+    const thumbnail=buttonFor(item.id).querySelector('img');
+    hero.src=thumbnail.currentSrc||thumbnail.src;hero.alt=item.alt;
+    const token=version,original=new Image();
+    original.src=`./assets/optimized/${item.image}.webp`;
+    original.decode().then(()=>{
+      if(token===version&&currentId===item.id&&!root.hidden)hero.src=original.src;
+    }).catch(()=>{});
+    $('[data-moments-project]').textContent=`${item.project} · ${item.category}`;
+    $('[data-moments-photo-title]').textContent=item.title;
+    $('[data-moments-context]').textContent=`${records.indexOf(item)+1} / ${records.length}`;
+    story.innerHTML=`<div class="moments-story-body"><section><h3>경험한 장면</h3><p>${esc(item.scene)}</p></section><section><h3>발견한 실마리</h3><p>${esc(item.clue)}</p></section><section><h3>기획으로 이어가기</h3><p>${esc(item.connection)}</p></section><div class="moments-story-actions"><a class="document-button" href="${item.profile?'#/about':'#/project/'+item.projectId}">${item.profile?'프로필 이력 보기':'관련 프로젝트 보기'}</a></div></div>`;
+    readerBody.scrollTop=0;
+    status.textContent=`${item.title}. 사진과 경험 설명을 열었습니다.`;
+  }
+  function setRoute(id) {
+    const item=records.find(record=>record.id===id),nextId=item?.id??null;
+    if(nextId===currentId&&root.dataset.initialized)return;
+    const oldId=currentId,wasOpen=reader.open;
+    const fromGallery=!wasOpen&&root.dataset.initialized&&root.dataset.photosState==='ready';
+    const source=fromGallery&&item?buttonFor(item.id).querySelector('img').getBoundingClientRect():null;
+    cancelMotion();currentId=nextId;const token=++version;
+    root.dataset.initialized='true';layout();
+    if(item) {
+      returnId=item.id;fillStory(item);markSelection(item.id);
+      root.classList.add('is-reading');
+      if(!reader.open)reader.showModal();
+      frame=requestAnimationFrame(()=>{
+        if(token!==version||root.hidden||!currentId)return;
+        const expanding=expandMomentImage(hero,source,{reduced:reduceMotion.matches});
+        if(expanding)animations.push(expanding);
+        motion(story,[{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0'}],{duration:360,easing:'cubic-bezier(.22,1,.36,1)'});
+        if(!expanding)motion(figure,[{opacity:0},{opacity:1}],{duration:240,easing:'ease-out'});
+        $('[data-moments-photo-title]').focus({preventScroll:true});
+      });
+    } else if(wasOpen) {
+      returnId=oldId||returnId;
+      const target=buttonFor(returnId)?.querySelector('img').getBoundingClientRect();
+      const onScreen=target&&target.bottom>0&&target.top<window.innerHeight;
+      const closing=onScreen?expandMomentImage(hero,target,{reduced:reduceMotion.matches,reverse:true}):null;
+      if(closing)animations.push(closing);
+      const fading=motion(story,[{opacity:1},{opacity:0}],{duration:180,easing:'ease-out'});
+      const pending=closing||fading;
+      if(pending)pending.finished.then(()=>finishClose(token),()=>{});
+      else finishClose(token);
+    } else showOverview();
+  }
+  async function preparePhotos(reload=false) {
+    root.dataset.photosState='loading';photos.inert=true;photos.setAttribute('aria-busy','true');
+    loadingText.textContent='사진을 준비하고 있어요.';retry.hidden=true;
+    if(reload)thumbnails.forEach(image=>{
+      if(!image.complete||!image.naturalWidth)image.src=image.src.split('?')[0]+'?retry='+Date.now();
     });
     try {
       await prepareMomentImages(thumbnails);
-      root.dataset.photosState='ready';
-      photos.inert=false;
-      if (!root.hidden && !currentId) showOverview();
+      root.dataset.photosState='ready';photos.inert=false;showOverview();
     } catch {
-      root.dataset.photosState='error';
-      loadingText.textContent='사진을 불러오지 못했어요.';
-      retry.hidden=false;
+      root.dataset.photosState='error';loadingText.textContent='사진을 불러오지 못했어요.';retry.hidden=false;
     }
     photos.setAttribute('aria-busy','false');
   }
-  function setRoute(id) {
-    const item=momentsData.find(record=>record.id===id);
-    const nextId=item?.id ?? null;
-    if (nextId===currentId && root.dataset.initialized) return;
-    const wasReading=Boolean(currentId);
-    const fromOverview=!wasReading && Boolean(root.dataset.initialized) && root.dataset.photosState==='ready';
-    const origins=root.dataset.photosState==='ready' && ((fromOverview && item) || (wasReading && !item)) ? positions() : null;
-    cancelMotion();
-    currentId=nextId;
-    const version=++selectionVersion;
-    root.dataset.initialized='true';
-    if (origins) root.classList.add('is-arranging');
-    root.classList.toggle('is-reading',Boolean(item));
-    $('.moments-intro').hidden=Boolean(item);
-    $('.moments-toolbar').hidden=!item;
-    $('.moments-gallery-note').hidden=Boolean(item);
-    $('.moments-scroll-note').hidden=!item;
-    figure.hidden=story.hidden=true;
-    buttons.forEach(button=>{
-      button.classList.toggle('is-selected',button.dataset.moment===nextId);
-      button.setAttribute('aria-pressed',String(button.dataset.moment===nextId));
-      button.dataset.aligned=String(Boolean(item));
-    });
-    if (item) {
-      const thumbnail=buttons.find(button=>button.dataset.moment===item.id).querySelector('img');
-      hero.src=thumbnail.currentSrc || thumbnail.src;hero.alt=item.alt;
-      const original=new Image();original.src=`./assets/optimized/${item.image}.webp`;
-      original.decode().then(()=>{if(version===selectionVersion)hero.src=original.src;}).catch(()=>{});
-      $('[data-moments-project]').textContent=`${item.project} · ${item.category}`;
-      $('[data-moments-photo-title]').textContent=item.title;
-      $('[data-moments-context]').textContent=`${momentsData.indexOf(item)+1} / ${momentsData.length} · ${item.project}`;
-      story.innerHTML=`<header class="moments-story-heading"><p>${esc(item.project)}에서 찾은 실마리</p><h2 id="moments-story-title">${esc(item.title)}</h2></header><div class="moments-story-body"><section><h3>경험한 장면</h3><p>${esc(item.scene)}</p></section><section><h3>발견한 실마리</h3><p>${esc(item.clue)}</p></section><section><h3>기획으로 이어가기</h3><p>${esc(item.connection)}</p></section><div class="moments-story-actions"><a class="document-button" href="${item.profile ? '#/about' : '#/project/'+item.projectId}">${item.profile ? '프로필 이력 보기' : '관련 프로젝트 보기'}</a><button class="document-button" type="button" data-moments-next>다음 장면 읽기</button></div></div>`;
-      if (origins) {
-        $('[data-moments-status]').textContent='사진을 가지런히 모으고 있습니다.';
-        playArrangement(origins,version,()=>revealDetail(version));
-      } else {
-        frame=requestAnimationFrame(()=>{
-          if(version!==selectionVersion || root.hidden)return;
-          const active=buttons.find(button=>button.dataset.moment===item.id);
-          photos.scrollTo({left:Math.max(0,active.offsetLeft-photos.clientWidth/2),behavior:'instant'});
-          revealDetail(version);
-        });
-      }
-    } else {
-      photos.scrollLeft=0;
-      $('[data-moments-status]').textContent='사진 모아보기로 돌아왔습니다.';
-      showOverview(origins);
-    }
+  function next(direction) {
+    if(!currentId)return;
+    const index=records.findIndex(item=>item.id===currentId);
+    location.hash=route(records[(index+direction+records.length)%records.length].id);
   }
   root.addEventListener('click',event=>{
     const button=event.target.closest('[data-moment]');
-    if(button){
-      if(currentId===button.dataset.moment){window.scrollTo({top:0,behavior:reduceMotion.matches?'instant':'smooth'});return;}
-      location.hash=route(button.dataset.moment);
-    }
+    if(button)location.hash=route(button.dataset.moment);
     if(event.target.closest('[data-moments-close]'))location.hash=route();
-    if(event.target.closest('[data-moments-next]')){
-      const index=momentsData.findIndex(item=>item.id===currentId);
-      location.hash=route(momentsData[(index+1)%momentsData.length].id);
-    }
+    if(event.target.closest('[data-moments-next]'))next(1);
+    if(event.target.closest('[data-moments-prev]'))next(-1);
   });
-  root.addEventListener('keydown',event=>{
-    if(event.key==='Escape' && currentId){
-      location.hash=route();
-      requestAnimationFrame(()=>buttons.find(button=>!button.hidden)?.focus({preventScroll:true}));
-    }
+  reader.addEventListener('cancel',event=>{event.preventDefault();location.hash=route();});
+  reader.addEventListener('click',event=>{
+    if(event.target!==reader)return;
+    const rect=reader.getBoundingClientRect();
+    if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)location.hash=route();
   });
-  function settleMotion() { cancelMotion();if(currentId)revealDetail(selectionVersion,true); }
+  reader.addEventListener('keydown',event=>{
+    if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();next(event.key==='ArrowRight'?1:-1);}
+  });
+  function settleMotion() {
+    cancelMotion();layout();
+    if(!currentId&&reader.open)finishClose(version);
+  }
   window.addEventListener('resize',settleMotion);
   reduceMotion.addEventListener('change',settleMotion);
-  retry.addEventListener('click',()=>preparePhotos(true));
-  preparePhotos();
-  return {setRoute,leave(){cancelMotion();delete root.dataset.initialized;}};
+  retry.addEventListener('click',()=>preparePhotos(true));preparePhotos();
+  return {setRoute,leave(){
+    ++version;cancelMotion();currentId=null;
+    if(reader.open)reader.close();
+    root.classList.remove('is-reading');markSelection(null);delete root.dataset.initialized;
+  }};
 }

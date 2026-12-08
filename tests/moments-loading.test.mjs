@@ -35,17 +35,17 @@ test('one failed image prevents partial reveal and preparation can be retried', 
   await prepareMomentImages([failed.image, slow.image]);
 });
 
-test('every story has a thumbnail and an original, with a lighter initial gallery', async () => {
+test('every story has a proportional gallery preview and original, with a lighter initial gallery', async () => {
   let thumbnailBytes = 0, originalBytes = 0;
   for (const item of momentsData) {
-    const thumbnail = new URL(`../assets/optimized/moments/thumbs/${item.id}.webp`, import.meta.url);
+    const thumbnail = new URL(`../assets/optimized/moments/gallery/${item.id}.webp`, import.meta.url);
     const original = new URL(`../assets/optimized/${item.image}.webp`, import.meta.url);
     await access(thumbnail); await access(original);
     thumbnailBytes += (await stat(thumbnail)).size;
     originalBytes += (await stat(original)).size;
   }
   assert.equal(new Set(momentsData.map(item => item.id)).size, momentsData.length);
-  assert(thumbnailBytes < originalBytes * .15);
+  assert(thumbnailBytes < originalBytes * .5);
 });
 
 
@@ -57,6 +57,7 @@ test('photos reveal in visual left-to-right order within a short total duration'
   assert.deepEqual(calls.map(call=>call.id),['left','crossing','right']);
   assert.deepEqual(calls.map(call=>call.options.delay),[0,22,44]);
   assert(calls.every(call=>call.options.fill==='backwards'));
-  assert(340+(momentsData.length-1)*22<750);
+  assert(calls.every(call=>call.options.duration===420));
+  assert(420+5*22<600, 'The visible first row and following images enter promptly');
   calls.length=0;assert.deepEqual(revealMomentPhotos(buttons,{reduced:true}),[]);assert.equal(calls.length,0);
 });

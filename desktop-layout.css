@@ -145,13 +145,11 @@
   .project-detail .bridge-facts dd { font-size: calc(16 * var(--desktop-unit)); }
   .project-detail .bridge-facts dt { font-size: calc(14 * var(--desktop-unit)); }
 
-  .moments-page { --thumb-step: calc(80 * var(--desktop-unit)); --thumb-width: calc(64 * var(--desktop-unit)); }
   .moments-gallery-note,
   .moments-story-body p { font-size: calc(17 * var(--desktop-unit)); }
   .moments-toolbar,
   .moments-toolbar button,
   .moments-scroll-note { font-size: calc(15 * var(--desktop-unit)); }
-  .moments-page.is-reading .moment-photo { height: calc(48 * var(--desktop-unit)); }
 
   .contact-section { column-gap: calc(80 * var(--desktop-unit)); }
   .contact-heading > p,

@@ -377,13 +377,14 @@ function renderRoute({ focus = false } = {}) {
   if (page === 'about' && previousPage !== 'about') observeSkillMeters({reset: true});
   else if (page !== 'about') skillMeterObserver?.disconnect();
   const restoreList = page === 'projects' && previousPage === 'detail';
+  const keepMomentPosition = page === 'moments' && previousPage === 'moments';
   previousPage = page;
   queueDetailIndexUpdate();
   if (page === 'home' && !featuredLink) requestAnimationFrame(() => selectFeaturedCase(activeFeatured, {instant:true}));
   document.title = `${name} | 정서영 포트폴리오`;
   if (sectionLink) requestAnimationFrame(scrollToFeatured);
   else if (featuredLink) requestAnimationFrame(() => scrollToFeaturedCase(featuredLink[1]));
-  else { window.scrollTo({top:restoreList ? listScroll : 0,behavior:'instant'}); if (focus) $('#content').focus({preventScroll:true}); }
+  else if (!keepMomentPosition) { window.scrollTo({top:restoreList ? listScroll : 0,behavior:'instant'}); if (focus && !(page === 'moments' && route[1])) $('#content').focus({preventScroll:true}); }
   homeReveals.setActive(page === 'home');
   pageReveals.setRoute(page);
 }

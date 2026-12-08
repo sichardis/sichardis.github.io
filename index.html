@@ -21,15 +21,15 @@
   <link rel="stylesheet" href="./page-heading.css?v=compact-profile-20261208">
   <link rel="stylesheet" href="./detail-reading.css?v=concise-leads-20261208">
   <link rel="stylesheet" href="./text-flow.css?v=word-wrap-20261202">
-  <link rel="stylesheet" href="./moments.css?v=floating-photos-20261208">
-  <link rel="stylesheet" href="./desktop-layout.css?v=shared-page-width-20261208">
+  <link rel="stylesheet" href="./moments.css?v=editorial-gallery-3x2-20261208">
+  <link rel="stylesheet" href="./desktop-layout.css?v=editorial-gallery-3x2-20261208">
   <link rel="stylesheet" href="./home-strengths.css?v=single-profile-20261208">
   <link rel="stylesheet" href="./accessibility.css?v=unified-buttons-20261208">
   <link rel="stylesheet" href="./chak-detail.css?v=shared-story-20261208">
   <link rel="stylesheet" href="./home-reveal.css?v=scroll-reveal-20261208">
   <link rel="stylesheet" href="./page-reveal.css?v=scroll-reveal-20261208">
   <link rel="stylesheet" href="./document-menus.css?v=aligned-actions-20261208">
-  <script defer src="./app.js?v=profile-records-20261208"></script>
+  <script defer src="./app.js?v=editorial-gallery-3x2-20261208"></script>
   <link rel="stylesheet" href="./ui-controls.css?v=unified-buttons-20261208">
 </head>
 <body>
@@ -337,17 +337,22 @@
         </header>
       </section>
       <section class="moments-gallery container" aria-label="프로젝트와 활동 사진">
-        <div class="moments-toolbar" hidden><button type="button" data-moments-close>모아온 실마리로 돌아가기</button><p data-moments-context></p></div>
         <div class="moments-stage">
           <div class="moments-photos" role="group" aria-label="경험 사진 선택"></div>
           <div class="moments-loading" role="status" aria-live="polite"><p data-moments-loading-text>사진을 준비하고 있어요.</p><button type="button" data-moments-retry hidden>다시 불러오기</button></div>
-          <figure class="moments-selected" hidden><img width="1050" height="700" alt=""><figcaption><span data-moments-project></span><h2 data-moments-photo-title></h2></figcaption></figure>
         </div>
-        <div class="moments-gallery-note"><p>사진을 고르면 가지런히 모이고, 그 장면의 이야기가 펼쳐집니다.</p></div>
-        <p class="moments-scroll-note" hidden>아래로 스크롤해 이 경험에서 찾은 실마리를 읽어보세요.</p>
         <p class="sr-only" data-moments-status role="status" aria-live="polite"></p>
       </section>
-      <article class="moments-story container" hidden aria-labelledby="moments-story-title"></article>
+      <dialog class="moments-reader" id="moments-reader" aria-labelledby="moments-photo-title">
+        <div class="moments-toolbar"><button type="button" data-moments-close><span aria-hidden="true">←</span> 모아온 실마리로 돌아가기</button><div class="moments-reader-navigation"><button type="button" data-moments-prev aria-label="이전 장면 보기">←</button><p data-moments-context></p><button type="button" data-moments-next aria-label="다음 장면 보기">→</button></div></div>
+        <div class="moments-reader-body">
+          <header class="moments-reader-heading"><p data-moments-project></p><h2 id="moments-photo-title" data-moments-photo-title tabindex="-1"></h2></header>
+          <div class="moments-reader-grid">
+            <figure class="moments-selected"><img width="1050" height="700" alt=""></figure>
+            <article class="moments-story" aria-label="이 장면에서 찾은 실마리"></article>
+          </div>
+        </div>
+      </dialog>
     </div>
 
     <section data-page="detail" class="project-detail container" hidden aria-labelledby="detail-title">
