@@ -34,7 +34,6 @@ export const momentsData = [
     connection:'지역 환경 조사와 이용 시나리오를 함께 검토하며, 활동 전 준비부터 참여 이후 기록까지 이어지는 서비스의 범위를 정리했습니다.' },
   {"id": "chak-exhibition", "project": "착!", "projectId": "chak", "image": "moments/chak-exhibition", "alt": "착! 포스터와 체험 화면, 안내물로 구성한 전시 부스", "title": "기획을 관람객이 만나는 공간으로", "category": "착! 전시 부스", "scene": "착!의 전시 부스에는 서비스 소개와 선행 기록, 체험 화면을 함께 배치했습니다. 팀원들과 만든 프로젝트를 전시 공간에서 소개한 장면입니다.", "clue": "한 공간에서 포스터와 화면, 안내물을 함께 접하면 서비스의 의도를 여러 방식으로 전달할 수 있습니다. 처음 보는 사람도 내용을 따라갈 수 있는 구성을 중요하게 생각합니다.", "connection": "서비스를 설계할 때도 소개와 체험, 다음 행동이 자연스럽게 이어지는지 함께 살피려고 합니다."},
   {"id": "chak-exhibition-memory", "project": "착!", "projectId": "chak", "image": "moments/chak-exhibition-memory", "position": "50% 35%", "alt": "착! 전시 부스 앞에서 꽃다발을 들고 남긴 기념사진", "title": "함께 완성한 전시를 기록하며", "category": "착! 전시 기념사진", "scene": "착! 전시 부스 앞에서 기념사진을 남겼습니다. 기획과 준비를 거쳐 전시 공간까지 이어진 프로젝트의 한 장면을 기록했습니다.", "clue": "완성된 결과를 기록하는 일은 그 안에 담긴 준비 과정도 다시 돌아보게 합니다. 팀원들과 함께 만든 결과물과 지나온 과정을 함께 남기고 싶었습니다.", "connection": "결과물만 소개하기보다 기획을 시작한 이유와 함께 정리한 과정까지 설명할 수 있도록 기록을 모으고 있습니다."},
-  {"id": "chak-team-portrait", "project": "착!", "projectId": "chak", "image": "moments/chak-team-portrait", "position": "50% 62%", "alt": "분홍색 두건과 착! 손 모양 소품을 들고 촬영한 팀 단체사진", "title": "같은 프로젝트를 함께 만든 사람들", "category": "착! 팀 단체사진", "scene": "착! 팀원들과 분홍색 두건과 손 모양 소품을 들고 단체사진을 촬영했습니다. 프로젝트를 함께 만들어간 팀의 모습을 남긴 사진입니다.", "clue": "하나의 프로젝트에는 각자의 역할과 작업이 함께 담깁니다. 공동의 방향을 공유하며 결과물을 만드는 과정에서 팀 안의 소통도 중요하게 생각합니다.", "connection": "팀장으로서 서비스 기획과 역할, 일정을 조율했던 경험을 바탕으로 각자의 작업이 하나의 흐름으로 이어지도록 정리하려고 합니다."},
   {"id": "vinyl-teamwork", "project": "졸업준비위원회", "profile": true, "image": "moments/exhibition-vinyl-team", "position": "50% 58%", "alt": "졸업전시 준비 과정에서 시트지 부착 작업을 함께하는 전시팀", "title": "공간을 함께 완성하는 작업", "category": "전시팀 · 시트지 부착", "scene": "졸업준비위원회 전시팀에서 시트지 부착 작업을 함께 진행했습니다. 여러 사람이 각 구역을 준비하며 전시 공간을 만들어간 과정입니다.", "clue": "현장에서 함께 작업하려면 전체 배치와 각자가 맡은 일을 같은 기준으로 이해할 필요가 있습니다. 개별 작업이 전체 공간과 어떻게 연결되는지 살피게 됩니다.", "connection": "협업할 때도 전체 목표와 세부 작업을 함께 정리하고, 서로의 진행 상황을 공유할 수 있도록 하려고 합니다."},
   {"id": "drinks-preparation", "project": "착!", "projectId": "chak", "image": "moments/chak-drinks-preparation", "position": "55% 62%", "alt": "착! 음료 무료 나눔을 위해 음료와 QR 안내물을 준비하는 팀원들", "title": "나눔을 시작하기 전의 준비", "category": "착! 음료 무료 나눔", "scene": "착! 음료 무료 나눔을 위해 음료와 QR 안내물을 준비했습니다. 현장에서 사용할 안내 문구와 물품을 함께 정리한 장면입니다.", "clue": "활동의 취지를 전달하려면 참여자가 현장에서 보는 안내도 함께 준비되어야 합니다. 무엇을 하는 활동인지, 어디에서 내용을 확인할 수 있는지 살피는 과정이 필요합니다.", "connection": "참여를 요청하는 기능이나 콘텐츠를 만들 때 첫 안내와 실제 행동 사이의 연결을 함께 검토하려고 합니다."},
   {"id": "hangang-kindness", "project": "착!", "projectId": "chak", "image": "moments/chak-hangang-flowers", "alt": "착! 한강 선행 나눔을 위해 한 송이씩 포장해 준비한 꽃들", "title": "한 송이의 꽃으로 전하는 나눔", "category": "착! 한강 선행 나눔", "scene": "착!의 한강 선행 나눔 활동을 위해 꽃을 준비했습니다. 한 송이씩 포장한 꽃을 모아둔 사진은 현장 활동을 준비하던 과정을 담고 있습니다.", "clue": "작은 선행을 이야기하는 서비스가 실제 행동으로 이어지려면 구체적인 활동과 준비가 필요합니다. 나눔에 담은 취지를 어떤 방식으로 전할지 함께 생각하게 됩니다.", "connection": "추상적인 가치나 목표를 제시하는 데서 나아가, 사용자가 실천할 수 있는 행동과 장면으로 구체화하려고 합니다."},
@@ -51,7 +50,14 @@ export const momentsData = [
 
 // Photographs follow the original rope centreline in arc-length order.
 const knotPositions = [[5.0, 86.0, -2.6], [13.3, 81.99, -14.4], [20.66, 69.84, -23.96], [26.73, 52.09, -22.51], [33.69, 39.8, -11.35], [41.75, 39.58, 9.95], [49.8, 45.7, 9.61], [57.58, 44.43, -12.39], [64.6, 36.35, -12.71], [68.85, 40.02, -1.41], [66.67, 54.05, -2.99], [60.6, 54.8, -9.33], [58.98, 41.89, 3.81], [64.1, 39.62, 13.84], [72.03, 41.18, -9.51], [79.54, 31.68, -22.53], [86.79, 18.98, -19.71], [90.9, 17.15, -8.1], [95.0, 15.33, 3.5]];
-const photoOrder = [5, 6, 7, 0, 1, 11, 12, 13, 14, 2, 8, 9, 10, 3, 15, 16, 17, 18, 4];
+const photoOrder = [5,6,7,0,1,11,12,13,14,2,8,9,10,3,15,16,17,18,4]
+  .filter(index => index !== 10).map(index => index > 10 ? index - 1 : index);
+// Redistribute all remaining photos along the same knot, without leaving a gap.
+const photoPositions = photoOrder.map((_, index) => {
+  const position = index * (knotPositions.length - 1) / (photoOrder.length - 1);
+  const low = Math.floor(position), high = Math.ceil(position), fraction = position - low;
+  return knotPositions[low].map((value, axis) => value + (knotPositions[high][axis] - value) * fraction);
+});
 const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // Wait for every decode, including on failure, before changing the group state.
@@ -74,10 +80,11 @@ export function initMoments(root) {
   let flight = null;
   let frame = 0;
   let selectionVersion = 0;
+  let retieAnimations = [];
   const route = id => id ? `#/moments/${id}` : '#/moments';
   root.dataset.photosState = 'loading';
   photos.inert = true;
-  photos.innerHTML = knotPositions.map(([x,y,rotation],index) => {
+  photos.innerHTML = photoPositions.map(([x,y,rotation],index) => {
     const item = momentsData[photoOrder[index]];
     return `<button class="moment-photo" type="button" data-moment="${item.id}" data-order="${photoOrder[index]}" style="--photo-x:${x}%;--photo-y:${y}%;--photo-turn:${rotation}deg;--photo-layer:${index + 1};--thumb-slot:${photoOrder[index]}" aria-label="${esc(item.project + ' · ' + item.title)}"><img src="./assets/optimized/moments/thumbs/${item.id}.webp" width="420" height="280" alt="${esc(item.alt)}" loading="eager" decoding="async" fetchpriority="low" style="object-position:${item.position || '50% 50%'}"><span>${esc(item.project)}</span></button>`;
   }).join('');
@@ -109,6 +116,9 @@ export function initMoments(root) {
   preparePhotos();
 
   function cancelFlight() {
+    retieAnimations.forEach(animation => animation.cancel());
+    retieAnimations = [];
+    root.classList.remove('is-retying');
     cancelAnimationFrame(frame);
     flight?.getAnimations().forEach(animation => animation.cancel());
     flight?.remove();
@@ -136,13 +146,13 @@ export function initMoments(root) {
     if (nextId === currentId && root.dataset.initialized) return;
     root.dataset.initialized = 'true';
     const wasReading = Boolean(currentId);
-    const previousId = currentId;
+    const returnOrigins = wasReading && !item ? buttons.map(button => button.getBoundingClientRect()) : null;
     const source = pendingSource ?? (wasReading ? hero.getBoundingClientRect() : null);
-    const previousSrc = hero.currentSrc || hero.src;
     pendingSource = null;
     cancelFlight();
     currentId = nextId;
     const version = ++selectionVersion;
+    if (returnOrigins) root.classList.add('is-retying');
     root.classList.toggle('is-reading', Boolean(item));
     $('.moments-intro').hidden = Boolean(item);
     $('.moments-toolbar').hidden = !item;
@@ -184,12 +194,27 @@ export function initMoments(root) {
     } else {
       photos.scrollLeft = 0;
       $('[data-moments-status]').textContent = '사진들이 다시 경험의 매듭으로 모였습니다.';
-      if (wasReading && source) {
-        const oldButton = buttons.find(button => button.dataset.moment === previousId);
+      if (returnOrigins && !reduceMotion.matches) {
+        // All photos finish together. No separate selected-photo flight can arrive late.
         frame = requestAnimationFrame(() => {
-          if (oldButton) flyImage(source,oldButton.querySelector('img').getBoundingClientRect(),previousSrc);
+          if (version !== selectionVersion) return;
+          retieAnimations = buttons.map((button, index) => {
+            const end = button.getBoundingClientRect(), start = returnOrigins[index];
+            const dx = start.left + start.width / 2 - end.left - end.width / 2;
+            const dy = start.top + start.height / 2 - end.top - end.height / 2;
+            return button.animate([
+              {translate:`${dx}px ${dy}px`, scale:String(start.width / end.width)},
+              {translate:`${-dx * .012}px ${-dy * .012}px`, scale:'1.025', offset:.84},
+              {translate:'0px 0px', scale:'1'},
+            ], {duration:1100, easing:'cubic-bezier(.22,1,.36,1)'});
+          });
+          Promise.allSettled(retieAnimations.map(animation => animation.finished)).then(() => {
+            if (version !== selectionVersion) return;
+            retieAnimations = [];
+            root.classList.remove('is-retying');
+          });
         });
-      }
+      } else root.classList.remove('is-retying');
     }
   }
   root.addEventListener('click',event => {

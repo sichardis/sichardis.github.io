@@ -45,3 +45,11 @@
 @media(prefers-reduced-motion:reduce) {
   .document-menu, .document-menu-toggle svg, .document-download-menu { transition:none; }
 }
+
+/* Both rows reserve the same action column, so the arrows share one centre line. */
+.document-links .document-menu { --document-action-width:32px; }
+.document-links .document-menu .document-menu-toggle { flex-basis:var(--document-action-width); width:var(--document-action-width); }
+.document-download-menu > a { display:grid; grid-template-columns:minmax(0,1fr) var(--document-action-width); gap:0; padding-right:0; }
+.document-download-menu > a > span { display:grid; place-items:center; width:var(--document-action-width); font-size:18px; line-height:1; }
+@media(max-width:800px) { .document-links .document-menu { --document-action-width:40px; } }
+#content .document-links .document-download-menu > a { padding-right:0; }

@@ -4,7 +4,7 @@ import {projects} from '../data.js';
 import {caseStudies} from '../case-studies.js';
 import {pdfDocuments} from '../pdf-documents.js';
 import {caseStudyMarkup, pdfDownloadMarkup, nextProjectId, pdfPreviewMarkup, nextProjectPreviewMarkup} from '../case-study.js';
-import {bridgeMarkup} from '../bridge.js';
+import {bridgeMarkup, steps as bridgeSteps} from '../bridge.js';
 import {chakDetailMarkup} from '../chak-detail.js';
 import {readFile} from 'node:fs/promises';
 import {caseProcessMarkup} from '../case-study.js';
@@ -36,9 +36,9 @@ for (const id of Object.keys(pdfDocuments)) {
 
 test('Bridge uses the shared layout with all six original process images', () => {
   const html = bridgeMarkup('hero', project('bridge'), escape);
-  for (let i = 1; i <= 6; i++) assert(html.includes(`./assets/bridge-process-${i}.jpg`));
+  for (const step of bridgeSteps) assert(html.includes(step.imageSrc));
   assert.doesNotMatch(html, /bridge-team-photos|팀 활동 사진/);
-  assert.equal((html.match(/data-process=/g) || []).length, 6);
+  assert.equal(new Set([...html.matchAll(/data-process="(\d+)"/g)].map(match=>match[1])).size, 6);
 });
 
 test('screen design document authors and PDF page guidance remain visible', () => {
@@ -63,9 +63,9 @@ test('storyboard pages show six representative cards linked to their original sc
     assert.equal(new Set(indices).size, 6, id);
     for (const index of indices) assert(p.steps[index], `${id}: ${index}`);
     if (id === 'chak-storyboard') {
-      assert.deepEqual(indices, [0, 2, 3, 4, 5, 6]);
+      assert.deepEqual(indices, [0, 1, 2, 3, 4, 5]);
       assert(html.includes('소개 웹의 탐색과 기능 안내'));
-      assert.equal(p.steps.length, 8, 'Full source material remains available in the process reader');
+      assert.equal(p.steps.length, 6, 'Six representative source pages are used in the reader');
     }
   }
 });
@@ -104,7 +104,7 @@ test('Chak planning excludes duplicate screen designs while the standalone story
   assert(p.steps.some(step => step.title === '전시 참여 시나리오'));
   assert(!p.steps.some(step => step.title === '최종 프로토타입 설계'));
   const storyboard = project('chak-storyboard');
-  assert.equal(storyboard.steps.length, 8);
+  assert.equal(storyboard.steps.length, 6);
   const html = caseStudyMarkup(storyboard, 'hero', escape);
   assert(html.includes('화면 정의'));
   assert(html.includes('캘린더'));
@@ -170,4 +170,36 @@ test('Chak keeps context notes folded while process cards and team photos remain
   assert(!/<details[^>]*\bopen\b/.test(html));
   for (const index of [...html.matchAll(/data-process="(\d+)"/g)].map(m => Number(m[1]))) assert(p.steps[index]);
   assert(html.includes('32') && html.includes('54') && html.includes('쿠키 ID를 중복 제거해 45개'));
+});
+
+
+test('every process reader shows original PDF exports, with no authored explanation blocks', async () => {
+  const sources=JSON.parse(await readFile(new URL('../process-sources.json',import.meta.url),'utf8'));
+  const {createHash}=await import('node:crypto');
+  for(const id of Object.keys(pdfDocuments)){
+    const p=project(id), steps=id==='bridge'?bridgeSteps:p.steps;
+    assert.equal(steps.length,6,id);
+    assert.equal(sources[id].sourceSha256,pdfDocuments[id].sourceSha256,id);
+    for(const [index,step] of steps.entries()){
+      const source=sources[id].pages.find(page=>page.page===step.sourcePage);
+      assert(source,`${id} page ${step.sourcePage}`);
+      assert.equal(step.imageSrc || './assets/case-studies/'+step.image,'./'+source.image);
+      const bytes=await readFile(new URL('../'+source.image,import.meta.url));
+      assert.equal(createHash('sha256').update(bytes).digest('hex'),source.sha256);
+      const html=caseProcessMarkup(p,steps,index,escape);
+      assert.doesNotMatch(html,/process-explanation|process-summary|<svg/);
+      assert(html.includes(source.image));
+    }
+  }
+});
+
+test('planning projects share the Chak narrative order and all section targets resolve', () => {
+  for(const id of ['bridge','bluedog','korail','rocketfresh','kaywon']){
+    const p=project(id), html=id==='bridge'?bridgeMarkup('hero',p,escape):caseStudyMarkup(p,'hero',escape);
+    const nav=[...html.matchAll(/data-section="([^"]+)"/g)].map(match=>match[1]);
+    assert.deepEqual(nav,['summary','background','approach','result','process'].map(key=>`${id}-${key}`));
+    let previous=-1;
+    for(const target of nav){const position=html.indexOf(`id="${target}"`);assert(position>previous);previous=position;}
+    assert(html.includes('실마리 찾기'));assert(html.includes('실 엮기'));assert(html.includes('매듭 짓기'));
+  }
 });

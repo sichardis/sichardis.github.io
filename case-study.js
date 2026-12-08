@@ -45,7 +45,7 @@ export function awardMarkup(award, escape, className = 'summary-award') {
 export function summaryMarkup(project, escape) {
   const role = project.documentType === 'storyboard' ? '화면설계' : project.role;
   const period = project.id === 'chak' ? '2026.09–12' : project.period || project.year;
-  const facts = [['기간', period], ['담당 역할', role], ['팀 구성', project.team], ['문서 유형', project.documentLabel]].filter(([, value]) => value);
+  const facts = (project.documentType === 'storyboard' ? [['기간', period], ['담당 역할', role], ['팀 구성', project.team], ['문서 유형', project.documentLabel]] : [['기간', period], ['팀 구성',project.team], ['담당 역할',role]]).filter(([, value]) => value);
   const tasks = (project.tasks || '').split(/[,\n]+/).map(item => item.trim()).filter(Boolean);
   return `<div class="detail-overview">
     ${awardMarkup(project.award, escape)}
@@ -116,7 +116,54 @@ export function processCardsMarkup(project, escape) {
   }).join('');
 }
 
+// The planning projects share Chak's narrative and spacing. Document pages keep their own reading order.
+function planningStoryMarkup(project, hero, escape) {
+  const id = project.id;
+  const labels = [['summary','요약'],['background','실마리 찾기'],['approach','실 엮기'],['result','매듭 짓기'],['process','전체 과정']];
+  const headings = {
+    bridge:['경험은 충분하지만, 경력을 표현하기 어렵습니다','대화에서 커리어 프로필까지 연결했습니다','경력을 전달하는 서비스 기획을 완성했습니다'],
+    bluedog:['관심이 안전한 돌봄 참여로 이어지려면','참여 전 준비부터 활동 기록까지 설계했습니다','은퇴견과 시민을 연결하는 기획을 완성했습니다'],
+    korail:['예약한 승차권을 찾는 과정에 주목했습니다','예약 정보를 모으고 탐색 경로를 정리했습니다','프로토타입을 다시 평가했습니다'],
+    rocketfresh:['장보기에 필요한 정보가 잘 보이지 않았습니다','목적에 맞게 상품을 찾도록 재구성했습니다','메인 페이지 리뉴얼안을 정리했습니다'],
+    kaywon:['사용자마다 찾는 정보가 달랐습니다','자주 찾는 정보부터 보이도록 바꿨습니다','사용자별 탐색을 돕는 개선안을 완성했습니다'],
+  }[id];
+  const decisions = {
+    bridge:[['대화로 경험 정리','음성 인터뷰로 경험을 입력하고, 도출된 키워드를 직접 확인·수정하도록 구성했습니다.'],['기업 맞춤 언어로 변환','경력에서 직무와 연결되는 키워드를 정리해 커리어 브랜딩으로 이어지도록 설계했습니다.'],['프로필 완성','증빙자료와 프로필 유형 선택을 연결해 결과물을 완성하는 흐름을 정리했습니다.']],
+    bluedog:[['참여 전 준비','산책과 입양, 돌봄을 시작하기 전에 필요한 안내와 교육을 구성했습니다.'],['목적에 맞는 연결','이용 목적과 참여 조건을 고려해 신청과 매칭의 흐름을 나눴습니다.'],['활동 기록과 관리','참여 이후에도 기록과 활동 내역을 확인할 수 있도록 기능을 연결했습니다.']],
+    korail:[['나의 티켓으로 통합','분산돼 있던 예약 내역 확인 기능을 나의 티켓 메뉴로 모았습니다.'],['메뉴와 이동 경로 정리','승차권·장바구니·이용권·정기권 패스의 탭을 구분하고 중복 경로를 정리했습니다.'],['개선안 재평가','프로토타입으로 예약 내역 확인과 결제 화면 진입 과업을 다시 평가했습니다.']],
+    rocketfresh:[['상품 카테고리 재구성','서로 연관된 상품을 묶어 장보기 목적에 맞게 탐색하도록 구성했습니다.'],['할인 상품을 탭으로','흩어진 할인 정보를 상품과 함께 볼 수 있도록 특가·할인 탭으로 정리했습니다.'],['레시피에서 장바구니로','원하는 메뉴의 재료와 가격을 확인하고 한 번에 담을 수 있도록 제안했습니다.']],
+    kaywon:[['사용자별 퀵서비스','퀵서비스를 상단으로 옮기고 사용자별 메뉴와 즐겨찾기를 구성했습니다.'],['일정과 소식 구분','계원캘린더와 계원뉴스를 나누어 학사 일정과 학교 소식을 확인하도록 구성했습니다.'],['활동과 작품 소개','SNS로 연결되는 커뮤니티와 졸업작품을 소개하는 영역을 제안했습니다.']],
+  }[id];
+  const backgroundLabels = {
+    bridge:['경력을 정리하는 어려움','대화로 시작하는 프로필'],
+    bluedog:['지역 환경과 참여 수요','안전한 참여의 조건','교육·매칭·기록의 연결'],
+    korail:['1차 평가에서 본 어려움','개선 대상 다시 정하기','프로토타입으로 재검증'],
+    rocketfresh:['기존 탐색 구조','사용자 조사와 개선 방향','장보기 흐름 재구성'],
+    kaywon:['정보를 찾는 서로 다른 목적','설문에서 확인한 요구','정보 구조와 콘텐츠 재배치'],
+  }[id];
+  const symbol = '<svg class="chak-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg>';
+  const decisionSymbols = [
+    '<path d="M4 5h16M4 12h10M4 19h16m-6-6 5 6 5-6"/>',
+    '<circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 5h8a4 4 0 0 1 0 8H9a4 4 0 0 0 0 8h8"/>',
+    '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  ].map(path=>`<svg class="chak-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`);
+  const evidence = project.steps[Math.min(3, project.steps.length-1)];
+  const source = evidence.imageSrc || `./assets/case-studies/${evidence.image}`;
+  const resultText = project.results.map(text=>`<p>${escape(text)}</p>`).join('');
+  return `<div class="bridge-layout chak-case-story planning-story">
+    <nav class="section-index" aria-label="${escape(project.title)} 상세 목차">${labels.map(([key,label])=>`<button type="button" data-section="${id}-${key}">${label}</button>`).join('')}</nav>
+    <article class="bridge-article"><div class="bridge-hero">${hero}</div>
+      <section id="${id}-summary" class="bridge-section" tabindex="-1"><h2>프로젝트 요약</h2>${summaryMarkup(project,escape)}</section>
+      <section id="${id}-background" class="bridge-section" tabindex="-1"><h2>${headings[0]}</h2><p class="chak-section-lead">${escape(project.goal)}</p><div class="chak-problems" style="--story-columns:${Math.min(project.background.length,3)}">${project.background.map((text,i)=>`<article>${symbol}<h3>${escape(backgroundLabels[i] || '기획 방향')}</h3><p>${escape(text)}</p></article>`).join('')}</div></section>
+      <section id="${id}-approach" class="bridge-section" tabindex="-1"><h2>${headings[1]}</h2><div class="chak-touchpoints">${decisions.map(([title,text],i)=>`<article>${decisionSymbols[i]}<h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join('')}</div><button class="planning-evidence" type="button" data-process="3" aria-label="${escape(evidence.title)} 원본 PDF 자료 보기"><img src="${escape(source)}" alt="${escape(evidence.title)} 원본 PDF 페이지" width="1600" height="900" loading="lazy" decoding="async"></button><details class="chak-details"><summary>담당한 일 자세히 보기<span aria-hidden="true">+</span></summary><div class="chak-details-body"><ul>${project.contributions.map(text=>`<li>${escape(text)}</li>`).join('')}</ul></div></details></section>
+      <section id="${id}-result" class="bridge-section planning-result" tabindex="-1"><h2>${headings[2]}</h2>${resultText}${project.resultNote ? `<details class="chak-details"><summary>평가 결과의 해석 기준<span aria-hidden="true">+</span></summary><div class="chak-details-body"><p>${escape(project.resultNote)}</p></div></details>` : ''}${projectVideoMarkup(project,escape)}${projectExperienceMarkup(project,escape)}</section>
+      <section id="${id}-process" class="bridge-section chak-resources" tabindex="-1"><h2>전체 과정</h2><div class="process-grid">${processCardsMarkup(project,escape)}</div>${pdfDownloadMarkup(project,escape)}</section>
+      ${!['bridge','korail'].includes(id) ? teamPhotosMarkup(id,project.teamPhotos,escape) : ''}
+    </article></div>`;
+}
+
 export function caseStudyMarkup(project, hero, escape) {
+  if (project.documentType !== 'storyboard' && ['bridge','bluedog','korail','rocketfresh','kaywon'].includes(project.id)) return planningStoryMarkup(project,hero,escape);
   const hasTeamPhotos = project.documentType !== 'storyboard'
     && !['bridge', 'korail'].includes(project.id)
     && Boolean(project.teamPhotos?.some(photo => photo.src?.trim()));
@@ -158,12 +205,8 @@ export function caseStudyMarkup(project, hero, escape) {
 
 export function caseProcessMarkup(project, steps, index, escape) {
   const step = steps[index];
-  const media = project.id === 'bridge'
-    ? `<img class="case-process-media" src="./assets/bridge-process-${index + 1}.jpg" alt="브릿지 ${escape(step.title)} 원본 자료" width="1600" height="900" decoding="async">`
-    : processMedia(step, escape, {placeholder:project.processImagePlaceholder});
-  const canZoom = project.id === 'bridge' || (step.image && !project.processImagePlaceholder);
+  const media = processMedia(step, escape, {placeholder:project.processImagePlaceholder});
+  const canZoom = (step.image || step.imageSrc) && !project.processImagePlaceholder;
   return `<h2 id="process-title">${escape(step.title)}</h2>
-    <p class="process-summary">${escape(step.summary)}${step.sourcePages ? `<span class="process-source">원본 PDF ${escape(step.sourcePages)}쪽</span>` : ''}</p>
-    ${canZoom ? `<button class="process-zoom" type="button" data-process-zoom aria-label="${escape(step.title)} 자료 확대">${media}<span>자료 확대</span></button>` : media}
-    ${step.sections.map(([title, text]) => `<section class="process-explanation"><h3>${escape(title)}</h3><p>${escape(text)}</p></section>`).join('')}`;
+    ${canZoom ? `<button class="process-zoom" type="button" data-process-zoom aria-label="${escape(step.title)} 원본 PDF 페이지 확대">${media}<span>자료 확대</span></button>` : media}`;
 }

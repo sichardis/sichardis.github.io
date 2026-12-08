@@ -1,0 +1,352 @@
+{
+  "chak": {
+    "sourceSha256": "20f2b496a970981b73c0a241e9f0e0ebebff74e651b5979c5b620e74b2dd51d6",
+    "pages": [
+      {
+        "page": 7,
+        "image": "assets/case-studies/pdf-pages/chak-007.webp",
+        "sha256": "091eff67933ca0451cb10b470ced2e9647fa8301041cd80e5c80a0fa4a17845e"
+      },
+      {
+        "page": 9,
+        "image": "assets/case-studies/pdf-pages/chak-009.webp",
+        "sha256": "63ad49a8b9d502efda0407595e17497f24480643cb1674f2c0cbb4001686b039"
+      },
+      {
+        "page": 12,
+        "image": "assets/case-studies/pdf-pages/chak-012.webp",
+        "sha256": "4571c11a6421ae625156873c7c0e2dc35a09a3cb3e8a6e566814a7909d8c7b40"
+      },
+      {
+        "page": 13,
+        "image": "assets/case-studies/pdf-pages/chak-013.webp",
+        "sha256": "e7a195bc5cb92cd32de456b3ec8a0289bab9d476efae453a11bb3013d5030679"
+      },
+      {
+        "page": 14,
+        "image": "assets/case-studies/pdf-pages/chak-014.webp",
+        "sha256": "c7e5064a14b9a480d4edf759ab7a0b10f7f71e4ec14d3c0aa605c655a8611bc1"
+      },
+      {
+        "page": 20,
+        "image": "assets/case-studies/pdf-pages/chak-020.webp",
+        "sha256": "e4957b026712a69d0264c1ad8340ffcf5317e6646aec47c843be5e8792ec7dc6"
+      }
+    ]
+  },
+  "bridge": {
+    "sourceSha256": "2e4f199c62432ca6aa5c5275d7673015ce7eb9ceeaca0acc822cf12776598c68",
+    "pages": [
+      {
+        "page": 8,
+        "image": "assets/case-studies/pdf-pages/bridge-008.webp",
+        "sha256": "b054c5712d0e35d352b06f99619dd28d21286208a8261e0c52a4458c30c35b95"
+      },
+      {
+        "page": 12,
+        "image": "assets/case-studies/pdf-pages/bridge-012.webp",
+        "sha256": "37eb70730da611cfe5eb2d9ac7b526efa5b20b14b6f37715a4a8d9fb8de280c1"
+      },
+      {
+        "page": 16,
+        "image": "assets/case-studies/pdf-pages/bridge-016.webp",
+        "sha256": "023e9e337b0731ff04ecc74e394e2d8cd84adb7e780bb0b65c7466018e7fadf4"
+      },
+      {
+        "page": 17,
+        "image": "assets/case-studies/pdf-pages/bridge-017.webp",
+        "sha256": "367649247c86f10ea6d0a4823ac8ab619525760bb42623f534a4f57dcd2c5cfe"
+      },
+      {
+        "page": 23,
+        "image": "assets/case-studies/pdf-pages/bridge-023.webp",
+        "sha256": "854b576f6d331d0583f2d0f96f0bd78d88f6377b9839fbcdccc8d700f6ac73ec"
+      },
+      {
+        "page": 24,
+        "image": "assets/case-studies/pdf-pages/bridge-024.webp",
+        "sha256": "ac425b32deaa23cbcf2979c9bfe84ba7a79aba62516e7314132d4e5e57a0e44c"
+      }
+    ]
+  },
+  "korail": {
+    "sourceSha256": "4e9ad2b8f740772be4a08db3d44eb1be2ab0009f34beb90716b869ef1d56d4f3",
+    "pages": [
+      {
+        "page": 8,
+        "image": "assets/case-studies/pdf-pages/korail-008.webp",
+        "sha256": "94579a7c484681d8472802bd05fb364a238fe0180cbbeefb7c3c794c546dae59"
+      },
+      {
+        "page": 9,
+        "image": "assets/case-studies/pdf-pages/korail-009.webp",
+        "sha256": "c2c355374f3f2feeb77fccf2f5101e1575d01e86c180f13eddd5840e3d7d4074"
+      },
+      {
+        "page": 10,
+        "image": "assets/case-studies/pdf-pages/korail-010.webp",
+        "sha256": "12151ec56689324d94eb1a9b082b8d75cb0c161be758687e119eabe4ebb4a95a"
+      },
+      {
+        "page": 12,
+        "image": "assets/case-studies/pdf-pages/korail-012.webp",
+        "sha256": "5e35d108bd315551449e97e4b32b73e91430006f527af6a5433208df7375845c"
+      },
+      {
+        "page": 14,
+        "image": "assets/case-studies/pdf-pages/korail-014.webp",
+        "sha256": "8f324ec4689954f736d71ff1dac87e41082ccdd9e9090c04c4e14587ac03ea9a"
+      },
+      {
+        "page": 15,
+        "image": "assets/case-studies/pdf-pages/korail-015.webp",
+        "sha256": "a4151c31acf22b4023db1a5a07baf6a6794f25f6f9bd08f303e7db8d78755076"
+      }
+    ]
+  },
+  "bluedog": {
+    "sourceSha256": "2d53d826a8fc6681648b97f17feb623a36c40e8a7af80a95f6948b234fbdd411",
+    "pages": [
+      {
+        "page": 5,
+        "image": "assets/case-studies/pdf-pages/bluedog-005.webp",
+        "sha256": "af9478cc8ec82389cda8e45f81d91c635e9f5c644ecca08da62667120a4ef1dd"
+      },
+      {
+        "page": 19,
+        "image": "assets/case-studies/pdf-pages/bluedog-019.webp",
+        "sha256": "61e27a6175a6fddc30953529fb6f208e5dbcd0213cf29488b8b9c074224ffdda"
+      },
+      {
+        "page": 27,
+        "image": "assets/case-studies/pdf-pages/bluedog-027.webp",
+        "sha256": "d2e044b1721ab12ce3288909290791e082cf0213cfea4ba79bb6e96856383e2d"
+      },
+      {
+        "page": 53,
+        "image": "assets/case-studies/pdf-pages/bluedog-053.webp",
+        "sha256": "52b081dc7dc3b50806d69b73531ba9a1ec1512c745ef2c5e88a22740e4f669fd"
+      },
+      {
+        "page": 102,
+        "image": "assets/case-studies/pdf-pages/bluedog-102.webp",
+        "sha256": "83efd222648099edc4da4e9d1741c18e584f27eaf887e1471b591f215f2b670e"
+      },
+      {
+        "page": 104,
+        "image": "assets/case-studies/pdf-pages/bluedog-104.webp",
+        "sha256": "534d8460a58fdce708fe7b9bae151952028f2132743033cc2cdd6fdb74050d62"
+      }
+    ]
+  },
+  "rocketfresh": {
+    "sourceSha256": "aabf771153026e5dc40c1a8978575fbd9bb9962f90fa6e637f51bacb2234c7e1",
+    "pages": [
+      {
+        "page": 12,
+        "image": "assets/case-studies/pdf-pages/rocketfresh-012.webp",
+        "sha256": "1a67caef69530465b7f0c1addac944ce06df0da1a272c6e7df40c4f5ec14de75"
+      },
+      {
+        "page": 15,
+        "image": "assets/case-studies/pdf-pages/rocketfresh-015.webp",
+        "sha256": "ef5b479edfcf8e26cabdce6fc21e5fa892e48249327b02df3f1b31ad6aefba75"
+      },
+      {
+        "page": 17,
+        "image": "assets/case-studies/pdf-pages/rocketfresh-017.webp",
+        "sha256": "d809aec9829bf40eaca5ca23c6e71773d7bad39d0e9e95ca5782ff3f3b4cf71c"
+      },
+      {
+        "page": 30,
+        "image": "assets/case-studies/pdf-pages/rocketfresh-030.webp",
+        "sha256": "dbcf32a8963e6ab77d24320fd9066b73000a61e47fad94dcb4eb320961bdd77b"
+      },
+      {
+        "page": 34,
+        "image": "assets/case-studies/pdf-pages/rocketfresh-034.webp",
+        "sha256": "4dd2452a4c3588be9e8cc1bff5f0244f44d20809889e66b9e0534ade455a9466"
+      },
+      {
+        "page": 66,
+        "image": "assets/case-studies/pdf-pages/rocketfresh-066.webp",
+        "sha256": "fbb3924a8c1fe03865c9d2f32dfd6965cfcccc957f4a1cea8ab345addbb12fb1"
+      }
+    ]
+  },
+  "kaywon": {
+    "sourceSha256": "2925278f39e823cfa1faf88f8ada866d6a9d12c04bfccaa65252d272d3f41c6d",
+    "pages": [
+      {
+        "page": 21,
+        "image": "assets/case-studies/pdf-pages/kaywon-021.webp",
+        "sha256": "7e16a4e9ba9f59fc35a0a7c77d87d09f22f4d7395e61e7841660865e111644b2"
+      },
+      {
+        "page": 22,
+        "image": "assets/case-studies/pdf-pages/kaywon-022.webp",
+        "sha256": "073439e4afb9e7950d55f21216e97f5016955b255137f783d19868409da9b5a8"
+      },
+      {
+        "page": 23,
+        "image": "assets/case-studies/pdf-pages/kaywon-023.webp",
+        "sha256": "90872b597d0b0593bd99643216bd8cefc1705c3b85ee71ea92d39caf33d00629"
+      },
+      {
+        "page": 35,
+        "image": "assets/case-studies/pdf-pages/kaywon-035.webp",
+        "sha256": "91a4f1ca349e51ea9a1bbc20f4152294cf29856bdebbfd18c8510710e8c19e51"
+      },
+      {
+        "page": 37,
+        "image": "assets/case-studies/pdf-pages/kaywon-037.webp",
+        "sha256": "c4774b57ef5c8ce49d4f8bf38fac93d527b9ec5b0c17f237cc1438cb2783f1ec"
+      },
+      {
+        "page": 38,
+        "image": "assets/case-studies/pdf-pages/kaywon-038.webp",
+        "sha256": "ba261a9a2bd23f58a7fe013477976dbdc5ee51d11fac8265cb3cfdc2c496532b"
+      }
+    ]
+  },
+  "chak-storyboard": {
+    "sourceSha256": "aae917f6c6ce3fa2014c933c1071d8ff3ad9580491d0dd8e040b01c6f0c40c81",
+    "pages": [
+      {
+        "page": 10,
+        "image": "assets/case-studies/pdf-pages/chak-storyboard-010.webp",
+        "sha256": "164cc35c4d62be54264d42ec82b203bebd9361b209038e23682dd42fdf4c8968"
+      },
+      {
+        "page": 15,
+        "image": "assets/case-studies/pdf-pages/chak-storyboard-015.webp",
+        "sha256": "6c1108edee087428cdae66d7ed51963710bf6254c0e4d152d1347e73aaec0fbb"
+      },
+      {
+        "page": 17,
+        "image": "assets/case-studies/pdf-pages/chak-storyboard-017.webp",
+        "sha256": "e3b571d7529a4569e8b26b1f98876070373fa7ea58740923a1f8f49a8d7a4457"
+      },
+      {
+        "page": 20,
+        "image": "assets/case-studies/pdf-pages/chak-storyboard-020.webp",
+        "sha256": "241df7453376a612685c5a96039892bf440dfa557bd06df5390d3e733a63c2c6"
+      },
+      {
+        "page": 24,
+        "image": "assets/case-studies/pdf-pages/chak-storyboard-024.webp",
+        "sha256": "8e203ad08663b40eeddf5cd0123d7f1e9a1065159e73bd968e8c814560ee67af"
+      },
+      {
+        "page": 39,
+        "image": "assets/case-studies/pdf-pages/chak-storyboard-039.webp",
+        "sha256": "e0f991c0f8c6cc7e45a8e3b5f0d593874e6d503e3917be7e00694bc1f1171140"
+      }
+    ]
+  },
+  "bluedog-storyboard": {
+    "sourceSha256": "2d53d826a8fc6681648b97f17feb623a36c40e8a7af80a95f6948b234fbdd411",
+    "pages": [
+      {
+        "page": 104,
+        "image": "assets/case-studies/pdf-pages/bluedog-storyboard-104.webp",
+        "sha256": "534d8460a58fdce708fe7b9bae151952028f2132743033cc2cdd6fdb74050d62"
+      },
+      {
+        "page": 108,
+        "image": "assets/case-studies/pdf-pages/bluedog-storyboard-108.webp",
+        "sha256": "a819fc97db7ca140833cebe679c736ac7ad581c3a64eee4b34f3be9da4a48b1f"
+      },
+      {
+        "page": 114,
+        "image": "assets/case-studies/pdf-pages/bluedog-storyboard-114.webp",
+        "sha256": "0dac0404afe21e412e6f68036f9f58127314fae66b2267b4c22a0451aa93c7c8"
+      },
+      {
+        "page": 116,
+        "image": "assets/case-studies/pdf-pages/bluedog-storyboard-116.webp",
+        "sha256": "d9510f1c14d2b47e29ba01ee03e6a96fd4bbfc44d60f02bcb4e9504faa582233"
+      },
+      {
+        "page": 123,
+        "image": "assets/case-studies/pdf-pages/bluedog-storyboard-123.webp",
+        "sha256": "46fdb16c572c140c15e00360c4687049bc8a2359f480594015f221fc65f84d91"
+      },
+      {
+        "page": 137,
+        "image": "assets/case-studies/pdf-pages/bluedog-storyboard-137.webp",
+        "sha256": "e4a749c42f3ded37503f7eacfaff49b0861de3c8c1292f4622abb90d8111da96"
+      }
+    ]
+  },
+  "rocketfresh-storyboard": {
+    "sourceSha256": "87654515fc93dd6f777cc27e4c4df8cb2813348f424e138186ae78829f8c6fb0",
+    "pages": [
+      {
+        "page": 6,
+        "image": "assets/case-studies/pdf-pages/rocketfresh-storyboard-006.webp",
+        "sha256": "63a9322287816f470b5429be49da785984f9ccd137d75ea53c53598167721d9b"
+      },
+      {
+        "page": 21,
+        "image": "assets/case-studies/pdf-pages/rocketfresh-storyboard-021.webp",
+        "sha256": "f4738882a54eafca99a299e4c1f62d361d049c012ce2222214bd33b661059858"
+      },
+      {
+        "page": 22,
+        "image": "assets/case-studies/pdf-pages/rocketfresh-storyboard-022.webp",
+        "sha256": "c2c3983393a360e10e5a969f927cf14217775fd87159fb5f2b49a54cd4c7c63b"
+      },
+      {
+        "page": 12,
+        "image": "assets/case-studies/pdf-pages/rocketfresh-storyboard-012.webp",
+        "sha256": "8fbe3d150eea5edafb1ce33b9f2b008c7e8e7e86204b3557c9ebbfdb4b24a164"
+      },
+      {
+        "page": 13,
+        "image": "assets/case-studies/pdf-pages/rocketfresh-storyboard-013.webp",
+        "sha256": "3083291c6524052d1293564049827674fe9b645a2ba7acf325d3a6518abc6f25"
+      },
+      {
+        "page": 10,
+        "image": "assets/case-studies/pdf-pages/rocketfresh-storyboard-010.webp",
+        "sha256": "d51325fad6508d457938e96dc304c151f05e97150bc037070406f738689fbf11"
+      }
+    ]
+  },
+  "kaywon-storyboard": {
+    "sourceSha256": "d560897072d5d64241c0178585b8fefd2bacb91240736e51dbe7c6f0c0ff7a6b",
+    "pages": [
+      {
+        "page": 6,
+        "image": "assets/case-studies/pdf-pages/kaywon-storyboard-006.webp",
+        "sha256": "7ff46d583a211b024fe285bc9ee9f82ee5ddac6e9063c51184c3a00a58abee7b"
+      },
+      {
+        "page": 11,
+        "image": "assets/case-studies/pdf-pages/kaywon-storyboard-011.webp",
+        "sha256": "7847852fbe2b6443f0f8ad07ab314256705d805764e4bb6d4438278ba6fc77e4"
+      },
+      {
+        "page": 13,
+        "image": "assets/case-studies/pdf-pages/kaywon-storyboard-013.webp",
+        "sha256": "2cf1c1160851ddadfc9c095e6911222e70b9699da0f3b4f4004da8af1c7f2b11"
+      },
+      {
+        "page": 15,
+        "image": "assets/case-studies/pdf-pages/kaywon-storyboard-015.webp",
+        "sha256": "cffcc6f141f3ed8da8b738664c656cf6dfc24ed4356e35476fafec2d74b98fb1"
+      },
+      {
+        "page": 20,
+        "image": "assets/case-studies/pdf-pages/kaywon-storyboard-020.webp",
+        "sha256": "e85a624a590c95442ca7d8a74f3eb8967e39a00a752d8143ad3081c5c27da814"
+      },
+      {
+        "page": 26,
+        "image": "assets/case-studies/pdf-pages/kaywon-storyboard-026.webp",
+        "sha256": "05e15afb0115ee64395f4c98c2311991e8abd1d7b3d930fa46777bbb40fa81fa"
+      }
+    ]
+  }
+}

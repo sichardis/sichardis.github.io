@@ -79,3 +79,16 @@
   .moments-scroll-note { text-align:left; font-size:14px; }
 }
 @media (prefers-reduced-motion:reduce) { .moment-photo { transition:none; } }
+
+/* Keep the photo strip unobtrusive in Chrome, Safari and Firefox. */
+.moments-page .moments-photos::-webkit-scrollbar { height:4px; width:4px; }
+.moments-page .moments-photos::-webkit-scrollbar-track { background:transparent; }
+.moments-page .moments-photos::-webkit-scrollbar-thumb { border-radius:8px; background:#d5d5d5; border:0; }
+.moments-page .moments-photos { scrollbar-color:#d5d5d5 transparent; scrollbar-width:thin; }
+.moments-page.is-retying .moment-photo { transition:none; }
+.moments-page.is-retying .moment-photo:is(:hover,:focus-visible) { transform:translate(-50%,-50%) rotate(var(--photo-turn)); }
+.moments-page.is-reading .moments-photos { scrollbar-width:auto; }
+.moments-page.is-reading .moments-photos::-webkit-scrollbar { height:3px; }
+@supports not selector(::-webkit-scrollbar) {
+  .moments-page.is-reading .moments-photos { scrollbar-width:thin; }
+}

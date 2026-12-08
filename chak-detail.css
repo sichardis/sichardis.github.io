@@ -160,3 +160,15 @@
 @media(max-width:700px) {
  .project-detail .chak-case-story .chak-experience-callout { align-items:stretch; flex-direction:column; gap:20px; padding:20px; }
 }
+
+/* Shared planning story: the same type scale, panels and section rhythm as Chak. */
+.planning-story .chak-problems { grid-template-columns:repeat(var(--story-columns,3),minmax(0,1fr)); }
+.planning-story .chak-problems > article,
+.planning-story .chak-touchpoints > article { padding:calc(24 * var(--story-unit)); background:var(--chak-panel); border-radius:12px; }
+.planning-story .planning-evidence { display:block; width:100%; padding:0; margin-top:calc(28 * var(--story-unit)); background:transparent; border:0; cursor:zoom-in; }
+.planning-story .planning-evidence img { display:block; width:100%; height:auto; object-fit:contain; }
+.project-detail .planning-story .planning-result > p { max-width:66em; margin:0 0 calc(20 * var(--story-unit)); }
+@media(max-width:800px) { .planning-story .chak-problems { grid-template-columns:1fr; } }
+
+.planning-story .summary-facts { grid-template-columns:1fr .6fr 1.5fr; }
+@media(max-width:600px) { .planning-story .summary-facts { grid-template-columns:1fr 1fr; } .planning-story .summary-facts > div:last-child { grid-column:1/-1; } }

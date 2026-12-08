@@ -7,7 +7,7 @@ export const steps = [
   {title:'사용자 여정 지도 작성',summary:'단계별 어려움과 지원책을 정리했습니다.',sections:[['예상 이용 단계','서비스를 처음 접한 뒤 경력을 정리하고 프로필을 완성·활용하기까지의 과정을 가정해 정리했습니다.'],['지원 요소','사용자가 겪을 상황을 가정하고, 단계별 행동과 어려움에 맞춰 필요한 기능을 정리했습니다.']]},
   {title:'서비스 정보 구조도 작성',summary:'사용자 유형별 메뉴와 핵심 기능을 연결했습니다.',sections:[['사용자 유형별 구조','전문가와 기업의 진입 경로를 구분하고 각 사용자에게 필요한 메뉴를 배치했습니다.'],['핵심 기능의 관계','브랜딩, 프로필 생성, 실무 인증과 맞춤 채용이 이어지는 정보 구조를 작성했습니다.']]},
   {title:'서비스 이용 흐름도 작성',summary:'대화에서 프로필 완성까지 설계했습니다.',sections:[['진입과 경력 정리','회원 유형과 프로필 보유 여부에 따라 경로를 나누고 대화와 키워드 확인·수정 단계를 연결했습니다.'],['프로필 완성','증빙자료 첨부 여부와 프로필 유형 선택 등 조건에 따른 분기를 정리했습니다.']]},
-];
+].map((step,index) => ({...step,sourcePage:[8,12,16,17,23,24][index],imageSrc:`./assets/case-studies/pdf-pages/bridge-${String([8,12,16,17,23,24][index]).padStart(3,'0')}.webp`}));
 export function bridgeMarkup(hero, project, escape) {
   return caseStudyMarkup({
     ...project,
@@ -26,6 +26,6 @@ export function bridgeMarkup(hero, project, escape) {
       '사용자 여정 지도·정보 구조도·이용 흐름도를 작성했습니다.',
       '화면별 목적과 필수 정보를 팀원들과 공유하고, 검토 과정에서 나온 의견을 정리했습니다.',
     ],
-    steps: steps.map((step, index) => ({...step, imageSrc:`./assets/bridge-process-${index + 1}.jpg`})),
+    steps,
   }, hero, escape);
 }

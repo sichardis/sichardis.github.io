@@ -246,6 +246,7 @@ function renderDetail(id) {
   }
   if (id === 'bridge') {
     $('#detail-content').innerHTML = bridgeMarkup(detailHero(project), project, escape);
+    initChakDetails($('#detail-content'));
     return project.title;
   }
   if (id === 'chak') {
@@ -254,6 +255,7 @@ function renderDetail(id) {
     return project.title;
   }
   $('#detail-content').innerHTML = caseStudyMarkup(project, detailHero(project), escape);
+  initChakDetails($('#detail-content'));
   return project.title;
 }
 

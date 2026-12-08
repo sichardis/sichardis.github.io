@@ -195,7 +195,7 @@ function awardMarkup(award, escape, className = 'summary-award') {
 function summaryMarkup(project, escape) {
   const role = project.documentType === 'storyboard' ? '화면설계' : project.role;
   const period = project.id === 'chak' ? '2026.09–12' : project.period || project.year;
-  const facts = [['기간', period], ['담당 역할', role], ['팀 구성', project.team], ['문서 유형', project.documentLabel]].filter(([, value]) => value);
+  const facts = (project.documentType === 'storyboard' ? [['기간', period], ['담당 역할', role], ['팀 구성', project.team], ['문서 유형', project.documentLabel]] : [['기간', period], ['팀 구성',project.team], ['담당 역할',role]]).filter(([, value]) => value);
   const tasks = (project.tasks || '').split(/[,\n]+/).map(item => item.trim()).filter(Boolean);
   return `<div class="detail-overview">
     ${awardMarkup(project.award, escape)}
@@ -266,7 +266,54 @@ function processCardsMarkup(project, escape) {
   }).join('');
 }
 
+// The planning projects share Chak's narrative and spacing. Document pages keep their own reading order.
+function planningStoryMarkup(project, hero, escape) {
+  const id = project.id;
+  const labels = [['summary','요약'],['background','실마리 찾기'],['approach','실 엮기'],['result','매듭 짓기'],['process','전체 과정']];
+  const headings = {
+    bridge:['경험은 충분하지만, 경력을 표현하기 어렵습니다','대화에서 커리어 프로필까지 연결했습니다','경력을 전달하는 서비스 기획을 완성했습니다'],
+    bluedog:['관심이 안전한 돌봄 참여로 이어지려면','참여 전 준비부터 활동 기록까지 설계했습니다','은퇴견과 시민을 연결하는 기획을 완성했습니다'],
+    korail:['예약한 승차권을 찾는 과정에 주목했습니다','예약 정보를 모으고 탐색 경로를 정리했습니다','프로토타입을 다시 평가했습니다'],
+    rocketfresh:['장보기에 필요한 정보가 잘 보이지 않았습니다','목적에 맞게 상품을 찾도록 재구성했습니다','메인 페이지 리뉴얼안을 정리했습니다'],
+    kaywon:['사용자마다 찾는 정보가 달랐습니다','자주 찾는 정보부터 보이도록 바꿨습니다','사용자별 탐색을 돕는 개선안을 완성했습니다'],
+  }[id];
+  const decisions = {
+    bridge:[['대화로 경험 정리','음성 인터뷰로 경험을 입력하고, 도출된 키워드를 직접 확인·수정하도록 구성했습니다.'],['기업 맞춤 언어로 변환','경력에서 직무와 연결되는 키워드를 정리해 커리어 브랜딩으로 이어지도록 설계했습니다.'],['프로필 완성','증빙자료와 프로필 유형 선택을 연결해 결과물을 완성하는 흐름을 정리했습니다.']],
+    bluedog:[['참여 전 준비','산책과 입양, 돌봄을 시작하기 전에 필요한 안내와 교육을 구성했습니다.'],['목적에 맞는 연결','이용 목적과 참여 조건을 고려해 신청과 매칭의 흐름을 나눴습니다.'],['활동 기록과 관리','참여 이후에도 기록과 활동 내역을 확인할 수 있도록 기능을 연결했습니다.']],
+    korail:[['나의 티켓으로 통합','분산돼 있던 예약 내역 확인 기능을 나의 티켓 메뉴로 모았습니다.'],['메뉴와 이동 경로 정리','승차권·장바구니·이용권·정기권 패스의 탭을 구분하고 중복 경로를 정리했습니다.'],['개선안 재평가','프로토타입으로 예약 내역 확인과 결제 화면 진입 과업을 다시 평가했습니다.']],
+    rocketfresh:[['상품 카테고리 재구성','서로 연관된 상품을 묶어 장보기 목적에 맞게 탐색하도록 구성했습니다.'],['할인 상품을 탭으로','흩어진 할인 정보를 상품과 함께 볼 수 있도록 특가·할인 탭으로 정리했습니다.'],['레시피에서 장바구니로','원하는 메뉴의 재료와 가격을 확인하고 한 번에 담을 수 있도록 제안했습니다.']],
+    kaywon:[['사용자별 퀵서비스','퀵서비스를 상단으로 옮기고 사용자별 메뉴와 즐겨찾기를 구성했습니다.'],['일정과 소식 구분','계원캘린더와 계원뉴스를 나누어 학사 일정과 학교 소식을 확인하도록 구성했습니다.'],['활동과 작품 소개','SNS로 연결되는 커뮤니티와 졸업작품을 소개하는 영역을 제안했습니다.']],
+  }[id];
+  const backgroundLabels = {
+    bridge:['경력을 정리하는 어려움','대화로 시작하는 프로필'],
+    bluedog:['지역 환경과 참여 수요','안전한 참여의 조건','교육·매칭·기록의 연결'],
+    korail:['1차 평가에서 본 어려움','개선 대상 다시 정하기','프로토타입으로 재검증'],
+    rocketfresh:['기존 탐색 구조','사용자 조사와 개선 방향','장보기 흐름 재구성'],
+    kaywon:['정보를 찾는 서로 다른 목적','설문에서 확인한 요구','정보 구조와 콘텐츠 재배치'],
+  }[id];
+  const symbol = '<svg class="chak-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg>';
+  const decisionSymbols = [
+    '<path d="M4 5h16M4 12h10M4 19h16m-6-6 5 6 5-6"/>',
+    '<circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 5h8a4 4 0 0 1 0 8H9a4 4 0 0 0 0 8h8"/>',
+    '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  ].map(path=>`<svg class="chak-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`);
+  const evidence = project.steps[Math.min(3, project.steps.length-1)];
+  const source = evidence.imageSrc || `./assets/case-studies/${evidence.image}`;
+  const resultText = project.results.map(text=>`<p>${escape(text)}</p>`).join('');
+  return `<div class="bridge-layout chak-case-story planning-story">
+    <nav class="section-index" aria-label="${escape(project.title)} 상세 목차">${labels.map(([key,label])=>`<button type="button" data-section="${id}-${key}">${label}</button>`).join('')}</nav>
+    <article class="bridge-article"><div class="bridge-hero">${hero}</div>
+      <section id="${id}-summary" class="bridge-section" tabindex="-1"><h2>프로젝트 요약</h2>${summaryMarkup(project,escape)}</section>
+      <section id="${id}-background" class="bridge-section" tabindex="-1"><h2>${headings[0]}</h2><p class="chak-section-lead">${escape(project.goal)}</p><div class="chak-problems" style="--story-columns:${Math.min(project.background.length,3)}">${project.background.map((text,i)=>`<article>${symbol}<h3>${escape(backgroundLabels[i] || '기획 방향')}</h3><p>${escape(text)}</p></article>`).join('')}</div></section>
+      <section id="${id}-approach" class="bridge-section" tabindex="-1"><h2>${headings[1]}</h2><div class="chak-touchpoints">${decisions.map(([title,text],i)=>`<article>${decisionSymbols[i]}<h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join('')}</div><button class="planning-evidence" type="button" data-process="3" aria-label="${escape(evidence.title)} 원본 PDF 자료 보기"><img src="${escape(source)}" alt="${escape(evidence.title)} 원본 PDF 페이지" width="1600" height="900" loading="lazy" decoding="async"></button><details class="chak-details"><summary>담당한 일 자세히 보기<span aria-hidden="true">+</span></summary><div class="chak-details-body"><ul>${project.contributions.map(text=>`<li>${escape(text)}</li>`).join('')}</ul></div></details></section>
+      <section id="${id}-result" class="bridge-section planning-result" tabindex="-1"><h2>${headings[2]}</h2>${resultText}${project.resultNote ? `<details class="chak-details"><summary>평가 결과의 해석 기준<span aria-hidden="true">+</span></summary><div class="chak-details-body"><p>${escape(project.resultNote)}</p></div></details>` : ''}${projectVideoMarkup(project,escape)}${projectExperienceMarkup(project,escape)}</section>
+      <section id="${id}-process" class="bridge-section chak-resources" tabindex="-1"><h2>전체 과정</h2><div class="process-grid">${processCardsMarkup(project,escape)}</div>${pdfDownloadMarkup(project,escape)}</section>
+      ${!['bridge','korail'].includes(id) ? teamPhotosMarkup(id,project.teamPhotos,escape) : ''}
+    </article></div>`;
+}
+
 function caseStudyMarkup(project, hero, escape) {
+  if (project.documentType !== 'storyboard' && ['bridge','bluedog','korail','rocketfresh','kaywon'].includes(project.id)) return planningStoryMarkup(project,hero,escape);
   const hasTeamPhotos = project.documentType !== 'storyboard'
     && !['bridge', 'korail'].includes(project.id)
     && Boolean(project.teamPhotos?.some(photo => photo.src?.trim()));
@@ -308,14 +355,10 @@ function caseStudyMarkup(project, hero, escape) {
 
 function caseProcessMarkup(project, steps, index, escape) {
   const step = steps[index];
-  const media = project.id === 'bridge'
-    ? `<img class="case-process-media" src="./assets/bridge-process-${index + 1}.jpg" alt="브릿지 ${escape(step.title)} 원본 자료" width="1600" height="900" decoding="async">`
-    : processMedia(step, escape, {placeholder:project.processImagePlaceholder});
-  const canZoom = project.id === 'bridge' || (step.image && !project.processImagePlaceholder);
+  const media = processMedia(step, escape, {placeholder:project.processImagePlaceholder});
+  const canZoom = (step.image || step.imageSrc) && !project.processImagePlaceholder;
   return `<h2 id="process-title">${escape(step.title)}</h2>
-    <p class="process-summary">${escape(step.summary)}${step.sourcePages ? `<span class="process-source">원본 PDF ${escape(step.sourcePages)}쪽</span>` : ''}</p>
-    ${canZoom ? `<button class="process-zoom" type="button" data-process-zoom aria-label="${escape(step.title)} 자료 확대">${media}<span>자료 확대</span></button>` : media}
-    ${step.sections.map(([title, text]) => `<section class="process-explanation"><h3>${escape(title)}</h3><p>${escape(text)}</p></section>`).join('')}`;
+    ${canZoom ? `<button class="process-zoom" type="button" data-process-zoom aria-label="${escape(step.title)} 원본 PDF 페이지 확대">${media}<span>자료 확대</span></button>` : media}`;
 }
 
 return {nextProjectId, pdfPreviewMarkup, nextProjectPreviewMarkup, detailIndexButtons, awardMarkup, summaryMarkup, pdfDownloadMarkup, teamPhotosMarkup, projectExperienceMarkup, projectVideoMarkup, processCardsMarkup, caseStudyMarkup, caseProcessMarkup};
@@ -331,7 +374,7 @@ const steps = [
   {title:'사용자 여정 지도 작성',summary:'단계별 어려움과 지원책을 정리했습니다.',sections:[['예상 이용 단계','서비스를 처음 접한 뒤 경력을 정리하고 프로필을 완성·활용하기까지의 과정을 가정해 정리했습니다.'],['지원 요소','사용자가 겪을 상황을 가정하고, 단계별 행동과 어려움에 맞춰 필요한 기능을 정리했습니다.']]},
   {title:'서비스 정보 구조도 작성',summary:'사용자 유형별 메뉴와 핵심 기능을 연결했습니다.',sections:[['사용자 유형별 구조','전문가와 기업의 진입 경로를 구분하고 각 사용자에게 필요한 메뉴를 배치했습니다.'],['핵심 기능의 관계','브랜딩, 프로필 생성, 실무 인증과 맞춤 채용이 이어지는 정보 구조를 작성했습니다.']]},
   {title:'서비스 이용 흐름도 작성',summary:'대화에서 프로필 완성까지 설계했습니다.',sections:[['진입과 경력 정리','회원 유형과 프로필 보유 여부에 따라 경로를 나누고 대화와 키워드 확인·수정 단계를 연결했습니다.'],['프로필 완성','증빙자료 첨부 여부와 프로필 유형 선택 등 조건에 따른 분기를 정리했습니다.']]},
-];
+].map((step,index) => ({...step,sourcePage:[8,12,16,17,23,24][index],imageSrc:`./assets/case-studies/pdf-pages/bridge-${String([8,12,16,17,23,24][index]).padStart(3,'0')}.webp`}));
 function bridgeMarkup(hero, project, escape) {
   return caseStudyMarkup({
     ...project,
@@ -350,7 +393,7 @@ function bridgeMarkup(hero, project, escape) {
       '사용자 여정 지도·정보 구조도·이용 흐름도를 작성했습니다.',
       '화면별 목적과 필수 정보를 팀원들과 공유하고, 검토 과정에서 나온 의견을 정리했습니다.',
     ],
-    steps: steps.map((step, index) => ({...step, imageSrc:`./assets/bridge-process-${index + 1}.jpg`})),
+    steps,
   }, hero, escape);
 }
 
@@ -431,118 +474,46 @@ const caseStudies = {
     ],
     "steps": [
       {
-        "title": "사용자 요구 분석·문제 정의",
-        "summary": "시민의 은퇴견 돌봄 참여 장벽을 살폈습니다.",
-        "sections": [
-          [
-            "데스크 리서치 - 지역 자원과 시민 참여의 단절",
-            "과천의 은퇴견 보호 환경과 훈련·산책 인프라를 조사했습니다.\n보호 시설과 지역 자원이 시민의 산책·입양·돌봄 참여로 이어지는 연결 구조에 주목했습니다."
-          ],
-          [
-            "사용자 요구 분석 - 참여 의지와 안전한 돌봄에 대한 불안",
-            "타깃 정의와 소셜 키워드 분석으로 대형견 돌봄과 입양 준비에 필요한 지원을 정리했습니다.\n은퇴견과 교감하고 싶어 하는 마음뿐 아니라, 산책 중 돌발 행동과 입양 후 거주 환경·비용에 대한 걱정도 함께 고려했습니다."
-          ],
-          [
-            "문제 정의 - 관심을 안전하고 지속적인 참여로 연결하기 어렵다",
-            "핵심 문제를 ‘은퇴견에 대한 관심을 안전하고 지속적인 돌봄 참여로 연결하기 어렵다’로 정의했습니다.\n성향에 맞는 매칭과 사전 교육, 상태 정보와 활동 보상을 연결하는 방향을 설정했습니다."
-          ]
-        ],
-        "image": "bluedog-region.jpg"
+        "title": "지역 환경과 참여 수요 조사",
+        "summary": "지역 반려견 현황과 시민 참여 수요를 살펴봤습니다.",
+        "sections": [],
+        "image": "pdf-pages/bluedog-005.webp",
+        "sourcePage": 5
       },
       {
-        "title": "경쟁 서비스 분석·차별화 방향 수립",
-        "summary": "안전 지원을 차별화 방향으로 삼았습니다.",
-        "sections": [
-          [
-            "경쟁 서비스 분석 - 기록·추적·매칭 기능의 비교",
-            "북모리·피보·미마모리·포인핸드의 기능과 제공 가치를 비교했습니다.\n기록의 성취감, 위치·활동 데이터, 지역 안전망과 매칭 정보에서 서비스에 적용할 요소를 정리했습니다."
-          ],
-          [
-            "포지셔닝 - 일상적 기록에서 전문적인 안전과 참여로",
-            "돌봄 기록과 안전 지원, 정보 제공과 실제 참여 유도의 두 기준으로 서비스의 위치를 비교했습니다.\n안전한 동행을 지원하고, 산책 미션과 지역 보상으로 참여를 유도하는 방향을 정했습니다."
-          ],
-          [
-            "차별화 방향 - 안심 동행과 기록·지역 보상의 연결",
-            "은퇴견의 건강·활동 정보와 사전 교육으로 시민이 안심하고 교감하는 경험을 제안했습니다.\n산책 기록·명예 배지·지역 리워드로 일회성 참여를 지속적인 돌봄 관계로 확장하고자 했습니다."
-          ]
-        ],
-        "image": "bluedog-positioning.jpg"
+        "title": "사용자 유형과 서비스 요구",
+        "summary": "산책·입양·돌봄의 이용 목적에 따라 필요한 지원을 정리했습니다.",
+        "sections": [],
+        "image": "pdf-pages/bluedog-019.webp",
+        "sourcePage": 19
       },
       {
-        "title": "사용자 정의·페르소나 작성",
-        "summary": "시민과 운영 파트너의 요구를 구분했습니다.",
-        "sections": [
-          [
-            "사용자 구분 - 참여 시민과 운영·협업 파트너",
-            "주 사용자는 은퇴견과 교감하고 산책·입양에 참여하는 시민, 부 사용자는 공공 운영자와 지역 협업자로 정의했습니다.\n이용 목적과 돌봄 경험을 기준으로 성취·안전·가치·데이터를 중시하는 네 가지 사용자 유형을 가정했습니다."
-          ],
-          [
-            "체험·입양 페르소나 - 성취와 안전을 위한 준비",
-            "어질리티 체험과 기록 향상을 원하는 최정훈, 입양을 준비하며 안전한 대응을 배우려는 김선영을 페르소나로 설정했습니다.\n훈련장 예약·기록 확인과 입양 준비·안전 안내를 두 페르소나에 필요한 지원으로 구체화했습니다."
-          ],
-          [
-            "봉사·돌봄 페르소나 - 의미 있는 참여와 데이터 기반 케어",
-            "간편한 산책 봉사와 교감을 원하는 김지은, 건강 데이터를 확인하며 돌보려는 박진우를 페르소나로 설정했습니다.\n맞춤 매칭·사전 교육·활동 기록과 컨디션 확인·돌봄 안내를 각 페르소나의 요구로 정리했습니다."
-          ]
-        ],
-        "image": "bluedog-users.jpg"
+        "title": "경쟁 서비스와 포지셔닝",
+        "summary": "유사 서비스와 비교해 시민 참여와 은퇴견 돌봄을 연결하는 방향을 정했습니다.",
+        "sections": [],
+        "image": "pdf-pages/bluedog-027.webp",
+        "sourcePage": 27
       },
       {
-        "title": "사용자 여정 지도 작성",
-        "summary": "이용 단계별 어려움과 지원책을 정리했습니다.",
-        "sections": [
-          [
-            "이용 단계 정리 - 이용 전부터 이후까지의 예상 흐름",
-            "네 페르소나의 이용 전·중·후를 인지부터 관리까지 여덟 단계로 나누었습니다.\n각 단계의 행동·접점·예상 감정·어려움과 필요한 지원을 함께 정리했습니다."
-          ],
-          [
-            "사용자별 장벽 - 입양·산책·훈련·돌봄의 어려움",
-            "초보 보호자와 봉사자는 입양 준비·필수 교육·대형견 통제에서 느낄 불안을 예상했습니다.\n숙련 이용자는 훈련 기록과 피드백, 은퇴견 상태를 파악할 객관적 정보가 필요했습니다."
-          ],
-          [
-            "지원 방향 도출 - 안전한 참여와 지속적인 이용",
-            "예상 장벽에 맞춰 안전 가이드·교육·기록 확인과 건강 관리 지원의 방향을 정리했습니다.\n입양·봉사·훈련 이후에도 활동 기록과 보상, 누적 정보로 이용을 이어가도록 구상했습니다."
-          ]
-        ],
-        "image": "bluedog-journey.jpg"
+        "title": "사용자 여정 분석",
+        "summary": "이용 단계별 행동과 어려움, 필요한 지원을 여정 지도로 정리했습니다.",
+        "sections": [],
+        "image": "pdf-pages/bluedog-053.webp",
+        "sourcePage": 53
       },
       {
-        "title": "서비스 정보 구조도 작성",
-        "summary": "핵심 메뉴와 하위 기능의 관계를 정리했습니다.",
-        "sections": [
-          [
-            "핵심 메뉴 구성 - 이용 목적에 따라 서비스 연결",
-            "홈에서 카테고리·동행·커뮤니티·마이페이지로 이어지는 주요 메뉴 관계를 정리했습니다.\n지도·은퇴견 정보·시민 참여·은퇴견 키우기 등 기능을 목적에 따라 연결했습니다."
-          ],
-          [
-            "하위 기능 분류 - 활동과 소통, 개인 정보의 역할 구분",
-            "동행 메뉴에는 산책 신청·매칭, 입양 수강, 어질리티 훈련과 시설 확인을 배치했습니다.\n커뮤니티는 채팅·게시판·챌린지로, 계정 영역은 보호자·돌봄견·활동·지갑으로 나눴습니다."
-          ],
-          [
-            "정보 위계 정리 - 진입 방식과 메뉴 깊이 구분",
-            "로그인·회원가입·비회원의 진입 방식과 온보딩·개인 정보 입력의 관계를 구분했습니다.\n주요 메뉴에서 세부 기능까지 최대 세 단계로 나누어 정보의 배치와 탐색 경로를 정리했습니다."
-          ]
-        ],
-        "image": "bluedog-ia.jpg"
+        "title": "서비스 정보 구조",
+        "summary": "메뉴와 기능의 관계를 정보 구조도로 정리했습니다.",
+        "sections": [],
+        "image": "pdf-pages/bluedog-102.webp",
+        "sourcePage": 102
       },
       {
-        "title": "서비스 이용 흐름도 작성",
-        "summary": "입양·활동 예약·계정 관리 흐름을 설계했습니다.",
-        "sections": [
-          [
-            "앱 진입 - 회원 상태와 정보 입력에 따른 분기",
-            "회원·비회원의 시작 경로와 프로필 질문 응답·건너뛰기·정보 저장 과정을 구분했습니다.\n입력한 정보의 분석 여부에 따라 메인으로 진입하는 흐름을 정리했습니다."
-          ],
-          [
-            "입양 신청 - 신청서 작성과 심사 이후의 경로",
-            "입양은 은퇴견 선택·신청서 작성과 수정, 돌발 상황 모의고사를 포함한 흐름으로 정리했습니다.\n심사 통과 시 입양 결정·만남 일정으로, 미통과 시 재도전·상담으로 이어지도록 구분했습니다."
-          ],
-          [
-            "예약·계정 관리 - 확인과 수정, 저장까지의 흐름",
-            "산책·어질리티는 날짜·시간·은퇴견 선택 후 최종 확인하고 예약·수정하는 흐름으로 정리했습니다.\n계정 영역은 프로필 수정·저장·취소와 돌봄견 정보 입력·등록, 활동 내역 확인을 구분했습니다."
-          ]
-        ],
-        "image": "bluedog-flow.jpg"
+        "title": "조건별 서비스 이용 흐름",
+        "summary": "참여 조건과 선택에 따라 달라지는 서비스 이용 흐름을 설계했습니다.",
+        "sections": [],
+        "image": "pdf-pages/bluedog-104.webp",
+        "sourcePage": 104
       }
     ],
     "pdfLabel": "블루독 (Blue Dog) 기획서 전체 보기"
@@ -578,118 +549,46 @@ const caseStudies = {
     ],
     "steps": [
       {
-        "title": "사용성 평가·문제 정의",
-        "summary": "예약 내역을 찾기 어려운 이유를 분석했습니다.",
-        "sections": [
-          [
-            "기존 서비스 분석 · 조회와 좌석 선택",
-            "예약 내역 조회와 좌석 선택의 기존 경로를 살펴보고, 현재 위치와 상태, 다음 행동을 파악하기 어려운 지점을 정리했습니다."
-          ],
-          [
-            "1차 사용성 평가 · 반복 탐색과 시선 분산",
-            "참가자 5명의 과제 수행 시간, 성공 수준, 발언과 시선을 분석했습니다. 예약 내역을 찾으며 메뉴를 반복해서 오가는 모습을 확인했습니다."
-          ],
-          [
-            "문제 재정의 · 예약 내역 조회 구조",
-            "평가 결과를 바탕으로 개선 대상을 예약 승차권 조회로 좁혔습니다. 흩어진 기능과 일관되지 않은 메뉴 이름을 정리하는 데 집중했습니다."
-          ]
-        ],
-        "image": "korail-problem.jpg"
+        "title": "1차 사용성 평가 설계",
+        "summary": "참가자 선정 기준과 과업, 평가할 사용성 원칙을 정리했습니다.",
+        "sections": [],
+        "image": "pdf-pages/korail-008.webp",
+        "sourcePage": 8
       },
       {
-        "title": "경쟁 서비스 분석·개선 방향 수립",
-        "summary": "예약 기능을 모으는 방안을 비교했습니다.",
-        "sections": [
-          [
-            "벤치마킹 · 예약 정보 제공 방식",
-            "야놀자·SRT·티머니GO·네이버 지도의 사례를 비교하며 예약 정보를 보여 주는 위치와 상태 안내, 결제로 이어지는 방식을 살펴봤습니다."
-          ],
-          [
-            "비교 기준 · 이해도와 탐색 효율",
-            "이해하기 쉬운 명칭, 정보의 배치 순서, 탐색 경로를 기준으로 비교했습니다. 통합된 예약 내역과 상태 정보가 탐색을 돕는 방식을 정리했습니다."
-          ],
-          [
-            "개선 방향 · 나의 티켓 중심 연결",
-            "예약·구입 내역과 장바구니를 ‘나의 티켓’에서 확인하는 구조를 제안했습니다. 버튼 이름을 실제 동작과 맞추고 결제까지의 경로를 단순화했습니다."
-          ]
-        ],
-        "image": "korail-benchmark.jpg"
+        "title": "평가 결과와 문제 재정의",
+        "summary": "1차 평가에서 확인한 탐색 혼란을 바탕으로 예약 승차권 조회를 개선 대상으로 정했습니다.",
+        "sections": [],
+        "image": "pdf-pages/korail-009.webp",
+        "sourcePage": 9
       },
       {
-        "title": "사용자 정의·평가 대상 설정",
-        "summary": "이용 경험에 따라 평가 대상을 구분했습니다.",
-        "sections": [
-          [
-            "서비스 이용자 · 간헐적인 예매",
-            "주 사용자를 20대, 부 사용자를 50대 가족 이용자로 정의했습니다. 가끔 예매하는 사용자는 기능에 익숙하지 않을 수 있다는 점을 고려했습니다."
-          ],
-          [
-            "모집 조건 · 경험과 직접 탐색",
-            "iOS와 코레일톡의 이용 경험을 참가자 모집 조건으로 정리했습니다. 1차 평가에서는 경로를 직접 탐색하는 중간 숙련도 사용자를 중심으로 살펴봤습니다."
-          ],
-          [
-            "참여자 구성 · 숙련도에 따른 반응",
-            "두 차례 평가에 각각 5명이 참여했습니다. 숙련도에 따른 탐색 방식과 과제 수행 기록, 평가 후 발언을 함께 분석했습니다."
-          ]
-        ],
-        "image": "korail-test.jpg"
+        "title": "벤치마킹과 개선 방향",
+        "summary": "예약 정보의 접근성과 메뉴 구성을 비교해 개선 방향을 정리했습니다.",
+        "sections": [],
+        "image": "pdf-pages/korail-010.webp",
+        "sourcePage": 10
       },
       {
-        "title": "서비스 이용 경로 분석",
-        "summary": "예약 내역을 반복해서 찾는 구간을 파악했습니다.",
-        "sections": [
-          [
-            "기존 경로 · 전체 메뉴로의 재탐색",
-            "장바구니에서 예약 내역을 찾지 못한 뒤 전체 메뉴로 돌아가는 흐름을 살펴봤습니다. 예약 정보가 나뉘어 있는 위치와 반복 탐색이 발생하는 지점을 표시했습니다."
-          ],
-          [
-            "핵심 과제 · 내역 확인과 결제 진입",
-            "예약 승차권 확인과 결제 직전 화면 진입을 평가 과제로 정했습니다. 참가자가 필요한 기능과 다음 화면을 찾는 과정에서 겪는 어려움을 관찰했습니다."
-          ],
-          [
-            "개선 경로 · 나의 티켓과 장바구니",
-            "홈과 사이드 메뉴에서 예약 내역으로 들어가는 경로를 정리했습니다. 2차 평가의 이동 기록을 바탕으로 반복 탐색과 화면 연결을 검토했습니다."
-          ]
-        ],
-        "image": "korail-routes.jpg"
+        "title": "예약 정보를 나의 티켓으로 통합",
+        "summary": "흩어진 예약 내역 확인 기능을 나의 티켓 메뉴로 모았습니다.",
+        "sections": [],
+        "image": "pdf-pages/korail-012.webp",
+        "sourcePage": 12
       },
       {
-        "title": "서비스 정보 구조도 작성",
-        "summary": "예약 기능을 나의 티켓에 모았습니다.",
-        "sections": [
-          [
-            "기존 구조 · 예약 정보의 분산",
-            "‘나의 티켓’과 사이드 메뉴에 흩어진 예약 조회 기능을 비교했습니다. 이름이 달라도 같은 목적으로 사용하는 항목은 통합 대상으로 정리했습니다."
-          ],
-          [
-            "나의 티켓 · 승차권과 예약 내역",
-            "승차권·장바구니·이용권·정기권의 관계를 정리했습니다. 장바구니에서 예약 취소·변경·결제를 할 수 있도록 하위 기능을 구성했습니다."
-          ],
-          [
-            "메뉴 정돈 · 일관된 정보 진입",
-            "사이드 메뉴의 중복된 예약 조회 항목을 ‘나의 티켓’으로 연결했습니다. 메뉴 이름과 제공 정보를 맞춰 예약 상태를 확인할 위치를 명확히 했습니다."
-          ]
-        ],
-        "image": "korail-tabs.jpg"
+        "title": "상단 탭과 이동 경로 정리",
+        "summary": "승차권·장바구니·이용권·정기권 패스의 탭 구성을 정리했습니다.",
+        "sections": [],
+        "image": "pdf-pages/korail-014.webp",
+        "sourcePage": 14
       },
       {
-        "title": "서비스 이용 흐름도 작성",
-        "summary": "로그인부터 예약 내역 조회까지 설계했습니다.",
-        "sections": [
-          [
-            "접근 방식 · 탭과 사이드 메뉴",
-            "하단의 ‘나의 티켓’과 사이드 메뉴에서 들어오는 두 경로를 구분했습니다. 각 경로에서 장바구니와 예약 내역으로 이동하는 순서를 정리했습니다."
-          ],
-          [
-            "로그인 상태 · 인증과 조회",
-            "비로그인 사용자는 로그인한 뒤 예약 내역을 확인하도록 설계했습니다. 로그인 상태에서의 직접 진입과 사이드 메뉴 펼침·닫기도 구분했습니다."
-          ],
-          [
-            "조회 이후 · 결제·변경·취소",
-            "승차권 카드의 결제·예약 변경·취소 동작을 정리했습니다. 취소 전 확인 팝업을 거치고, 결제 전에는 정보와 금액을 확인하도록 연결했습니다."
-          ]
-        ],
-        "image": "korail-ticket.jpg"
+        "title": "2차 사용성 평가 결과",
+        "summary": "예약 내역 확인과 결제 화면 진입의 수행 시간을 비교했습니다.",
+        "sections": [],
+        "image": "pdf-pages/korail-015.webp",
+        "sourcePage": 15
       }
     ],
     "pdfLabel": "코레일톡 기능 개선 보고서 전체 보기"
@@ -724,118 +623,46 @@ const caseStudies = {
     ],
     "steps": [
       {
-        "title": "사용자 요구 분석·문제 정의",
-        "summary": "설문과 화면 분석으로 탐색 불편을 파악했습니다.",
-        "sections": [
-          [
-            "기존 서비스 분석 · 긴 프로모션 화면",
-            "기획전과 상품 목록이 길게 이어지는 기존 화면을 살펴봤습니다. 서로 다른 상품군이 섞인 카테고리와 하단에 있는 목적별 장보기 메뉴에 주목했습니다."
-          ],
-          [
-            "사용자 설문 · 정돈된 정보와 탐색",
-            "이용 목적과 화면의 불편, 리뉴얼에 대한 기대를 설문으로 확인했습니다. 정보량과 가독성, 상황에 맞는 필터와 추천에 대한 요구를 정리했습니다."
-          ],
-          [
-            "문제 정의 · 상품과 혜택 찾기",
-            "신선식품과 장보기 목적에 맞게 상품을 찾는 구조를 핵심 과제로 정했습니다. 정보의 배치 순서를 조정하고 상황별 필터와 추천을 제안했습니다."
-          ]
-        ],
-        "image": "rocketfresh-proposal-01.jpg"
+        "title": "설문 결과와 탐색 문제",
+        "summary": "설문에서 나타난 정보량과 가독성 문제를 정리했습니다.",
+        "sections": [],
+        "image": "pdf-pages/rocketfresh-012.webp",
+        "sourcePage": 12
       },
       {
-        "title": "경쟁 서비스 분석·차별화 방향 수립",
-        "summary": "경쟁 사례를 참고해 목적별 추천을 제안했습니다.",
-        "sections": [
-          [
-            "경쟁 서비스 · 배송과 상품 탐색",
-            "SSG·배민B마트·마켓컬리·롯데마트 제타의 사례를 비교했습니다. 오늘의집과 후르츠패밀리에서는 콘텐츠 구성과 목적별 탐색 방식을 참고했습니다."
-          ],
-          [
-            "포지셔닝 · 직관적인 구조와 화면",
-            "화면의 복잡성과 메뉴 구조의 직관성을 기준으로 서비스를 비교했습니다. 배송과 상품의 강점을 유지하면서 정보를 정돈하는 방향을 정했습니다."
-          ],
-          [
-            "차별화 · 목적별 장보기와 레시피",
-            "자주 찾는 상품 분류와 테마를 상단에 배치하고 상황별 필터를 제안했습니다. 레시피를 본 뒤 필요한 재료를 확인하고 장바구니에 담는 흐름도 설계했습니다."
-          ]
-        ],
-        "image": "rocketfresh-proposal-02.jpg"
+        "title": "주요 사용자와 페르소나",
+        "summary": "가족 구성과 장보기 목적에 따라 사용자의 요구를 구체화했습니다.",
+        "sections": [],
+        "image": "pdf-pages/rocketfresh-015.webp",
+        "sourcePage": 15
       },
       {
-        "title": "사용자 정의·페르소나 작성",
-        "summary": "가족과 1인 가구의 장보기 요구를 살폈습니다.",
-        "sections": [
-          [
-            "사용자 정의 · 반복·일회성 장보기",
-            "정기 배송이나 신선식품을 주기적으로 구매하는 회원을 주 사용자로 정의했습니다. 즉시·일회성 구매자, 신규·비회원과 1인 가구는 부 사용자로 구분했습니다."
-          ],
-          [
-            "가족 구매자 · 한 번에 식재료 준비",
-            "43세 맞벌이 주부 박민정을 가족의 식재료를 구매하는 페르소나로 설정했습니다. 신선도와 정확한 배송, 대용량 구매와 빠른 탐색을 주요 요구로 정리했습니다."
-          ],
-          [
-            "1인 가구 · 필요한 양과 간편 조리",
-            "23세 대학생 최현우를 장볼 시간이 부족한 1인 가구 페르소나로 설정했습니다. 소포장과 1~2인분, 짧은 조리 시간과 레시피 추천을 주요 요구로 정리했습니다."
-          ]
-        ],
-        "image": "rocketfresh-proposal-03.jpg"
+        "title": "기존 메인 화면 분석",
+        "summary": "목적별 장보기 기능과 상품 정보의 배치 문제를 살펴봤습니다.",
+        "sections": [],
+        "image": "pdf-pages/rocketfresh-017.webp",
+        "sourcePage": 17
       },
       {
-        "title": "탐색 문제 분석·개선 과제 정리",
-        "summary": "장보기 진입과 탐색의 장벽을 살폈습니다.",
-        "sections": [
-          [
-            "진입의 어려움 · 긴 화면과 우선순위",
-            "기획전과 상품 목록이 길게 이어져 중요한 정보를 알아보기 어려운 점을 확인했습니다. 목적별 장보기 메뉴가 화면 중·하단에 있는 것도 개선 과제로 정했습니다."
-          ],
-          [
-            "탐색의 어려움 · 분류와 필터",
-            "신선식품과 상온 상품이 섞이고 관련 상품군이 나뉜 구성을 살펴봤습니다. 배송·조리 시간·인분 등 이용 상황에 맞게 필터를 구성하는 방향을 정리했습니다."
-          ],
-          [
-            "개선 과제 · 목적별 진입과 연결",
-            "카테고리와 테마를 상단에 배치하고 할인 정보와 관련 상품을 함께 보여 주도록 제안했습니다. 레시피 검색에서 재료 확인과 구매로 이어지는 흐름도 설계했습니다."
-          ]
-        ],
-        "image": "rocketfresh-proposal-04.jpg"
+        "title": "벤치마킹 사례 분석",
+        "summary": "다른 서비스의 탐색 구조와 추천 방식을 비교했습니다.",
+        "sections": [],
+        "image": "pdf-pages/rocketfresh-030.webp",
+        "sourcePage": 30
       },
       {
-        "title": "서비스 정보 구조도 작성",
-        "summary": "신선식품과 구매 목적별로 분류했습니다.",
-        "sections": [
-          [
-            "기존 구조 · 혼합된 상품군과 깊이",
-            "기존 카테고리에서 신선식품과 다른 상품군이 어떻게 분류되어 있는지 비교했습니다. 관련 상품을 함께 찾을 수 있도록 분류 기준과 메뉴 간 관계를 정리했습니다."
-          ],
-          [
-            "신선식품 · 핵심 식재료의 통합",
-            "채소·과일·정육·수산·우유를 신선식품 아래에 모았습니다. 냉장·냉동·즉석식품과 상온·기본 식재료를 구분해 찾도록 구성했습니다."
-          ],
-          [
-            "생활 목적 · 리빙·데일리와 건강·케어",
-            "생활·욕실·주방·바디케어를 ‘리빙·데일리’로 묶었습니다. 건강식품·유아식·반려동물 상품은 ‘건강·케어’로 재분류했습니다."
-          ]
-        ],
-        "image": "rocketfresh-proposal-05.jpg"
+        "title": "상품 카테고리 정보 구조",
+        "summary": "연관된 상품을 묶어 카테고리 구조를 재구성했습니다.",
+        "sections": [],
+        "image": "pdf-pages/rocketfresh-034.webp",
+        "sourcePage": 34
       },
       {
-        "title": "주요 기능 이용 흐름 정리",
-        "summary": "필터·할인·레시피의 이용 흐름을 설계했습니다.",
-        "sections": [
-          [
-            "탐색 시작 · 카테고리와 상황별 조건",
-            "카테고리와 상황별 필터로 필요한 상품을 좁혀 찾도록 설계했습니다. 주요 분류와 목적별 테마를 상단에 배치해 장보기를 시작하기 쉽게 했습니다."
-          ],
-          [
-            "상품 확인 · 할인과 분류 경로",
-            "할인 탭의 혜택과 관련 상품 목록을 함께 보여 주도록 제안했습니다. 상품 카드에는 분류 경로를 표시해 어떤 카테고리의 상품인지 알 수 있게 했습니다."
-          ],
-          [
-            "레시피 장보기 · 메뉴에서 재료까지",
-            "메뉴 검색에서 재료와 가격 확인, 한 번에 담기로 이어지는 흐름을 제안했습니다. 같은 재료를 활용하는 다른 레시피도 찾아볼 수 있도록 했습니다."
-          ]
-        ],
-        "image": "rocketfresh-proposal-06.jpg"
+        "title": "레시피와 장보기 연결",
+        "summary": "레시피 추천과 재료 확인, 장바구니 담기를 연결하는 개선안을 정리했습니다.",
+        "sections": [],
+        "image": "pdf-pages/rocketfresh-066.webp",
+        "sourcePage": 66
       }
     ],
     "pdfLabel": "쿠팡 로켓프레시 메인페이지 UX 리뉴얼 제안서 전체 보기",
@@ -875,118 +702,46 @@ const caseStudies = {
     ],
     "steps": [
       {
-        "title": "사용자 요구 분석·문제 정의",
-        "summary": "재학생과 입시생의 정보 탐색 불편을 살폈습니다.",
-        "sections": [
-          [
-            "기존 홈페이지 조사 · 탐색을 어렵게 하는 구성",
-            "퀵서비스와 콘텐츠 배치, 기기별 이용 환경을 조사했습니다. 사용자별 메뉴 구분이 부족한 점과 모바일에서 화면이 잘리거나 겹치는 문제를 정리했습니다."
-          ],
-          [
-            "사용자 설문 · 이용 목적과 불편 확인",
-            "재학생과 입시생을 구분해 정보 탐색 경험을 설문으로 확인했습니다. 접속 기기와 정보 접근 방식, 만족도와 개선 의견을 분석했습니다."
-          ],
-          [
-            "문제 정의 · 필요한 정보까지 빠르게 닿기",
-            "재학생의 학사·공지 확인과 입시생의 입학 정보 탐색 요구를 구분했습니다. 각자 필요한 정보를 빠르게 찾는 구조를 개선 목표로 정했습니다."
-          ]
-        ],
-        "image": "kaywon-proposal-01.jpg"
+        "title": "설문에서 도출한 사용자 요구",
+        "summary": "재학생과 입시생의 정보 탐색 목적과 필요한 콘텐츠를 정리했습니다.",
+        "sections": [],
+        "image": "pdf-pages/kaywon-021.webp",
+        "sourcePage": 21
       },
       {
-        "title": "대학 웹사이트 비교·개선 방향 수립",
-        "summary": "대학별 정보 탐색 방식을 비교했습니다.",
-        "sections": [
-          [
-            "타 대학 조사 · 정보 제공 방식 비교",
-            "한예종·연세대·경기대·서울과기대·오사카대의 웹사이트를 조사했습니다. 사용자별 퀵서비스와 캘린더, 카드형 콘텐츠의 구성을 비교했습니다."
-          ],
-          [
-            "기존 홈페이지 비교 · 접근성과 정체성",
-            "다른 대학의 정보 제공 방식을 기존 홈페이지의 접근성과 가독성에 비추어 검토했습니다. 학과·학생 작품 콘텐츠와 모바일 이용에서 보완할 점을 정리했습니다."
-          ],
-          [
-            "방향 수립 · 맞춤 탐색과 작품 콘텐츠",
-            "SWOT 분석을 바탕으로 사용자별 퀵서비스와 학생 작품 아카이브를 제안했습니다. 콘텐츠를 주제별로 구분하고 자주 쓰는 기능을 앞에 배치했습니다."
-          ]
-        ],
-        "image": "kaywon-proposal-02.jpg"
+        "title": "사용자 유형과 이용 목적",
+        "summary": "주 사용자와 부 사용자를 구분하고 공통으로 필요한 정보의 기준을 정했습니다.",
+        "sections": [],
+        "image": "pdf-pages/kaywon-022.webp",
+        "sourcePage": 22
       },
       {
-        "title": "사용자 유형 정의·요구 정리",
-        "summary": "방문 목적별로 필요한 정보를 정리했습니다.",
-        "sections": [
-          [
-            "주 사용자 · 재학생과 입시생",
-            "재학생은 학사 일정과 공지를 확인하고 행정 서비스를 이용하는 사용자로 정의했습니다. 입시생은 학교·전공과 모집요강·전형 정보를 찾는 사용자로 구분했습니다."
-          ],
-          [
-            "부 사용자 · 학교와의 관계별 요구",
-            "휴·복학 예정자, 졸업생, 편입 예정자와 교직원을 구분했습니다. 이들이 필요로 하는 행정 절차와 증명서, 취업 정보 등을 정리했습니다."
-          ],
-          [
-            "요구 정리 · 빠른 확인과 학교생활 이해",
-            "재학생이 원하는 빠른 학사 정보 확인과 맞춤 정보 제공을 주요 요구로 정리했습니다. 입시생의 입학 정보와 캠퍼스·학생 활동에 대한 관심도 구분했습니다."
-          ]
-        ],
-        "image": "kaywon-proposal-03.jpg"
+        "title": "타 대학 웹사이트 비교",
+        "summary": "다른 대학의 정보 구조와 맞춤 퀵서비스를 비교했습니다.",
+        "sections": [],
+        "image": "pdf-pages/kaywon-023.webp",
+        "sourcePage": 23
       },
       {
-        "title": "퀵서비스·콘텐츠 구성 방향 수립",
-        "summary": "주요 기능과 콘텐츠 배치를 제안했습니다.",
-        "sections": [
-          [
-            "퀵서비스 · 사용자별 바로가기",
-            "퀵서비스를 공지보다 앞에 배치하고 사용자 유형별로 나눴습니다. 필요한 메뉴를 선택해 즐겨찾기로 이용하는 구성을 제안했습니다."
-          ],
-          [
-            "정보 콘텐츠 · 일정과 뉴스 구분",
-            "기존 뉴스 영역을 캘린더와 뉴스로 나눴습니다. 학사 일정과 개인 메모, 학교 소식을 각각의 영역에서 확인하도록 제안했습니다."
-          ],
-          [
-            "학교 콘텐츠 · 작품과 공식 채널 연결",
-            "학생 작품과 졸업전시를 소개하는 포트폴리오 영역을 제안했습니다. 공식 SNS는 커뮤니티 영역에 모아 학교 활동과 소식을 찾아볼 수 있도록 했습니다."
-          ]
-        ],
-        "image": "kaywon-proposal-04.jpg"
+        "title": "개선 정보 구조도",
+        "summary": "학교 정보와 학사·학생 지원 메뉴의 관계를 재구성했습니다.",
+        "sections": [],
+        "image": "pdf-pages/kaywon-035.webp",
+        "sourcePage": 35
       },
       {
-        "title": "서비스 정보 구조도 작성",
-        "summary": "기존 메뉴와 사용자별 바로가기를 연결했습니다.",
-        "sections": [
-          [
-            "기존 구조 · 메뉴 계층과 연결 확인",
-            "대학 소개·학사 안내·대학생활 등 주요 메뉴의 계층을 정리했습니다. 상단 보조 메뉴와 하단 링크까지 포함해 정보 간 관계를 확인했습니다."
-          ],
-          [
-            "개선 구조 · 메뉴와 새 콘텐츠 연결",
-            "기존 메뉴에 포트폴리오·커뮤니티·캘린더를 반영한 개선 구조를 작성했습니다. 상단 바로가기와 하단 SNS·TOP 버튼의 관계도 함께 정리했습니다."
-          ],
-          [
-            "사용자별 바로가기 · 목적별 기능 묶음",
-            "재학생·입학생·교직원별 퀵서비스 메뉴를 구분했습니다. 학사 시스템, 입학 안내, 내부 지원 기능을 이용 목적에 따라 묶었습니다."
-          ]
-        ],
-        "image": "kaywon-proposal-05.jpg"
+        "title": "사용자별 퀵서비스 개선",
+        "summary": "퀵서비스를 상단으로 옮기고 사용자별 메뉴와 즐겨찾기를 구성했습니다.",
+        "sections": [],
+        "image": "pdf-pages/kaywon-037.webp",
+        "sourcePage": 37
       },
       {
-        "title": "기존안·개선안 비교",
-        "summary": "개선 전후의 정보 접근성을 비교했습니다.",
-        "sections": [
-          [
-            "빠른 접근 · 퀵서비스 위치와 분류",
-            "공지 아래에 있던 퀵서비스를 상단으로 옮기고 사용자별로 메뉴를 나눴습니다. 즐겨찾기와 사이드 버튼으로 자주 쓰는 기능에 접근하도록 제안했습니다."
-          ],
-          [
-            "정보 구분 · 일정·뉴스·커뮤니티",
-            "중복된 뉴스와 SNS를 캘린더·뉴스·커뮤니티로 나눴습니다. 일정 확인, 학교 소식 탐색, 공식 채널 이동의 역할을 각각 구분했습니다."
-          ],
-          [
-            "정체성 보완 · 학생 작품 영역 추가",
-            "학생 작품과 졸업전시를 소개하는 메인페이지 영역을 제안했습니다. 입학·학사 정보와 함께 학교의 교육과 활동을 살펴볼 수 있도록 구성했습니다."
-          ]
-        ],
-        "image": "kaywon-proposal-06.jpg"
+        "title": "캘린더와 뉴스 영역 개선",
+        "summary": "학사 일정과 메모를 확인하는 캘린더, 계원뉴스의 배치를 정리했습니다.",
+        "sections": [],
+        "image": "pdf-pages/kaywon-038.webp",
+        "sourcePage": 38
       }
     ],
     "pdfLabel": "계원예술대학교 메인페이지 UX 리뉴얼 제안서 전체 보기",
@@ -1025,7 +780,6 @@ const caseStudies = {
       {
         "title": "정보 구조·조건별 서비스 플로우",
         "summary": "입양·예약·프로필 관리의 경로와 분기를 정리했습니다.",
-        "sourcePages": "101–107",
         "imagePage": 104,
         "sections": [
           [
@@ -1041,12 +795,12 @@ const caseStudies = {
             "날짜·시간·은퇴견 선택 이후 확인하는 예약 흐름과 프로필의 수정·저장·취소를 정리했습니다."
           ]
         ],
-        "image": "storyboards/bluedog-storyboard-1.jpg"
+        "image": "pdf-pages/bluedog-storyboard-104.webp",
+        "sourcePage": 104
       },
       {
         "title": "공통 UI·화면 문서 작성 기준",
         "summary": "공통 요소와 화면 식별·설명 방식을 통일했습니다.",
-        "sourcePages": "108–110",
         "imagePage": 108,
         "sections": [
           [
@@ -1062,12 +816,12 @@ const caseStudies = {
             "화면 전체에 적용하는 서비스 정책을 먼저 정리하고, 입력·선택·스크롤 등 각 요소의 조작과 반응을 별도로 설명했습니다."
           ]
         ],
-        "image": "storyboards/bluedog-storyboard-2.jpg"
+        "image": "pdf-pages/bluedog-storyboard-108.webp",
+        "sourcePage": 108
       },
       {
         "title": "하우스·입양 정보의 화면 위계",
         "summary": "요약 정보와 상세 콘텐츠, 신청으로 이어지는 진입을 설계했습니다.",
-        "sourcePages": "110–115",
         "imagePage": 114,
         "sections": [
           [
@@ -1083,12 +837,12 @@ const caseStudies = {
             "은퇴견 카드를 좌우로 넘겨 탐색하고 선택한 카드는 강조하도록 정의했습니다. 주요 메뉴는 하단에 고정하고 현재 위치를 구분해 표시하도록 했습니다."
           ]
         ],
-        "image": "storyboards/bluedog-storyboard-3.jpg"
+        "image": "pdf-pages/bluedog-storyboard-114.webp",
+        "sourcePage": 114
       },
       {
         "title": "입양 신청의 입력·심사 상태",
         "summary": "필수 입력과 다음 버튼, 심사 결과별 이동을 정의했습니다.",
-        "sourcePages": "116–121",
         "imagePage": 116,
         "sections": [
           [
@@ -1104,12 +858,12 @@ const caseStudies = {
             "모의고사와 심사 진행, 통과·미통과 상태를 구분하고 결과에 따라 만남 일정 또는 재도전·상담의 후속 경로를 연결했습니다."
           ]
         ],
-        "image": "storyboards/bluedog-storyboard-4.jpg"
+        "image": "pdf-pages/bluedog-storyboard-116.webp",
+        "sourcePage": 116
       },
       {
         "title": "산책 예약·확인 팝업·기록",
         "summary": "선택 가능한 일정과 예약 확정·기록 작성의 동작을 나눴습니다.",
-        "sourcePages": "118–124",
         "imagePage": 123,
         "sections": [
           [
@@ -1125,12 +879,12 @@ const caseStudies = {
             "산책 후 메모·사진을 남기는 화면과 저장 동작을 구분해 예약에서 활동 기록으로 이어지는 흐름을 작성했습니다."
           ]
         ],
-        "image": "storyboards/bluedog-storyboard-5.jpg"
+        "image": "pdf-pages/bluedog-storyboard-123.webp",
+        "sourcePage": 123
       },
       {
         "title": "커뮤니티·마이독·게임의 상태",
         "summary": "등록·편집·저장과 상태별 피드백을 화면별로 정의했습니다.",
-        "sourcePages": "125–141",
         "imagePage": 137,
         "sections": [
           [
@@ -1146,7 +900,8 @@ const caseStudies = {
             "아이템 사용과 활동에 따른 상태 변화, 편집·완료·레벨업 안내의 노출과 닫기 동작을 구분했습니다."
           ]
         ],
-        "image": "storyboards/bluedog-storyboard-6.jpg"
+        "image": "pdf-pages/bluedog-storyboard-137.webp",
+        "sourcePage": 137
       }
     ],
     "coverThumb": "./assets/optimized/cards/bluedog-storyboard.webp",
@@ -1201,7 +956,6 @@ const caseStudies = {
       {
         "title": "공통 UI·화면 ID·제스처 표기",
         "summary": "팀원들이 같은 기준으로 화면과 동작을 설명하도록 작성 규칙을 정리했습니다.",
-        "sourcePages": "3–8",
         "imagePage": 6,
         "sections": [
           [
@@ -1217,12 +971,12 @@ const caseStudies = {
             "탭·길게 누르기·드래그·스크롤과 직접 입력·자동 전환·뒤로 이동·취소를 구분하는 기호를 제시했습니다."
           ]
         ],
-        "image": "storyboards/rocketfresh-storyboard-1.jpg"
+        "image": "pdf-pages/rocketfresh-storyboard-006.webp",
+        "sourcePage": 6
       },
       {
         "title": "기기별 레이아웃과 메뉴 패널",
         "summary": "PC·태블릿·모바일에서 같은 기능을 어떻게 보여줄지 정리했습니다.",
-        "sourcePages": "8–10, 15–16, 21–22",
         "imagePage": 21,
         "sections": [
           [
@@ -1238,12 +992,12 @@ const caseStudies = {
             "로고·검색·마이페이지·장바구니와 서비스 탭의 이동 대상을 화면 경로와 요소 설명으로 연결했습니다."
           ]
         ],
-        "image": "storyboards/rocketfresh-storyboard-2.jpg"
+        "image": "pdf-pages/rocketfresh-storyboard-021.webp",
+        "sourcePage": 21
       },
       {
         "title": "검색·카테고리·필터 적용",
         "summary": "선택한 탐색 조건이 상품 목록에 반영되는 동작을 작성했습니다.",
-        "sourcePages": "9–10, 15–16, 21–22",
         "imagePage": 22,
         "sections": [
           [
@@ -1259,12 +1013,12 @@ const caseStudies = {
             "PC·태블릿의 체크박스 선택에 따라 조건에 맞는 상품을 표시하고, 모바일의 검색 필터 팝업과 카테고리 선택을 구분했습니다."
           ]
         ],
-        "image": "storyboards/rocketfresh-storyboard-3.jpg"
+        "image": "pdf-pages/rocketfresh-storyboard-022.webp",
+        "sourcePage": 22
       },
       {
         "title": "추천 테마·할인 탭·상품 정렬",
         "summary": "탭과 정렬 조건에 따라 달라지는 상품 노출을 정의했습니다.",
-        "sourcePages": "11–12, 17–18, 23–24",
         "imagePage": 12,
         "sections": [
           [
@@ -1280,12 +1034,12 @@ const caseStudies = {
             "랭킹·가격·판매량·최신순과 노출 개수, 더 보기의 추가 노출을 구분하고 상품 이미지·상품명·담기 버튼의 역할을 나눴습니다."
           ]
         ],
-        "image": "storyboards/rocketfresh-storyboard-4.jpg"
+        "image": "pdf-pages/rocketfresh-storyboard-012.webp",
+        "sourcePage": 12
       },
       {
         "title": "레시피 재료 선택·장바구니 반영",
         "summary": "메뉴 검색에서 필요한 재료를 선택해 담는 흐름을 작성했습니다.",
-        "sourcePages": "13, 19, 25",
         "imagePage": 13,
         "sections": [
           [
@@ -1301,12 +1055,12 @@ const caseStudies = {
             "같은 재료로 만들 수 있는 다른 메뉴를 제시하고 선택한 레시피를 표시하도록 했습니다. 모바일의 가로 탐색도 구분했습니다."
           ]
         ],
-        "image": "storyboards/rocketfresh-storyboard-5.jpg"
+        "image": "pdf-pages/rocketfresh-storyboard-013.webp",
+        "sourcePage": 13
       },
       {
         "title": "사이드바·배너·보조 이동",
         "summary": "수량 표시와 자동 전환, 링크 목적을 구분했습니다.",
-        "sourcePages": "10, 14, 16, 20–21, 25",
         "imagePage": 10,
         "sections": [
           [
@@ -1322,7 +1076,8 @@ const caseStudies = {
             "회사 정보·약관·고객센터·SNS와 글로벌 사이트 선택을 각각의 이동 대상으로 연결했습니다."
           ]
         ],
-        "image": "storyboards/rocketfresh-storyboard-6.jpg"
+        "image": "pdf-pages/rocketfresh-storyboard-010.webp",
+        "sourcePage": 10
       }
     ],
     "cardSummary": "기기별 탐색·필터·장바구니 동작 정의",
@@ -1372,7 +1127,6 @@ const caseStudies = {
       {
         "title": "정보 구조·공통 UI·화면 식별",
         "summary": "기존·개선 정보 구조와 기기별 화면 작성 기준을 정리했습니다.",
-        "sourcePages": "3–9",
         "imagePage": 6,
         "sections": [
           [
@@ -1388,12 +1142,12 @@ const caseStudies = {
             "KW-WEB-PC·MO·TB로 기기별 화면 ID와 경로를 구분하고, 요소 번호에 맞춰 동작 설명을 작성했습니다."
           ]
         ],
-        "image": "storyboards/kaywon-storyboard-1.jpg"
+        "image": "pdf-pages/kaywon-storyboard-006.webp",
+        "sourcePage": 6
       },
       {
         "title": "PC GNB·배너·보조 이동",
         "summary": "상단 메뉴에 마우스를 올렸을 때의 동작과 보조 패널의 이동 경로를 정리했습니다.",
-        "sourcePages": "10–12",
         "imagePage": 11,
         "sections": [
           [
@@ -1409,12 +1163,12 @@ const caseStudies = {
             "배너 넘김·일시 정지와 상세 이동, 우측 퀵서비스·팝업·TOP의 동작을 나눴습니다."
           ]
         ],
-        "image": "storyboards/kaywon-storyboard-2.jpg"
+        "image": "pdf-pages/kaywon-storyboard-011.webp",
+        "sourcePage": 11
       },
       {
         "title": "사용자별 퀵서비스·즐겨찾기",
         "summary": "유형 전환과 즐겨찾기 선택을 동일한 화면 안에서 정의했습니다.",
-        "sourcePages": "12–13, 19, 27",
         "imagePage": 13,
         "sections": [
           [
@@ -1430,12 +1184,12 @@ const caseStudies = {
             "QUICK 버튼에서 사용자별 서비스 패널에 접근하고 유형·팝업을 전환하는 동작과 열기·닫기를 구분했습니다."
           ]
         ],
-        "image": "storyboards/kaywon-storyboard-3.jpg"
+        "image": "pdf-pages/kaywon-storyboard-013.webp",
+        "sourcePage": 13
       },
       {
         "title": "공지·캘린더·콘텐츠 조작",
         "summary": "콘텐츠별 표시 정보와 입력·이동 동작을 구분했습니다.",
-        "sourcePages": "14–18, 21–22",
         "imagePage": 15,
         "sections": [
           [
@@ -1451,12 +1205,12 @@ const caseStudies = {
             "졸업전시 작품은 드래그로 탐색하고 선택하면 상세 화면으로 이동하도록 정의했습니다. 공식 SNS와 관련 사이트는 별도의 링크로 구분했습니다."
           ]
         ],
-        "image": "storyboards/kaywon-storyboard-4.jpg"
+        "image": "pdf-pages/kaywon-storyboard-015.webp",
+        "sourcePage": 15
       },
       {
         "title": "모바일 전체 메뉴·세로 탐색",
         "summary": "PC의 호버를 모바일의 탭·펼침 조작으로 구분했습니다.",
-        "sourcePages": "19–22",
         "imagePage": 20,
         "sections": [
           [
@@ -1472,12 +1226,12 @@ const caseStudies = {
             "공지·일정·뉴스·작품·커뮤니티를 세로 순서로 연결하고 각 콘텐츠에서 상세·공식 채널로 이동하도록 했습니다."
           ]
         ],
-        "image": "storyboards/kaywon-storyboard-5.jpg"
+        "image": "pdf-pages/kaywon-storyboard-020.webp",
+        "sourcePage": 20
       },
       {
         "title": "태블릿 메뉴·퀵서비스 패널",
         "summary": "태블릿 메인과 메뉴 패널의 관계를 작성했습니다.",
-        "sourcePages": "25–29",
         "imagePage": 26,
         "sections": [
           [
@@ -1493,7 +1247,8 @@ const caseStudies = {
             "공지·뉴스·작품과 커뮤니티·관련 사이트를 화면 흐름에 배치하고 선택·상세 이동을 정리했습니다."
           ]
         ],
-        "image": "storyboards/kaywon-storyboard-6.jpg"
+        "image": "pdf-pages/kaywon-storyboard-026.webp",
+        "sourcePage": 26
       }
     ],
     "cardSummary": "퀵서비스·메뉴·일정의 기기별 동작 설계",
@@ -1508,7 +1263,13 @@ const caseStudies = {
       "title": "작은 선행을 고르고, 나의 착!을 기록해 보세요.",
       "description": "비회원으로 미션을 고르고 감정과 메모를 입력하는 흐름을 체험할 수 있습니다. 사진 첨부는 선택 사항입니다.",
       "scope": "현재 웹앱은 감정 선택과 메모·선택적 사진 첨부를 두 화면으로 체험할 수 있습니다.",
-      "scenario": ["비회원으로 체험하기", "미션 선택", "감정 선택", "메모 작성 · 사진 선택", "기록 완료"],
+      "scenario": [
+        "비회원으로 체험하기",
+        "미션 선택",
+        "감정 선택",
+        "메모 작성 · 사진 선택",
+        "기록 완료"
+      ],
       "screens": [
         {
           "src": "./assets/chak-experience-home.jpg",
@@ -1562,7 +1323,7 @@ const caseStudies = {
             "기록이 번거로워 경험과 감정을 남기지 못하고, 서로의 배려를 발견하고 응원할 기회도 부족하다고 정리했습니다."
           ]
         ],
-        "image": "chak-plan-process-01.webp"
+        "image": "pdf-pages/chak-007.webp"
       },
       {
         "title": "참여 경험의 순환",
@@ -1578,7 +1339,7 @@ const caseStudies = {
             "어느 접점에서든 참여를 시작할 수 있도록 구성했습니다. 현장 경험이 선행 이야기로 공유되고, 그 이야기가 다시 참여의 계기가 되도록 연결했습니다."
           ]
         ],
-        "image": "chak-plan-process-02.webp"
+        "image": "pdf-pages/chak-009.webp"
       },
       {
         "title": "한강 현장 캠페인",
@@ -1594,7 +1355,7 @@ const caseStudies = {
             "미션을 마친 참여자와 하이파이브하고 감사의 뜻으로 꽃을 건넸습니다. 현장 과정과 참여자의 반응은 캠페인 기록으로 정리했습니다."
           ]
         ],
-        "image": "chak-plan-process-03.webp"
+        "image": "pdf-pages/chak-012.webp"
       },
       {
         "title": "SNS 콘텐츠 운영",
@@ -1610,7 +1371,7 @@ const caseStudies = {
             "바로 시도할 수 있는 선행 사례, 현장 사진과 릴스, 참여자의 경험과 감정을 담는 인터뷰로 콘텐츠 방향을 정리했습니다."
           ]
         ],
-        "image": "chak-plan-process-sns-20261208.webp"
+        "image": "pdf-pages/chak-013.webp"
       },
       {
         "title": "MVP 시험 운영",
@@ -1626,7 +1387,7 @@ const caseStudies = {
             "1차는 감정 스티커와 선택적인 메모·사진 입력을 제공했습니다. 2차는 감정 선택, 필수 글 작성, 선택적 사진 첨부로 단계를 나누고, 하이파이브 완료 화면과 기록 카드 저장을 제공했습니다."
           ]
         ],
-        "image": "chak-plan-process-mvp-20261208.webp"
+        "image": "pdf-pages/chak-014.webp"
       },
       {
         "title": "전시 참여 시나리오",
@@ -1642,11 +1403,14 @@ const caseStudies = {
             "같은 행동을 상대의 입장에서 돌아보고, 완료 화면을 보여주면 활동 라이선스를 받도록 구성했습니다. 이후 외부 체험과 재참여 방법을 안내하도록 했습니다."
           ]
         ],
-        "image": "chak-plan-process-06.webp"
+        "image": "pdf-pages/chak-020.webp"
       }
     ],
     "pdf": null,
-    "pdfParts": {"folder": "./assets/pdf/chak-reviewed", "count": 17},
+    "pdfParts": {
+      "folder": "./assets/pdf/chak-reviewed",
+      "count": 17
+    },
     "pdfLabel": "착! 기획서 전체 보기",
     "teamPhotos": [
       {
@@ -1664,7 +1428,6 @@ const caseStudies = {
     ]
   },
   "chak-storyboard": {
-    "processCardIndices": [0, 2, 3, 4, 5, 6],
     "coverHover": "./assets/optimized/cards/chak-storyboard-hover-20261205.webp",
     "coverThumb": "./assets/optimized/cards/chak-storyboard-20261205.webp",
     "cover": "./assets/optimized/covers/chak-storyboard-20261205.webp",
@@ -1705,7 +1468,6 @@ const caseStudies = {
       {
         "title": "정보 구조에서 참여 흐름으로",
         "summary": "메뉴 구조와 조건에 따른 이동 경로를 정리했습니다.",
-        "sourcePages": "4–5, 9–12",
         "imagePage": 10,
         "sections": [
           [
@@ -1721,33 +1483,12 @@ const caseStudies = {
             "시작·끝, 화면, 콘텐츠, 기능·처리, 판단, 입력·출력의 기호를 구분해 흐름선의 의미를 통일했습니다."
           ]
         ],
-        "image": "storyboards/chak-storyboard-20261205-01.webp"
-      },
-      {
-        "title": "공통 UI와 화면 명세 기준",
-        "summary": "공통 요소의 위치와 선택·표시 기준을 통일했습니다.",
-        "sourcePages": "6–8, 13",
-        "imagePage": 8,
-        "sections": [
-          [
-            "공통 레이아웃",
-            "스플래시·온보딩, 로그인·회원가입, 메인 서비스의 상태 바와 콘텐츠 영역을 구분하고, 메인 화면에는 하단 내비게이션 영역을 함께 배치했습니다."
-          ],
-          [
-            "조작과 상태",
-            "감정 아이콘, 선택 칩, 필터, 공감 버튼, 입력 영역, 페이지 인디케이터와 상단 탭의 역할을 정의했습니다. 예를 들어 공감은 다시 탭하면 해제되고 수가 줄어드는 상태까지 설명했습니다."
-          ],
-          [
-            "설명과 화면의 대응",
-            "스토리보드는 Page ID·Name·Path, Writer·Date, Service Policy, No·Description으로 구성했습니다. 전체 화면의 정책과 번호별 요소 설명을 나눠 읽을 수 있게 한 공동 문서 기준입니다."
-          ]
-        ],
-        "image": "storyboards/chak-storyboard-20261205-02.webp"
+        "image": "pdf-pages/chak-storyboard-010.webp",
+        "sourcePage": 10
       },
       {
         "title": "온보딩에서 미션·기록 목록으로",
         "summary": "처음 진입한 사용자가 무엇을 선택하고 어디로 이동하는지 정리했습니다.",
-        "sourcePages": "13–16",
         "imagePage": 15,
         "sections": [
           [
@@ -1763,12 +1504,12 @@ const caseStudies = {
             "미션 참여와 다른 사람의 참여 기록 보기를 구분하고, 목록 스크롤·하단 메뉴 유지·상단 이동 같은 탐색 동작을 작성했습니다. 문서 Writer에 정서영이 표기된 앱 설계입니다."
           ]
         ],
-        "image": "storyboards/chak-storyboard-20261205-03.webp"
+        "image": "pdf-pages/chak-storyboard-015.webp",
+        "sourcePage": 15
       },
       {
         "title": "감정·메모·사진 기록과 완료",
         "summary": "기록 단계와 사진 첨부 여부, 완료 후 돌아가는 화면을 정의했습니다.",
-        "sourcePages": "17–19",
         "imagePage": 17,
         "sections": [
           [
@@ -1784,12 +1525,12 @@ const caseStudies = {
             "스티커로 사진을 꾸민 뒤 완료 피드백을 표시하고, 기록 완료 화면의 확인 버튼을 누르면 공동 착 메인으로 돌아가도록 정의했습니다."
           ]
         ],
-        "image": "storyboards/chak-storyboard-20261205-04.webp"
+        "image": "pdf-pages/chak-storyboard-017.webp",
+        "sourcePage": 17
       },
       {
         "title": "그룹 생성·검색·스티커 진행",
         "summary": "입력 조건과 참여 횟수에 따라 달라지는 상태를 명시했습니다.",
-        "sourcePages": "20–22",
         "imagePage": 20,
         "sections": [
           [
@@ -1805,12 +1546,12 @@ const caseStudies = {
             "기록 횟수에 따라 진행 바와 획득 스티커를 갱신합니다. 상세에서는 채팅으로 이동하거나 진행 상태와 관계없이 해당 그룹의 착을 기록할 수 있도록 정의했습니다."
           ]
         ],
-        "image": "storyboards/chak-storyboard-20261205-05.webp"
+        "image": "pdf-pages/chak-storyboard-020.webp",
+        "sourcePage": 20
       },
       {
         "title": "피드·캘린더·리포트의 상태",
         "summary": "필터 적용, 기록 유무에 따른 표시, 공유와 확인 동작을 정리했습니다.",
-        "sourcePages": "23–26",
         "imagePage": 24,
         "sections": [
           [
@@ -1826,12 +1567,12 @@ const caseStudies = {
             "해당 월의 요약 카드를 가로로 넘겨 보고 기기의 공유 기능으로 공유하도록 정의했습니다. 로그아웃과 전체 기록 삭제는 확인 절차를 거치고 취소하면 설정 화면을 유지합니다."
           ]
         ],
-        "image": "storyboards/chak-storyboard-20261205-06.webp"
+        "image": "pdf-pages/chak-storyboard-024.webp",
+        "sourcePage": 24
       },
       {
         "title": "소개 웹의 탐색과 기능 안내",
         "summary": "공동 문서의 웹 화면은 콘텐츠 노출 순서와 체험 진입을 다룹니다.",
-        "sourcePages": "27–46",
         "imagePage": 39,
         "sections": [
           [
@@ -1847,28 +1588,8 @@ const caseStudies = {
             "기능 안내 마지막의 나도 체험하기 버튼을 체험 웹앱으로 연결합니다. 웹 스토리보드는 양윤지 작성 표기에 따른 공동 산출물이며, 본인 단독 작성 범위와 구분합니다."
           ]
         ],
-        "image": "storyboards/chak-storyboard-20261205-07.webp"
-      },
-      {
-        "title": "웹 기획 설명과 자료 연결",
-        "summary": "문제와 해결 방안을 연결하고, 화면설계서로 이동하는 경로를 정리했습니다.",
-        "sourcePages": "47–57",
-        "imagePage": 51,
-        "sections": [
-          [
-            "문제와 해결의 대응",
-            "기획 페이지는 세로로 이어지는 구간입니다. 실천의 망설임·기록의 부담·경험의 비가시화를 미션 선택·선택적 기록·기록 확인과 공감·회고의 대응표로 설명합니다."
-          ],
-          [
-            "서비스와 디자인 자료",
-            "네 가지 서비스 경험과 캠페인·서비스·SNS의 관계를 소개한 뒤 디자인 시스템의 자료 영역으로 이어집니다. 글꼴 사양이나 색상 값은 문서에 표시된 범위 이상으로 덧붙이지 않았습니다."
-          ],
-          [
-            "원본 문서로 이동",
-            "기획 페이지 마지막에 화면설계서 이동 버튼과 공통 푸터를 배치했습니다. 이 과정 역시 웹 작성자가 정리한 공동 문서의 콘텐츠·연결 명세입니다."
-          ]
-        ],
-        "image": "storyboards/chak-storyboard-20261205-08.webp"
+        "image": "pdf-pages/chak-storyboard-039.webp",
+        "sourcePage": 39
       }
     ],
     "cardSummary": "기록·참여·회고의 앱 동작과 소개 웹 설계",
@@ -2668,7 +2389,6 @@ const momentsData = [
     connection:'지역 환경 조사와 이용 시나리오를 함께 검토하며, 활동 전 준비부터 참여 이후 기록까지 이어지는 서비스의 범위를 정리했습니다.' },
   {"id": "chak-exhibition", "project": "착!", "projectId": "chak", "image": "moments/chak-exhibition", "alt": "착! 포스터와 체험 화면, 안내물로 구성한 전시 부스", "title": "기획을 관람객이 만나는 공간으로", "category": "착! 전시 부스", "scene": "착!의 전시 부스에는 서비스 소개와 선행 기록, 체험 화면을 함께 배치했습니다. 팀원들과 만든 프로젝트를 전시 공간에서 소개한 장면입니다.", "clue": "한 공간에서 포스터와 화면, 안내물을 함께 접하면 서비스의 의도를 여러 방식으로 전달할 수 있습니다. 처음 보는 사람도 내용을 따라갈 수 있는 구성을 중요하게 생각합니다.", "connection": "서비스를 설계할 때도 소개와 체험, 다음 행동이 자연스럽게 이어지는지 함께 살피려고 합니다."},
   {"id": "chak-exhibition-memory", "project": "착!", "projectId": "chak", "image": "moments/chak-exhibition-memory", "position": "50% 35%", "alt": "착! 전시 부스 앞에서 꽃다발을 들고 남긴 기념사진", "title": "함께 완성한 전시를 기록하며", "category": "착! 전시 기념사진", "scene": "착! 전시 부스 앞에서 기념사진을 남겼습니다. 기획과 준비를 거쳐 전시 공간까지 이어진 프로젝트의 한 장면을 기록했습니다.", "clue": "완성된 결과를 기록하는 일은 그 안에 담긴 준비 과정도 다시 돌아보게 합니다. 팀원들과 함께 만든 결과물과 지나온 과정을 함께 남기고 싶었습니다.", "connection": "결과물만 소개하기보다 기획을 시작한 이유와 함께 정리한 과정까지 설명할 수 있도록 기록을 모으고 있습니다."},
-  {"id": "chak-team-portrait", "project": "착!", "projectId": "chak", "image": "moments/chak-team-portrait", "position": "50% 62%", "alt": "분홍색 두건과 착! 손 모양 소품을 들고 촬영한 팀 단체사진", "title": "같은 프로젝트를 함께 만든 사람들", "category": "착! 팀 단체사진", "scene": "착! 팀원들과 분홍색 두건과 손 모양 소품을 들고 단체사진을 촬영했습니다. 프로젝트를 함께 만들어간 팀의 모습을 남긴 사진입니다.", "clue": "하나의 프로젝트에는 각자의 역할과 작업이 함께 담깁니다. 공동의 방향을 공유하며 결과물을 만드는 과정에서 팀 안의 소통도 중요하게 생각합니다.", "connection": "팀장으로서 서비스 기획과 역할, 일정을 조율했던 경험을 바탕으로 각자의 작업이 하나의 흐름으로 이어지도록 정리하려고 합니다."},
   {"id": "vinyl-teamwork", "project": "졸업준비위원회", "profile": true, "image": "moments/exhibition-vinyl-team", "position": "50% 58%", "alt": "졸업전시 준비 과정에서 시트지 부착 작업을 함께하는 전시팀", "title": "공간을 함께 완성하는 작업", "category": "전시팀 · 시트지 부착", "scene": "졸업준비위원회 전시팀에서 시트지 부착 작업을 함께 진행했습니다. 여러 사람이 각 구역을 준비하며 전시 공간을 만들어간 과정입니다.", "clue": "현장에서 함께 작업하려면 전체 배치와 각자가 맡은 일을 같은 기준으로 이해할 필요가 있습니다. 개별 작업이 전체 공간과 어떻게 연결되는지 살피게 됩니다.", "connection": "협업할 때도 전체 목표와 세부 작업을 함께 정리하고, 서로의 진행 상황을 공유할 수 있도록 하려고 합니다."},
   {"id": "drinks-preparation", "project": "착!", "projectId": "chak", "image": "moments/chak-drinks-preparation", "position": "55% 62%", "alt": "착! 음료 무료 나눔을 위해 음료와 QR 안내물을 준비하는 팀원들", "title": "나눔을 시작하기 전의 준비", "category": "착! 음료 무료 나눔", "scene": "착! 음료 무료 나눔을 위해 음료와 QR 안내물을 준비했습니다. 현장에서 사용할 안내 문구와 물품을 함께 정리한 장면입니다.", "clue": "활동의 취지를 전달하려면 참여자가 현장에서 보는 안내도 함께 준비되어야 합니다. 무엇을 하는 활동인지, 어디에서 내용을 확인할 수 있는지 살피는 과정이 필요합니다.", "connection": "참여를 요청하는 기능이나 콘텐츠를 만들 때 첫 안내와 실제 행동 사이의 연결을 함께 검토하려고 합니다."},
   {"id": "hangang-kindness", "project": "착!", "projectId": "chak", "image": "moments/chak-hangang-flowers", "alt": "착! 한강 선행 나눔을 위해 한 송이씩 포장해 준비한 꽃들", "title": "한 송이의 꽃으로 전하는 나눔", "category": "착! 한강 선행 나눔", "scene": "착!의 한강 선행 나눔 활동을 위해 꽃을 준비했습니다. 한 송이씩 포장한 꽃을 모아둔 사진은 현장 활동을 준비하던 과정을 담고 있습니다.", "clue": "작은 선행을 이야기하는 서비스가 실제 행동으로 이어지려면 구체적인 활동과 준비가 필요합니다. 나눔에 담은 취지를 어떤 방식으로 전할지 함께 생각하게 됩니다.", "connection": "추상적인 가치나 목표를 제시하는 데서 나아가, 사용자가 실천할 수 있는 행동과 장면으로 구체화하려고 합니다."},
@@ -2685,7 +2405,14 @@ const momentsData = [
 
 // Photographs follow the original rope centreline in arc-length order.
 const knotPositions = [[5.0, 86.0, -2.6], [13.3, 81.99, -14.4], [20.66, 69.84, -23.96], [26.73, 52.09, -22.51], [33.69, 39.8, -11.35], [41.75, 39.58, 9.95], [49.8, 45.7, 9.61], [57.58, 44.43, -12.39], [64.6, 36.35, -12.71], [68.85, 40.02, -1.41], [66.67, 54.05, -2.99], [60.6, 54.8, -9.33], [58.98, 41.89, 3.81], [64.1, 39.62, 13.84], [72.03, 41.18, -9.51], [79.54, 31.68, -22.53], [86.79, 18.98, -19.71], [90.9, 17.15, -8.1], [95.0, 15.33, 3.5]];
-const photoOrder = [5, 6, 7, 0, 1, 11, 12, 13, 14, 2, 8, 9, 10, 3, 15, 16, 17, 18, 4];
+const photoOrder = [5,6,7,0,1,11,12,13,14,2,8,9,10,3,15,16,17,18,4]
+  .filter(index => index !== 10).map(index => index > 10 ? index - 1 : index);
+// Redistribute all remaining photos along the same knot, without leaving a gap.
+const photoPositions = photoOrder.map((_, index) => {
+  const position = index * (knotPositions.length - 1) / (photoOrder.length - 1);
+  const low = Math.floor(position), high = Math.ceil(position), fraction = position - low;
+  return knotPositions[low].map((value, axis) => value + (knotPositions[high][axis] - value) * fraction);
+});
 const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // Wait for every decode, including on failure, before changing the group state.
@@ -2708,10 +2435,11 @@ function initMoments(root) {
   let flight = null;
   let frame = 0;
   let selectionVersion = 0;
+  let retieAnimations = [];
   const route = id => id ? `#/moments/${id}` : '#/moments';
   root.dataset.photosState = 'loading';
   photos.inert = true;
-  photos.innerHTML = knotPositions.map(([x,y,rotation],index) => {
+  photos.innerHTML = photoPositions.map(([x,y,rotation],index) => {
     const item = momentsData[photoOrder[index]];
     return `<button class="moment-photo" type="button" data-moment="${item.id}" data-order="${photoOrder[index]}" style="--photo-x:${x}%;--photo-y:${y}%;--photo-turn:${rotation}deg;--photo-layer:${index + 1};--thumb-slot:${photoOrder[index]}" aria-label="${esc(item.project + ' · ' + item.title)}"><img src="./assets/optimized/moments/thumbs/${item.id}.webp" width="420" height="280" alt="${esc(item.alt)}" loading="eager" decoding="async" fetchpriority="low" style="object-position:${item.position || '50% 50%'}"><span>${esc(item.project)}</span></button>`;
   }).join('');
@@ -2743,6 +2471,9 @@ function initMoments(root) {
   preparePhotos();
 
   function cancelFlight() {
+    retieAnimations.forEach(animation => animation.cancel());
+    retieAnimations = [];
+    root.classList.remove('is-retying');
     cancelAnimationFrame(frame);
     flight?.getAnimations().forEach(animation => animation.cancel());
     flight?.remove();
@@ -2770,13 +2501,13 @@ function initMoments(root) {
     if (nextId === currentId && root.dataset.initialized) return;
     root.dataset.initialized = 'true';
     const wasReading = Boolean(currentId);
-    const previousId = currentId;
+    const returnOrigins = wasReading && !item ? buttons.map(button => button.getBoundingClientRect()) : null;
     const source = pendingSource ?? (wasReading ? hero.getBoundingClientRect() : null);
-    const previousSrc = hero.currentSrc || hero.src;
     pendingSource = null;
     cancelFlight();
     currentId = nextId;
     const version = ++selectionVersion;
+    if (returnOrigins) root.classList.add('is-retying');
     root.classList.toggle('is-reading', Boolean(item));
     $('.moments-intro').hidden = Boolean(item);
     $('.moments-toolbar').hidden = !item;
@@ -2818,12 +2549,27 @@ function initMoments(root) {
     } else {
       photos.scrollLeft = 0;
       $('[data-moments-status]').textContent = '사진들이 다시 경험의 매듭으로 모였습니다.';
-      if (wasReading && source) {
-        const oldButton = buttons.find(button => button.dataset.moment === previousId);
+      if (returnOrigins && !reduceMotion.matches) {
+        // All photos finish together. No separate selected-photo flight can arrive late.
         frame = requestAnimationFrame(() => {
-          if (oldButton) flyImage(source,oldButton.querySelector('img').getBoundingClientRect(),previousSrc);
+          if (version !== selectionVersion) return;
+          retieAnimations = buttons.map((button, index) => {
+            const end = button.getBoundingClientRect(), start = returnOrigins[index];
+            const dx = start.left + start.width / 2 - end.left - end.width / 2;
+            const dy = start.top + start.height / 2 - end.top - end.height / 2;
+            return button.animate([
+              {translate:`${dx}px ${dy}px`, scale:String(start.width / end.width)},
+              {translate:`${-dx * .012}px ${-dy * .012}px`, scale:'1.025', offset:.84},
+              {translate:'0px 0px', scale:'1'},
+            ], {duration:1100, easing:'cubic-bezier(.22,1,.36,1)'});
+          });
+          Promise.allSettled(retieAnimations.map(animation => animation.finished)).then(() => {
+            if (version !== selectionVersion) return;
+            retieAnimations = [];
+            root.classList.remove('is-retying');
+          });
         });
-      }
+      } else root.classList.remove('is-retying');
     }
   }
   root.addEventListener('click',event => {
@@ -3394,6 +3140,7 @@ function renderDetail(id) {
   }
   if (id === 'bridge') {
     $('#detail-content').innerHTML = bridgeMarkup(detailHero(project), project, escape);
+    initChakDetails($('#detail-content'));
     return project.title;
   }
   if (id === 'chak') {
@@ -3402,6 +3149,7 @@ function renderDetail(id) {
     return project.title;
   }
   $('#detail-content').innerHTML = caseStudyMarkup(project, detailHero(project), escape);
+  initChakDetails($('#detail-content'));
   return project.title;
 }
 
