@@ -173,13 +173,13 @@ export function initMoments(root) {
   const story=$('.moments-story');
   const status=$('[data-moments-status]'),loadingText=$('[data-moments-loading-text]'),retry=$('[data-moments-retry]');
   const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
-  let currentId=null,version=0,frame=0,animations=[],returnId=null,threadFrame=0,threadParts=[],threadWidth=0,preparation=null,sourcesAssigned=false;
+  let currentId=null,version=0,frame=0,animations=[],returnId=null,threadFrame=0,threadParts=[],threadWidth=0;
   const route=id=>id?`#/moments/${id}`:'#/moments';
   const records=momentGalleryImages.map(image=>momentsData.find(item=>item.id===image.id));
-  root.dataset.photosState='idle';photos.inert=true;
+  root.dataset.photosState='loading';photos.inert=true;
   photos.innerHTML=momentGalleryImages.map(image=>{
     const item=records.find(record=>record.id===image.id);
-    return `<button class="moment-photo" type="button" data-moment="${item.id}" aria-haspopup="dialog" aria-controls="moments-reader" aria-label="${esc(item.project+' · '+item.title)}"><span class="moment-photo-visual"><img data-gallery-src="./assets/optimized/moments/gallery/${item.id}.webp" width="960" height="640" style="object-position:${esc(item.position||'50% 50%')}" alt="${esc(item.alt)}" decoding="async"></span></button>`;
+    return `<button class="moment-photo" type="button" data-moment="${item.id}" aria-haspopup="dialog" aria-controls="moments-reader" aria-label="${esc(item.project+' · '+item.title)}"><span class="moment-photo-visual"><img src="./assets/optimized/moments/gallery/${item.id}.webp" width="960" height="640" style="object-position:${esc(item.position||'50% 50%')}" alt="${esc(item.alt)}" loading="eager" decoding="async" fetchpriority="low"></span></button>`;
   }).join('');
   const buttons=[...photos.querySelectorAll('button')];
   const thumbnails=buttons.map(button=>button.querySelector('img'));
@@ -261,7 +261,6 @@ export function initMoments(root) {
     status.textContent=`${item.title}. 사진과 경험 설명을 열었습니다.`;
   }
   function setRoute(id) {
-    preload();
     const item=records.find(record=>record.id===id),nextId=item?.id??null;
     if(nextId===currentId&&root.dataset.initialized)return;
     const oldId=currentId,wasOpen=reader.open;
@@ -302,10 +301,6 @@ export function initMoments(root) {
   async function preparePhotos(reload=false) {
     root.dataset.photosState='loading';photos.inert=true;photos.setAttribute('aria-busy','true');
     loadingText.textContent='사진을 준비하고 있어요.';retry.hidden=true;
-    if(!sourcesAssigned){
-      thumbnails.forEach((image,index)=>{image.src=`./assets/optimized/moments/gallery/${records[index].id}.webp`;});
-      sourcesAssigned=true;
-    }
     if(reload)thumbnails.forEach(image=>{
       if(!image.complete||!image.naturalWidth)image.src=image.src.split('?')[0]+'?retry='+Date.now();
     });
@@ -316,11 +311,6 @@ export function initMoments(root) {
       root.dataset.photosState='error';loadingText.textContent='사진을 불러오지 못했어요.';retry.hidden=false;
     }
     photos.setAttribute('aria-busy','false');
-  }
-  function preload(reload=false) {
-    if(root.dataset.photosState==='ready'&&!reload)return Promise.resolve();
-    if(!preparation)preparation=preparePhotos(reload).finally(()=>{preparation=null;});
-    return preparation;
   }
   function next(direction) {
     if(!currentId)return;
@@ -350,8 +340,8 @@ export function initMoments(root) {
   window.addEventListener('resize',settleMotion);
   window.addEventListener('scroll',queueThread,{passive:true});
   reduceMotion.addEventListener('change',settleMotion);
-  retry.addEventListener('click',()=>preload(true));
-  return {setRoute,preload,leave(){
+  retry.addEventListener('click',()=>preparePhotos(true));preparePhotos();
+  return {setRoute,leave(){
     ++version;cancelMotion();cancelAnimationFrame(threadFrame);threadFrame=0;currentId=null;
     if(reader.open)reader.close();
     root.classList.remove('is-reading');reader.classList.remove('is-closing');markSelection(null);delete root.dataset.initialized;
