@@ -2459,7 +2459,7 @@ function createPhotographicAtlas(photo,reference){
   atlas.getContext('2d').putImageData(out,0,0);return atlas;
 }
 
-function createRopeMaterial(canvas, photo, poseAt, preparedAtlas = null) {
+function createRopeMaterial(canvas, photo, poseAt) {
   const gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'low-power'});
   if(!gl)throw new Error('Textured rope canvas unavailable');
   const shader=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error('Rope shader unavailable');return s;};
@@ -2471,7 +2471,7 @@ function createRopeMaterial(canvas, photo, poseAt, preparedAtlas = null) {
   const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
   for(const [loc,offset] of [[0,0],[1,8]]){gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,16,offset);}
   const texture=(image,repeat=false)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);if(image)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);if(repeat){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const ext=gl.getExtension('EXT_texture_filter_anisotropic');if(ext)gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));}return t;};
-  const full=texture(photo),fibers=texture(preparedAtlas || createPhotographicAtlas(photo,sampleRopeCurve(poseAt(1).points)),true),moving=texture(null),framebuffer=gl.createFramebuffer();
+  const full=texture(photo),fibers=texture(createPhotographicAtlas(photo,sampleRopeCurve(poseAt(1).points)),true),moving=texture(null),framebuffer=gl.createFramebuffer();
   const opacity=gl.getUniformLocation(ribbon,'opacity'),extent=gl.getUniformLocation(ribbon,'extent'),ropeLength=gl.getUniformLocation(ribbon,'ropeLength'),textureFeed=gl.getUniformLocation(ribbon,'textureFeed');
   gl.useProgram(ribbon);gl.uniform1i(gl.getUniformLocation(ribbon,'fibers'),0);
   gl.useProgram(composite);gl.uniform1i(gl.getUniformLocation(composite,'moving'),0);gl.uniform1i(gl.getUniformLocation(composite,'original'),1);
@@ -2598,21 +2598,19 @@ function createKnotStroke(artwork){
   }
   render(0);artwork.append(svg);
   const canvas=artwork.querySelector('[data-rope-canvas]'),fallback=artwork.querySelector('[data-rope-fallback]');
-  canvas.hidden=true;fallback.hidden=true;
-  const photo=new Image(),atlas=new Image();photo.src=fallback.src;
-  atlas.src='./assets/optimized/identity-rope-atlas-20261209.png';
-  const ready=Promise.all([photo.decode(),atlas.decode().catch(()=>null)]).then(([,prepared])=>{
-    material=createRopeMaterial(canvas,photo,knotStrokePose,prepared===null?null:atlas);
-    canvas.hidden=false;svg.setAttribute('hidden','');material.render(last);
+  canvas.hidden=true;fallback.hidden=false;svg.setAttribute('hidden','');
+  const photo=new Image();photo.src=fallback.src;
+  const ready=photo.decode().then(()=>{
+    material=createRopeMaterial(canvas,photo,knotStrokePose);
+    material.render(last);canvas.hidden=false;fallback.hidden=true;svg.setAttribute('hidden','');
     new ResizeObserver(()=>{if(material){material.resize();material.render(last);}}).observe(artwork);
-  }).catch(()=>{
-    // Keep the moving vector strand if photography or WebGL is unavailable.
-    material=null;canvas.hidden=true;svg.removeAttribute('hidden');
-    const progress=last;last=-1;render(progress);
+  }).catch(error=>{
+    // Keep the original photograph visible when textured motion is unavailable.
+    material=null;canvas.hidden=true;fallback.hidden=false;svg.setAttribute('hidden','');
+    throw error;
   });
   canvas.addEventListener('webglcontextlost',event=>{
-    event.preventDefault();material=null;canvas.hidden=true;svg.removeAttribute('hidden');
-    const progress=last;last=-1;render(progress);
+    event.preventDefault();material=null;canvas.hidden=true;fallback.hidden=false;svg.setAttribute('hidden','');
   });
   return {ready,render,cancel(){}};
 }
@@ -3896,7 +3894,6 @@ function renderRoute({ focus = false } = {}) {
   else if (featuredLink) requestAnimationFrame(() => scrollToFeaturedCase(featuredLink[1]));
   else if (!keepMomentPosition) { window.scrollTo({top:restoreList ? listScroll : 0,behavior:'instant'}); if (focus && !(page === 'moments' && route[1])) $('#content').focus({preventScroll:true}); }
   homeReveals.setActive(page === 'home');
-  if (page === 'home') ensureIdentityMotion();
   identityMotion?.setActive(page === 'home');
   pageReveals.setRoute(page);
 }
@@ -4192,18 +4189,15 @@ initFooterContacts($('.site-footer'));
 initDocumentMenus();
 initProfileRecords();
 
-function ensureIdentityMotion() {
-  if (identityMotion) return;
-  const threadScene=$('.identity-stage');
-  const threadArtwork=threadScene.querySelector('.thread-artwork');
-  try {
-    const knotStroke=createKnotStroke(threadArtwork);
-    identityMotion=initIdentityScroll($('[data-page="home"]'),$('.identity-hero'),$('.identity-pin'),threadScene,knotStroke);
-  } catch {
-    threadScene.dataset.motionState='fallback';
-    threadArtwork.querySelector('[data-rope-canvas]').hidden=true;
-    threadArtwork.querySelector('[data-rope-fallback]').hidden=false;
-  }
+const threadScene=$('.identity-stage');
+const threadArtwork=threadScene.querySelector('.thread-artwork');
+try {
+  const knotStroke=createKnotStroke(threadArtwork);
+  identityMotion=initIdentityScroll($('[data-page="home"]'),$('.identity-hero'),$('.identity-pin'),threadScene,knotStroke);
+} catch {
+  threadScene.dataset.motionState='fallback';
+  threadArtwork.querySelector('[data-rope-canvas]').hidden=true;
+  threadArtwork.querySelector('[data-rope-fallback]').hidden=false;
 }
 
 return {};

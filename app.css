@@ -2940,7 +2940,7 @@ h1, h2, h3, h4,
   padding-block:24px;
 }
 .home-editorial .identity-pin > .identity-stage { width:100%; }
-.home-editorial .identity-stage[data-motion-state="preparing"] [data-rope-fallback] { opacity:0; }
+.home-editorial .identity-stage[data-motion-state="preparing"] [data-rope-fallback] { opacity:1; }
 .home-editorial .identity-stage .identity-step::before { transition-duration:350ms; }
 @media(prefers-reduced-motion:reduce){
   .home-editorial .identity-hero.has-scroll-knot { height:auto; }

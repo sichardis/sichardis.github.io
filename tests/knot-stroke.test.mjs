@@ -1,6 +1,28 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {knotStrokePose} from '../knot-stroke.js';
+import {knotStrokePose,createKnotStroke} from '../knot-stroke.js';
+
+test('the original rope photograph stays visible while preparing and when WebGL cannot start',async t=>{
+  const previous={document:globalThis.document,Image:globalThis.Image};
+  t.after(()=>{for(const [key,value] of Object.entries(previous))if(value===undefined)delete globalThis[key];else globalThis[key]=value;});
+  let resolve;
+  const decoded=new Promise(done=>{resolve=done;});
+  globalThis.Image=class {decode(){return decoded;}};
+  const node=()=>({style:{},dataset:{},setAttribute(){},querySelectorAll(){return [node()];}});
+  const attrs=new Map(),svg={...node(),classList:{add(){}},setAttribute(k,v){attrs.set(k,v);},querySelector(){return node();}};
+  globalThis.document={createElementNS(){return svg;}};
+  const canvas={hidden:false,getContext(){return null;},addEventListener(){}},photo={src:'./assets/identity-rope.png',hidden:true};
+  const artwork={append(){},querySelector(selector){return selector==='[data-rope-canvas]'?canvas:photo;}};
+  const renderer=createKnotStroke(artwork);
+  assert.equal(photo.hidden,false);
+  assert.equal(canvas.hidden,true);
+  assert(attrs.has('hidden'),'The temporary vector must never replace the photograph');
+  const failed=assert.rejects(renderer.ready,/Textured rope canvas unavailable/);
+  resolve();await failed;
+  assert.equal(photo.hidden,false);
+  assert.equal(canvas.hidden,true);
+  assert(attrs.has('hidden'));
+});
 
 test('the guide stays fixed and the fed strand stays close to the photographed route',()=>{
   const original=knotStrokePose(1),guide=original.guide;
