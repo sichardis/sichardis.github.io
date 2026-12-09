@@ -89,9 +89,10 @@ export function createKnotStroke(artwork){
   render(0);artwork.append(svg);
   const canvas=artwork.querySelector('[data-rope-canvas]'),fallback=artwork.querySelector('[data-rope-fallback]');
   canvas.hidden=true;fallback.hidden=true;
-  const photo=new Image();photo.src=fallback.src;
-  const ready=photo.decode().then(()=>{
-    material=createRopeMaterial(canvas,photo,knotStrokePose);
+  const photo=new Image(),atlas=new Image();photo.src=fallback.src;
+  atlas.src='./assets/optimized/identity-rope-atlas-20261209.png';
+  const ready=Promise.all([photo.decode(),atlas.decode().catch(()=>null)]).then(([,prepared])=>{
+    material=createRopeMaterial(canvas,photo,knotStrokePose,prepared===null?null:atlas);
     canvas.hidden=false;svg.setAttribute('hidden','');material.render(last);
     new ResizeObserver(()=>{if(material){material.resize();material.render(last);}}).observe(artwork);
   }).catch(()=>{

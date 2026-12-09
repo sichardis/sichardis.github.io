@@ -390,6 +390,7 @@ function renderRoute({ focus = false } = {}) {
   else if (featuredLink) requestAnimationFrame(() => scrollToFeaturedCase(featuredLink[1]));
   else if (!keepMomentPosition) { window.scrollTo({top:restoreList ? listScroll : 0,behavior:'instant'}); if (focus && !(page === 'moments' && route[1])) $('#content').focus({preventScroll:true}); }
   homeReveals.setActive(page === 'home');
+  if (page === 'home') ensureIdentityMotion();
   identityMotion?.setActive(page === 'home');
   pageReveals.setRoute(page);
 }
@@ -667,6 +668,12 @@ $('[data-image-size]').addEventListener('click', event => {
   event.currentTarget.textContent = original ? '화면에 맞추기' : '원본 크기';
 });
 const moments = initMoments(document.querySelector('[data-page="moments"]'));
+// Prepare the synchronized gallery on navigation intent, without competing with home.
+document.querySelectorAll('a[href^="#/moments"]').forEach(link => {
+  link.addEventListener('pointerenter', () => moments.preload(), {once:true});
+  link.addEventListener('focus', () => moments.preload(), {once:true});
+  link.addEventListener('touchstart', () => moments.preload(), {once:true,passive:true});
+});
 const homeReveals = initHomeReveals($('[data-page="home"]'), $('#contact-section'));
 const pageReveals = initPageReveals($('[data-page="about"]'), $('[data-page="projects"]'), $('#contact-section'));
 window.addEventListener('hashchange' , () => renderRoute({focus:true}));
@@ -679,13 +686,16 @@ initFooterContacts($('.site-footer'));
 initDocumentMenus();
 initProfileRecords();
 
-const threadScene=$('.identity-stage');
-const threadArtwork=threadScene.querySelector('.thread-artwork');
-try {
-  const knotStroke=createKnotStroke(threadArtwork);
-  identityMotion=initIdentityScroll($('[data-page="home"]'),$('.identity-hero'),$('.identity-pin'),threadScene,knotStroke);
-} catch {
-  threadScene.dataset.motionState='fallback';
-  threadArtwork.querySelector('[data-rope-canvas]').hidden=true;
-  threadArtwork.querySelector('[data-rope-fallback]').hidden=false;
+function ensureIdentityMotion() {
+  if (identityMotion) return;
+  const threadScene=$('.identity-stage');
+  const threadArtwork=threadScene.querySelector('.thread-artwork');
+  try {
+    const knotStroke=createKnotStroke(threadArtwork);
+    identityMotion=initIdentityScroll($('[data-page="home"]'),$('.identity-hero'),$('.identity-pin'),threadScene,knotStroke);
+  } catch {
+    threadScene.dataset.motionState='fallback';
+    threadArtwork.querySelector('[data-rope-canvas]').hidden=true;
+    threadArtwork.querySelector('[data-rope-fallback]').hidden=false;
+  }
 }

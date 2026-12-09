@@ -14,7 +14,8 @@ function surface(t) {
   globalThis.window={innerHeight:900,addEventListener(name,fn){listeners[name]=fn;}};
   globalThis.requestAnimationFrame=callback=>{frames.set(++frameId,callback);return frameId;};
   globalThis.cancelAnimationFrame=id=>frames.delete(id);
-  class Photo {constructor(){this.src='gallery.webp';this.currentSrc='gallery.webp';this.complete=true;this.naturalWidth=960;}decode(){return Promise.resolve();}}
+  let decodeCalls=0;
+  class Photo {constructor(){this.src='gallery.webp';this.currentSrc='gallery.webp';this.complete=true;this.naturalWidth=960;}decode(){decodeCalls++;return Promise.resolve();}}
   globalThis.Image=Photo;
   function node(name) {
     const classes=new Set(),attrs=new Map();
@@ -47,11 +48,24 @@ function surface(t) {
   root.querySelector=selector=>nodes.get(selector);
   const controller=initMoments(root);
   const runFrames=()=>{const pending=[...frames.values()];frames.clear();pending.forEach(callback=>callback());};
-  return {root,controller,reader,hero,story,buttons,photos,stage,calls,media,nodes,listeners,runFrames,thread,strands,parts:()=>parts};
+  return {root,controller,reader,hero,story,buttons,photos,stage,calls,media,nodes,listeners,runFrames,thread,strands,parts:()=>parts,decodeCalls:()=>decodeCalls};
 }
 async function overview(t) {
-  const s=surface(t);await flush();s.root.hidden=false;s.controller.setRoute();s.runFrames();s.calls.forEach(a=>a.finish());await flush();s.calls.length=0;return s;
+  const s=surface(t);s.root.hidden=false;s.controller.setRoute();await flush();s.runFrames();s.calls.forEach(a=>a.finish());await flush();s.calls.length=0;return s;
 }
+
+test('home initialization does not request or decode gallery photos; navigation intent prepares one shared batch',async t=>{
+  const s=surface(t);await flush();
+  assert.equal(s.decodeCalls(),0);
+  assert.equal(s.root.dataset.photosState,'idle');
+  const first=s.controller.preload(),second=s.controller.preload();
+  assert.equal(first,second);
+  assert.equal(s.decodeCalls(),momentGalleryImages.length);
+  await first;
+  assert.equal(s.root.dataset.photosState,'ready');
+  s.root.hidden=false;s.controller.setRoute();await flush();
+  assert.equal(s.decodeCalls(),momentGalleryImages.length,'Entering the gallery must reuse the prepared images');
+});
 
 test('gallery photos remain inside their columns without overlaps at mobile, tablet and desktop widths',()=>{
   for(const width of [280,342,560,768,999,1000,1338,1720]) {

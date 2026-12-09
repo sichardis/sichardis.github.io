@@ -2459,7 +2459,7 @@ function createPhotographicAtlas(photo,reference){
   atlas.getContext('2d').putImageData(out,0,0);return atlas;
 }
 
-function createRopeMaterial(canvas, photo, poseAt) {
+function createRopeMaterial(canvas, photo, poseAt, preparedAtlas = null) {
   const gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'low-power'});
   if(!gl)throw new Error('Textured rope canvas unavailable');
   const shader=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error('Rope shader unavailable');return s;};
@@ -2471,7 +2471,7 @@ function createRopeMaterial(canvas, photo, poseAt) {
   const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
   for(const [loc,offset] of [[0,0],[1,8]]){gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,16,offset);}
   const texture=(image,repeat=false)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);if(image)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);if(repeat){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const ext=gl.getExtension('EXT_texture_filter_anisotropic');if(ext)gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));}return t;};
-  const full=texture(photo),fibers=texture(createPhotographicAtlas(photo,sampleRopeCurve(poseAt(1).points)),true),moving=texture(null),framebuffer=gl.createFramebuffer();
+  const full=texture(photo),fibers=texture(preparedAtlas || createPhotographicAtlas(photo,sampleRopeCurve(poseAt(1).points)),true),moving=texture(null),framebuffer=gl.createFramebuffer();
   const opacity=gl.getUniformLocation(ribbon,'opacity'),extent=gl.getUniformLocation(ribbon,'extent'),ropeLength=gl.getUniformLocation(ribbon,'ropeLength'),textureFeed=gl.getUniformLocation(ribbon,'textureFeed');
   gl.useProgram(ribbon);gl.uniform1i(gl.getUniformLocation(ribbon,'fibers'),0);
   gl.useProgram(composite);gl.uniform1i(gl.getUniformLocation(composite,'moving'),0);gl.uniform1i(gl.getUniformLocation(composite,'original'),1);
@@ -2599,9 +2599,10 @@ function createKnotStroke(artwork){
   render(0);artwork.append(svg);
   const canvas=artwork.querySelector('[data-rope-canvas]'),fallback=artwork.querySelector('[data-rope-fallback]');
   canvas.hidden=true;fallback.hidden=true;
-  const photo=new Image();photo.src=fallback.src;
-  const ready=photo.decode().then(()=>{
-    material=createRopeMaterial(canvas,photo,knotStrokePose);
+  const photo=new Image(),atlas=new Image();photo.src=fallback.src;
+  atlas.src='./assets/optimized/identity-rope-atlas-20261209.png';
+  const ready=Promise.all([photo.decode(),atlas.decode().catch(()=>null)]).then(([,prepared])=>{
+    material=createRopeMaterial(canvas,photo,knotStrokePose,prepared===null?null:atlas);
     canvas.hidden=false;svg.setAttribute('hidden','');material.render(last);
     new ResizeObserver(()=>{if(material){material.resize();material.render(last);}}).observe(artwork);
   }).catch(()=>{
@@ -2796,13 +2797,13 @@ function initMoments(root) {
   const story=$('.moments-story');
   const status=$('[data-moments-status]'),loadingText=$('[data-moments-loading-text]'),retry=$('[data-moments-retry]');
   const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
-  let currentId=null,version=0,frame=0,animations=[],returnId=null,threadFrame=0,threadParts=[],threadWidth=0;
+  let currentId=null,version=0,frame=0,animations=[],returnId=null,threadFrame=0,threadParts=[],threadWidth=0,preparation=null,sourcesAssigned=false;
   const route=id=>id?`#/moments/${id}`:'#/moments';
   const records=momentGalleryImages.map(image=>momentsData.find(item=>item.id===image.id));
-  root.dataset.photosState='loading';photos.inert=true;
+  root.dataset.photosState='idle';photos.inert=true;
   photos.innerHTML=momentGalleryImages.map(image=>{
     const item=records.find(record=>record.id===image.id);
-    return `<button class="moment-photo" type="button" data-moment="${item.id}" aria-haspopup="dialog" aria-controls="moments-reader" aria-label="${esc(item.project+' · '+item.title)}"><span class="moment-photo-visual"><img src="./assets/optimized/moments/gallery/${item.id}.webp" width="960" height="640" style="object-position:${esc(item.position||'50% 50%')}" alt="${esc(item.alt)}" loading="eager" decoding="async" fetchpriority="low"></span></button>`;
+    return `<button class="moment-photo" type="button" data-moment="${item.id}" aria-haspopup="dialog" aria-controls="moments-reader" aria-label="${esc(item.project+' · '+item.title)}"><span class="moment-photo-visual"><img data-gallery-src="./assets/optimized/moments/gallery/${item.id}.webp" width="960" height="640" style="object-position:${esc(item.position||'50% 50%')}" alt="${esc(item.alt)}" decoding="async"></span></button>`;
   }).join('');
   const buttons=[...photos.querySelectorAll('button')];
   const thumbnails=buttons.map(button=>button.querySelector('img'));
@@ -2884,6 +2885,7 @@ function initMoments(root) {
     status.textContent=`${item.title}. 사진과 경험 설명을 열었습니다.`;
   }
   function setRoute(id) {
+    preload();
     const item=records.find(record=>record.id===id),nextId=item?.id??null;
     if(nextId===currentId&&root.dataset.initialized)return;
     const oldId=currentId,wasOpen=reader.open;
@@ -2924,6 +2926,10 @@ function initMoments(root) {
   async function preparePhotos(reload=false) {
     root.dataset.photosState='loading';photos.inert=true;photos.setAttribute('aria-busy','true');
     loadingText.textContent='사진을 준비하고 있어요.';retry.hidden=true;
+    if(!sourcesAssigned){
+      thumbnails.forEach((image,index)=>{image.src=`./assets/optimized/moments/gallery/${records[index].id}.webp`;});
+      sourcesAssigned=true;
+    }
     if(reload)thumbnails.forEach(image=>{
       if(!image.complete||!image.naturalWidth)image.src=image.src.split('?')[0]+'?retry='+Date.now();
     });
@@ -2934,6 +2940,11 @@ function initMoments(root) {
       root.dataset.photosState='error';loadingText.textContent='사진을 불러오지 못했어요.';retry.hidden=false;
     }
     photos.setAttribute('aria-busy','false');
+  }
+  function preload(reload=false) {
+    if(root.dataset.photosState==='ready'&&!reload)return Promise.resolve();
+    if(!preparation)preparation=preparePhotos(reload).finally(()=>{preparation=null;});
+    return preparation;
   }
   function next(direction) {
     if(!currentId)return;
@@ -2963,8 +2974,8 @@ function initMoments(root) {
   window.addEventListener('resize',settleMotion);
   window.addEventListener('scroll',queueThread,{passive:true});
   reduceMotion.addEventListener('change',settleMotion);
-  retry.addEventListener('click',()=>preparePhotos(true));preparePhotos();
-  return {setRoute,leave(){
+  retry.addEventListener('click',()=>preload(true));
+  return {setRoute,preload,leave(){
     ++version;cancelMotion();cancelAnimationFrame(threadFrame);threadFrame=0;currentId=null;
     if(reader.open)reader.close();
     root.classList.remove('is-reading');reader.classList.remove('is-closing');markSelection(null);delete root.dataset.initialized;
@@ -3885,6 +3896,7 @@ function renderRoute({ focus = false } = {}) {
   else if (featuredLink) requestAnimationFrame(() => scrollToFeaturedCase(featuredLink[1]));
   else if (!keepMomentPosition) { window.scrollTo({top:restoreList ? listScroll : 0,behavior:'instant'}); if (focus && !(page === 'moments' && route[1])) $('#content').focus({preventScroll:true}); }
   homeReveals.setActive(page === 'home');
+  if (page === 'home') ensureIdentityMotion();
   identityMotion?.setActive(page === 'home');
   pageReveals.setRoute(page);
 }
@@ -4162,6 +4174,12 @@ $('[data-image-size]').addEventListener('click', event => {
   event.currentTarget.textContent = original ? '화면에 맞추기' : '원본 크기';
 });
 const moments = initMoments(document.querySelector('[data-page="moments"]'));
+// Prepare the synchronized gallery on navigation intent, without competing with home.
+document.querySelectorAll('a[href^="#/moments"]').forEach(link => {
+  link.addEventListener('pointerenter', () => moments.preload(), {once:true});
+  link.addEventListener('focus', () => moments.preload(), {once:true});
+  link.addEventListener('touchstart', () => moments.preload(), {once:true,passive:true});
+});
 const homeReveals = initHomeReveals($('[data-page="home"]'), $('#contact-section'));
 const pageReveals = initPageReveals($('[data-page="about"]'), $('[data-page="projects"]'), $('#contact-section'));
 window.addEventListener('hashchange' , () => renderRoute({focus:true}));
@@ -4174,15 +4192,18 @@ initFooterContacts($('.site-footer'));
 initDocumentMenus();
 initProfileRecords();
 
-const threadScene=$('.identity-stage');
-const threadArtwork=threadScene.querySelector('.thread-artwork');
-try {
-  const knotStroke=createKnotStroke(threadArtwork);
-  identityMotion=initIdentityScroll($('[data-page="home"]'),$('.identity-hero'),$('.identity-pin'),threadScene,knotStroke);
-} catch {
-  threadScene.dataset.motionState='fallback';
-  threadArtwork.querySelector('[data-rope-canvas]').hidden=true;
-  threadArtwork.querySelector('[data-rope-fallback]').hidden=false;
+function ensureIdentityMotion() {
+  if (identityMotion) return;
+  const threadScene=$('.identity-stage');
+  const threadArtwork=threadScene.querySelector('.thread-artwork');
+  try {
+    const knotStroke=createKnotStroke(threadArtwork);
+    identityMotion=initIdentityScroll($('[data-page="home"]'),$('.identity-hero'),$('.identity-pin'),threadScene,knotStroke);
+  } catch {
+    threadScene.dataset.motionState='fallback';
+    threadArtwork.querySelector('[data-rope-canvas]').hidden=true;
+    threadArtwork.querySelector('[data-rope-fallback]').hidden=false;
+  }
 }
 
 return {};

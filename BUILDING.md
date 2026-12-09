@@ -1,7 +1,9 @@
 # Browser entry point
 
 Edit the JavaScript source modules, then run `python3 build-browser.py` and commit
-the generated `app.js` along with the source changes. `index.html` loads `app.js`
+the generated `app.js`, `app.css` and `index.html` along with the source changes.
+The build preserves the CSS cascade order and updates content-based cache versions.
+`index.html` loads `app.js`
 as a deferred classic script so hash navigation works over HTTPS, localhost,
 and when the HTML is opened directly from disk. No package installation is needed.
 
@@ -19,3 +21,9 @@ environment containing `pypdf`, then rebuild `app.js`. The preparation step chec
 every page's content and preserves all original PDF bytes. The browser verifies
 the source checksum before applying its title update. Run `node --test
 tests/pdf-reader.test.mjs` to verify every PDF source and both loading paths.
+
+`prepare-site-assets.py` prepares the local Pretendard subsets, lossless rope image,
+and precomputed rope texture. Re-run it after changing
+site copy or the rope source, then run the browser build. It requires Pillow,
+NumPy and fonttools[woff]; no packages are downloaded by the website. Keep
+`assets/fonts/OFL.txt` with the self-hosted Pretendard fonts.
