@@ -40,12 +40,10 @@ for (const id of ['chak','lotte','bluedog','rocketfresh','kaywon']) {
 }
 allProjects.push({
   id: 'portfolio-storyboard',
-  title: '[포트폴리오] 화면설계서',
-  subtitle: '포트폴리오 웹사이트 화면 설계',
-  lead: '화면설계서 자료를 추가할 예정입니다.',
   word: 'Portfolio',
+  pdfProjectName: '포트폴리오',
+  ...caseStudies['portfolio-storyboard'],
   documentType: 'storyboard',
-  cardOnly: true,
 });
 const projects = allProjects.filter(project => !project.hidden);
 const documentOrder = ['chak','bridge','korail','bluedog','lotte','rocketfresh','kaywon','chak-storyboard','lotte-storyboard','bluedog-storyboard','rocketfresh-storyboard','kaywon-storyboard','portfolio-storyboard'];
@@ -74,6 +72,7 @@ const summaries = {
   'bluedog-storyboard': '은퇴견 산책·입양·돌봄 흐름 설계',
   'rocketfresh-storyboard': '상품 탐색과 레시피 장보기 화면 설계',
   'kaywon-storyboard': '학사·입시 정보와 퀵서비스 화면 설계',
+  'portfolio-storyboard': '프로젝트 탐색·문서 열람·사진 경험의 화면 설계',
 };
 
 function card(project, {featured = false, priority = 'auto', filterOrder} = {}) {

@@ -1841,6 +1841,144 @@ const caseStudies = {
         "image": "lotte-review.jpg"
       }
     ]
+  },
+  "portfolio-storyboard": {
+    "title": "[포트폴리오] 화면설계서",
+    "subtitle": "프로젝트 탐색과 문서 열람, 경험 자료를 연결한 웹사이트 화면설계",
+    "year": "2026",
+    "course": "포트폴리오 제작",
+    "period": "2026.12",
+    "role": "화면설계서 작성",
+    "type": "웹사이트 화면설계",
+    "documentLabel": "화면설계서",
+    "team": "1인 작성",
+    "lead": "정보구조와 사용흐름, 공통 UI부터 화면별 정책과 동작을 정의했습니다.",
+    "cardSummary": "프로젝트 탐색·문서 열람·사진 경험의 화면 설계",
+    "cardTags": [
+      "정보 구조",
+      "이용 흐름"
+    ],
+    "pdf": "./assets/portfolio-storyboard.pdf",
+    "pdfLabel": "포트폴리오 화면설계서 전체 보기",
+    "coverThumb": "./assets/optimized/cards/portfolio-storyboard-20261209.webp",
+    "cover": "./assets/optimized/covers/portfolio-storyboard-20261209.webp",
+    "coverHover": "./assets/optimized/cards/portfolio-storyboard-hover-20261209.webp",
+    "tasks": "정보구조도 작성, 사용흐름도 정의, 기본 레이아웃과 공통 UI 정리, 화면별 정책과 요소 설명 작성, 펼침·팝업·문서 열람 상태 정의",
+    "goal": "방문자가 프로젝트와 경험 자료를 찾고 확인하는 순서, 조작 이후의 화면 상태를 명확히 전달하고자 했습니다.",
+    "background": [
+      "홈·전체 프로젝트·프로필·모아온 실마리의 정보 구조를 정리한 개인 포트폴리오 화면설계서입니다.",
+      "정보구조도와 사용흐름도, 기본 레이아웃과 공통 UI를 먼저 정의하고, 실제 사이트의 화면을 스토리보드로 정리했습니다.",
+      "프로젝트의 펼침 자료와 과정 팝업, 활동·수상 상세, 사진 경험 상세를 함께 구성하고 이동·닫기·복귀 동작을 명시했습니다."
+    ],
+    "processLabel": "화면 정의",
+    "contributions": [
+      "주요 메뉴와 하위 화면을 정보구조도로 묶고 탐색·문서 열람·문의 전송을 사용흐름도로 정리했습니다.",
+      "헤더·버튼·문서 메뉴·필터·팝업의 공통 UI와 화면 기준을 표 형식으로 정의했습니다.",
+      "화면 ID·화면명·경로·작성자와 작성일을 기록하고 화면 요소의 번호와 서비스 정책·설명을 대응시켰습니다.",
+      "홈과 프로젝트 상세, 프로필의 펼침 상태와 사진별 상세까지 현재 사이트의 문구와 자료를 기준으로 정리했습니다."
+    ],
+    "results": [
+      "정보 구조와 사용 흐름, 공통 UI, 화면별 정책을 포함한 포트폴리오 화면설계서를 완성했습니다.",
+      "기본 화면과 펼침·팝업 상태를 함께 정리해 실제 사이트의 구성과 조작 흐름을 문서에서 확인할 수 있도록 했습니다."
+    ],
+    "steps": [
+      {
+        "title": "정보구조도",
+        "summary": "주요 메뉴와 하위 화면의 관계를 정리했습니다.",
+        "sections": [
+          [
+            "메뉴 구성",
+            "홈·전체 프로젝트·프로필·모아온 실마리를 최상위 메뉴로 구분했습니다."
+          ],
+          [
+            "화면 연결",
+            "문서별 상세와 사진 상세, 문의 영역으로 이어지는 관계를 정보구조도로 정리했습니다."
+          ]
+        ],
+        "image": "pdf-pages/portfolio-storyboard-003.webp",
+        "sourcePage": 3
+      },
+      {
+        "title": "사용흐름도",
+        "summary": "탐색·문서 열람·사진 경험과 문의의 이동 흐름을 정의했습니다.",
+        "sections": [
+          [
+            "주요 탐색",
+            "홈의 대표 프로젝트에서 상세로 이동하고, 목록의 분류를 선택하는 경로를 정리했습니다."
+          ],
+          [
+            "상태와 복귀",
+            "과정 팝업과 사진 상세를 닫은 뒤 원래 위치로 돌아오는 동작, 입력 검증과 전송 결과를 구분했습니다."
+          ]
+        ],
+        "image": "pdf-pages/portfolio-storyboard-005.webp",
+        "sourcePage": 5
+      },
+      {
+        "title": "기본 레이아웃·공통 UI",
+        "summary": "화면의 기준선과 반복 컨트롤의 동작을 통일했습니다.",
+        "sections": [
+          [
+            "공통 구성",
+            "헤더·본문·푸터의 가로 기준선과 팝업 규격을 정리했습니다."
+          ],
+          [
+            "공통 동작",
+            "메뉴·문서 열람과 저장·필터·탭·목차·카드의 표시와 조작 방식을 같은 표 형식으로 정의했습니다."
+          ]
+        ],
+        "image": "pdf-pages/portfolio-storyboard-012.webp",
+        "sourcePage": 12
+      },
+      {
+        "title": "홈·아이덴티티 화면 정의",
+        "summary": "슬로건과 스크롤에 따른 매듭 표현을 화면 요소와 연결했습니다.",
+        "sections": [
+          [
+            "첫 화면",
+            "슬로건·개인 문서 메뉴·밧줄과 기획의 세 단계를 배치했습니다."
+          ],
+          [
+            "정책과 설명",
+            "화면 안의 번호와 우측 설명을 대응시키고 스크롤과 문서 메뉴의 동작을 정리했습니다."
+          ]
+        ],
+        "image": "pdf-pages/portfolio-storyboard-014.webp",
+        "sourcePage": 14
+      },
+      {
+        "title": "프로젝트 상세 화면 정의",
+        "summary": "문서의 개요에서 펼침 자료와 원본 PDF로 이어지도록 구성했습니다.",
+        "sections": [
+          [
+            "읽기 순서",
+            "문서 요약과 본문, 기획 과정과 원본 문서의 읽기 순서를 정리했습니다."
+          ],
+          [
+            "상태 정의",
+            "펼친 자료와 과정 팝업, 다음 프로젝트 미리보기와 목록 복귀를 구분했습니다."
+          ]
+        ],
+        "image": "pdf-pages/portfolio-storyboard-027.webp",
+        "sourcePage": 27
+      },
+      {
+        "title": "사진 경험 상세 화면 정의",
+        "summary": "사진과 활동 설명, 관련 프로젝트를 한 흐름으로 연결했습니다.",
+        "sections": [
+          [
+            "경험의 맥락",
+            "선택한 사진에 경험한 장면·발견한 실마리·기획으로 이어가기를 함께 표시했습니다."
+          ],
+          [
+            "탐색과 복귀",
+            "이전·다음 사진 탐색과 관련 프로젝트 이동, 갤러리의 원래 위치로 돌아오는 동작을 정리했습니다."
+          ]
+        ],
+        "image": "pdf-pages/portfolio-storyboard-090.webp",
+        "sourcePage": 90
+      }
+    ]
   }
 };
 
@@ -2127,6 +2265,12 @@ const pdfDocuments = {
     "sourceSize": 14849541,
     "sourceSha256": "d560897072d5d64241c0178585b8fefd2bacb91240736e51dbe7c6f0c0ff7a6b",
     "append": "MzQzOTAgMCBvYmoKPDwKL01vZERhdGUgKERcMDcyMjAyNjExMTAxNjMwMjNaKQovUHJvZHVjZXIgKEZpZ21hKQovQ3JlYXRpb25EYXRlIChEXDA3MjIwMjYxMTEwMTYzMDIzWikKL0NyZWF0b3IgKEZpZ21hKQovVGl0bGUgKFwzNzZcMzc3XDI1NFwzMDRcMzA2XDMyMFwzMDZcMDEwXDMwMiBcMjYzXDAwMFwzMjVZXDI1NVBcMzI2VFwyNzJ0XDMwMVwwNDRcMjU0XDMwNFwzMDFcMDM0XDAwMFwxMzdcMzEwXDAyNVwzMDFcMDM0XDMwNlwwMDFcMDAwXDA1NlwwMDBwXDAwMGRcMDAwZikKPj4KZW5kb2JqCjM0MzkxIDAgb2JqPDwKL1R5cGUgL1hSZWYKL1NpemUgMzQzOTIKL1Jvb3QgMzQzODkgMCBSCi9GaWx0ZXIgL0ZsYXRlRGVjb2RlCi9JbmRleCBbIDM0MzkwIDEgXQovVyBbIDEgNCAxIF0KL0luZm8gMzQzOTAgMCBSCi9QcmV2IDE0MTYxNTc3Ci9JRCBbIDwzMTM0MzUzNTNhMzYzMTM1MzczMz4gPDMxMzQzNTM1M2EzNjMxMzUzNzMzPiBdCi9MZW5ndGggMTQKPj4Kc3RyZWFtCnicY2R4NI2VAQAFYAF/CmVuZHN0cmVhbQplbmRvYmoKc3RhcnR4cmVmCjE0ODQ5ODI0CiUlRU9GCg=="
+  },
+  "portfolio-storyboard": {
+    "filename": "포트폴리오화면설계서_정서영.pdf",
+    "sourceSize": 3035097,
+    "sourceSha256": "ac0fd649bd3bdcabf7b260ba4d2dc1d8d82bd2636b75268440e642bb19fae4a2",
+    "append": "MyAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKL1ZpZXdlclByZWZlcmVuY2VzIDw8Ci9EaXNwbGF5RG9jVGl0bGUgdHJ1ZQo+Pgo+PgplbmRvYmoKNzYwIDAgb2JqPDwKL1R5cGUgL1hSZWYKL1NpemUgNzYxCi9Sb290IDMgMCBSCi9GaWx0ZXIgL0ZsYXRlRGVjb2RlCi9JbmRleCBbIDMgMSBdCi9XIFsgMSA0IDEgXQovUHJldiAzMDE5ODE0Ci9MZW5ndGggMTQKPj4Kc3RyZWFtCnicY2TQ87/JAAADYwFYCmVuZHN0cmVhbQplbmRvYmoKc3RhcnR4cmVmCjMwMzUxOTMKJSVFT0YK"
   }
 };
 
@@ -3391,12 +3535,10 @@ for (const id of ['chak','lotte','bluedog','rocketfresh','kaywon']) {
 }
 allProjects.push({
   id: 'portfolio-storyboard',
-  title: '[포트폴리오] 화면설계서',
-  subtitle: '포트폴리오 웹사이트 화면 설계',
-  lead: '화면설계서 자료를 추가할 예정입니다.',
   word: 'Portfolio',
+  pdfProjectName: '포트폴리오',
+  ...caseStudies['portfolio-storyboard'],
   documentType: 'storyboard',
-  cardOnly: true,
 });
 const projects = allProjects.filter(project => !project.hidden);
 const documentOrder = ['chak','bridge','korail','bluedog','lotte','rocketfresh','kaywon','chak-storyboard','lotte-storyboard','bluedog-storyboard','rocketfresh-storyboard','kaywon-storyboard','portfolio-storyboard'];
@@ -3425,6 +3567,7 @@ const summaries = {
   'bluedog-storyboard': '은퇴견 산책·입양·돌봄 흐름 설계',
   'rocketfresh-storyboard': '상품 탐색과 레시피 장보기 화면 설계',
   'kaywon-storyboard': '학사·입시 정보와 퀵서비스 화면 설계',
+  'portfolio-storyboard': '프로젝트 탐색·문서 열람·사진 경험의 화면 설계',
 };
 
 function card(project, {featured = false, priority = 'auto', filterOrder} = {}) {

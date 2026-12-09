@@ -21,6 +21,7 @@ PROJECT_NAMES = {
     "bluedog": "블루독(Blue Dog)",
     "rocketfresh": "쿠팡 로켓프레시",
     "kaywon": "계원예술대학교",
+    "portfolio": "포트폴리오",
 }
 DIRECT_SOURCES = {
     "chak": "assets/chak-plan.pdf",
@@ -34,7 +35,9 @@ DIRECT_SOURCES = {
 def load_sources():
     source = (ROOT / "case-studies.js").read_text()
     cases = json.loads(source[source.index("{"):].strip().removesuffix(";"))
-    for project_id in [*PROJECT_NAMES, "chak-storyboard", "bluedog-storyboard", "rocketfresh-storyboard", "kaywon-storyboard"]:
+    for project_id in [*PROJECT_NAMES, "chak-storyboard", "bluedog-storyboard", "rocketfresh-storyboard", "kaywon-storyboard", "portfolio-storyboard"]:
+        if project_id not in cases:
+            continue
         case = cases[project_id]
         parts = case.get("pdfParts")
         if parts:

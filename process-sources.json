@@ -348,5 +348,40 @@
         "sha256": "05e15afb0115ee64395f4c98c2311991e8abd1d7b3d930fa46777bbb40fa81fa"
       }
     ]
+  },
+  "portfolio-storyboard": {
+    "sourceSha256": "ac0fd649bd3bdcabf7b260ba4d2dc1d8d82bd2636b75268440e642bb19fae4a2",
+    "pages": [
+      {
+        "page": 3,
+        "image": "assets/case-studies/pdf-pages/portfolio-storyboard-003.webp",
+        "sha256": "efbdc04b73d4973747c0d7e7fbc825b934bf9a0d354d397609ff5e2c0e4d7282"
+      },
+      {
+        "page": 5,
+        "image": "assets/case-studies/pdf-pages/portfolio-storyboard-005.webp",
+        "sha256": "213e8b6d769ad82fc1f176f8369ad0ae40f17cfc9f18a83b178d23904bfec573"
+      },
+      {
+        "page": 12,
+        "image": "assets/case-studies/pdf-pages/portfolio-storyboard-012.webp",
+        "sha256": "3e13eb6fa4b2904854fdbcd04f8a4fa0c4b46127836160f18302b94cd5d31b02"
+      },
+      {
+        "page": 14,
+        "image": "assets/case-studies/pdf-pages/portfolio-storyboard-014.webp",
+        "sha256": "cdb40cc820054e21cab045b10f0de72d044ff9d000a48e782ffdf591311e7723"
+      },
+      {
+        "page": 27,
+        "image": "assets/case-studies/pdf-pages/portfolio-storyboard-027.webp",
+        "sha256": "90f841f60cb3ae978d97f4e290d0c6347fd5c0cbf44cb0cfb3937e45e457f7b4"
+      },
+      {
+        "page": 90,
+        "image": "assets/case-studies/pdf-pages/portfolio-storyboard-090.webp",
+        "sha256": "34f6bd2ac2c217435b05e6b16533c4f40ff1002d26eca14476ee2a27ead4f2b2"
+      }
+    ]
   }
 }
