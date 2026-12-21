@@ -85,6 +85,7 @@ export const projects = [
   },
   {
     "id": "rocketfresh",
+    "hidden": true,
     "coverThumb": "./assets/optimized/cards/rocketfresh-20261204.webp",
     "coverHover": "./assets/optimized/cards/rocketfresh-hover-20261205.webp",
     "cover": "./assets/optimized/covers/rocketfresh-20261204.webp",
@@ -104,6 +105,7 @@ export const projects = [
   },
   {
     "id": "kaywon",
+    "hidden": true,
     "coverThumb": "./assets/optimized/cards/kaywon-20261205.webp",
     "cover": "./assets/optimized/covers/kaywon-20261205.webp",
     "coverHover": "./assets/optimized/cards/kaywon-hover-20261205.webp",

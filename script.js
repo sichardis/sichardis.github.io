@@ -48,7 +48,8 @@ allProjects.push({
 const projects = allProjects.filter(project => !project.hidden);
 const documentOrder = ['chak','bridge','korail','bluedog','lotte','rocketfresh','kaywon','chak-storyboard','lotte-storyboard','bluedog-storyboard','rocketfresh-storyboard','kaywon-storyboard','portfolio-storyboard'];
 projects.sort((a,b)=>documentOrder.indexOf(a.id)-documentOrder.indexOf(b.id));
-const filters = [['all','전체'],['featured','대표'],['plan','기획서'],['report','보고서'],['proposal','제안서'],['storyboard','화면설계서']];
+const filters = [['all','전체'],['featured','대표'],['plan','기획서'],['report','보고서'],['proposal','제안서'],['storyboard','화면설계서']]
+  .filter(([id]) => id === 'all' || (id === 'featured' ? projects.some(project => featuredIds.includes(project.id)) : projects.some(project => project.documentType === id)));
 let listScroll = 0;
 let previousPage = '';
 let processIndex = 0;
