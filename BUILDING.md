@@ -7,8 +7,12 @@ The build preserves the CSS cascade order and updates content-based cache versio
 as a deferred classic script so hash navigation works over HTTPS, localhost,
 and when the HTML is opened directly from disk. No package installation is needed.
 
-GNB and browser history navigation render synchronously. The portfolio layout
-and interactions were restored to the saved version before the exploration redesign.
+GNB and browser history navigation render synchronously. The approved home uses
+three unboxed featured entries followed by a four-column project catalogue.
+Edit its layout in `home-catalogue.css`, its markup in `index.html`, and its
+independent filtering and entry rendering in `home-catalogue.js`.
+The prior home is saved at `backup/home-before-open-grid-5398130`, with a
+workspace copy in `backups/home-before-open-grid-5398130`.
 
 The contact form's public Formspree URL belongs in `contact-config.js`. Configure
 it with the form endpoint from the owner's verified account before deployment;

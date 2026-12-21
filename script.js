@@ -8,16 +8,14 @@ import { initContactForm } from './contact.js';
 import { pdfDocuments } from './pdf-documents.js';
 import { loadNamedPdf } from './pdf-reader.js';
 import { initFooterContacts } from './footer-contact.js';
-import { createKnotStroke } from './knot-stroke.js';
 import { initMoments } from './moments.js';
 import { initSmoothScrolling } from './smooth-scroll.js';
 import { initHomeReveals } from './home-reveal.js';
 import { initPageReveals } from './page-reveal.js';
 import { initDocumentMenus } from './document-menus.js';
 import { initProfileRecords } from './profile-records.js';
-import { initIdentityScroll, identityGradientVisibility } from './identity-scroll.js';
-
-let identityMotion;
+import { identityGradientVisibility } from './identity-scroll.js';
+import { initHomeCatalogue } from './home-catalogue.js';
 
 initSmoothScrolling();
 
@@ -125,62 +123,10 @@ function card(project, {featured = false, priority = 'auto', filterOrder} = {}) 
     </${cardTag}></article>`;
 }
 
-// Home presents the reasoning and evidence; the full catalogue retains comparable cards.
-const featuredNotes = {
-  chak: {
-    name: '착! (Chak!)',
-    headline: ['작은 선행이', '다음 참여로 이어지도록'],
-    decision: '미션 선택부터 기록과 공감까지 이어지는 참여 흐름 설계',
-    evidence: '두 차례 시험 운영에서 선행 기록 각각 32건·54건 수집',
-    period: '2026.09–12',
-  },
-  bridge: {
-    name: '브릿지 (Bridge)',
-    headline: ['수십 년의 경험이', '채용 시장에서 읽히도록'],
-    decision: '대화로 경험을 정리하고 직무 맞춤 프로필로 전환',
-    evidence: '사용자 조사부터 정보 구조·이용 흐름까지 기획서 완성',
-    period: '2026.03–06',
-  },
-  korail: {
-    name: '[코레일톡] 예약 승차권 조회 UX 개선 보고서',
-    headline: ['예약한 승차권을', '헤매지 않고 찾도록'],
-    decision: '분산된 예약 정보를 ‘나의 티켓’으로 통합',
-    evidence: '참가자 5명의 2차 평가에서 예약 내역 확인 평균 6.4초',
-    period: '2026.03–06',
-  },
-};
-function featuredCase(project) {
-  const note = featuredNotes[project.id];
-  const study = caseStudies[project.id] || {};
-  const role = study.role || project.role;
-  const leader = role.includes('팀장');
-  const team = study.team || (project.id === 'bridge' ? '3인' : '');
-  return `<article class="featured-case featured-case--${escape(project.id)}" id="case-${escape(project.id)}" role="tabpanel" aria-labelledby="featured-tab-${escape(project.id)}">
-    <a class="featured-case-visual" href="${projectUrl(project.id)}" aria-label="${escape(note.name)} 프로젝트 상세 보기">
-      <img src="${escape(project.cover)}" alt="${escape(note.name)} 프로젝트 대표 이미지" width="1920" height="1080" loading="lazy" decoding="async">
-      ${project.coverHover ? `<img class="featured-case-hover" src="${escape(project.coverHover)}" alt="" aria-hidden="true" width="1200" height="675" loading="lazy" decoding="async">` : ''}
-    </a>
-    <div class="featured-case-copy">
-      <div class="featured-case-context"><p>${escape(note.name)}</p></div>
-      <h3 id="case-title-${escape(project.id)}" tabindex="-1"><a href="${projectUrl(project.id)}">${note.headline.map(line => `<span>${escape(line)}</span>`).join('')}</a></h3>
-      <p class="featured-case-intro">${escape(study.lead || project.lead)}</p>
-      ${project.award ? `<div class="featured-awards">${awardMarkup(project.award, escape, 'featured-award')}</div>` : ''}
-      <dl class="featured-reasoning">
-        <div><dt>담당 역할</dt><dd>${leader ? '<span class="featured-leader">팀장</span>' : ''}${escape(role.replace('팀장 · ', ''))}</dd></div>
-        <div><dt>핵심 선택</dt><dd>${escape(note.decision)}</dd></div>
-        <div class="featured-evidence"><dt>이뤄낸 결과</dt><dd>${escape(note.evidence)}</dd></div>
-      </dl>
-    </div>
-    <div class="featured-case-footer"><p>${escape(note.period)}<span>${escape(team)}</span></p><a href="${projectUrl(project.id)}">기획 과정 살펴보기</a></div>
-  </article>`;
-}
-
 function renderProjects({animate = false, focusFilter = false} = {}) {
   clearTimeout(filterUpdateTimer);
-  const featured = featuredIds.map((id) => projects.find((project) => project.id === id)).filter(Boolean);
-  if (!$('#featured-grid').children.length) $('#featured-grid').innerHTML = featured.map(featuredCase).join('');
   const visible = projects.filter(p => activeFilter === 'all' || (activeFilter === 'featured' ? featuredIds.includes(p.id) : p.documentType === activeFilter));
-  $('.filters').innerHTML = filters.map(([id,label])=>`<button type="button" data-filter="${id}" aria-pressed="${id===activeFilter}">${label} ${projects.filter(p=>id==='all'||(id==='featured'?featuredIds.includes(p.id):p.documentType===id)).length}</button>`).join('');
+  $('[data-page="projects"] .filters').innerHTML = filters.map(([id,label])=>`<button type="button" data-filter="${id}" aria-pressed="${id===activeFilter}">${label} ${projects.filter(p=>id==='all'||(id==='featured'?featuredIds.includes(p.id):p.documentType===id)).length}</button>`).join('');
   const workGrid = $('#work-grid');
   workGrid.classList.remove('is-filtering', 'is-filter-prepared', 'is-filter-entering');
   workGrid.innerHTML = visible.map((project, index) => card(project, {priority: index === 0 ? 'high' : 'auto', filterOrder: index})).join('');
@@ -340,8 +286,8 @@ function queueHeaderSurfaceUpdate() {
     headerSurfaceFrame = 0;
     const home = $('.home-editorial');
     const header = $('.site-header');
-    const hero = home.querySelector('.identity-hero');
-    const heroBottom=hero.getBoundingClientRect().bottom,headerBottom=header.getBoundingClientRect().bottom;
+    const hero = home.querySelector('.identity-hero, .home-featured-projects');
+    const heroBottom=hero?.getBoundingClientRect().bottom || 0,headerBottom=header.getBoundingClientRect().bottom;
     header.classList.toggle('is-over-identity', !home.hidden && heroBottom>headerBottom);
     document.body.style.setProperty('--identity-gradient-visibility',identityGradientVisibility({heroBottom,headerBottom,viewport:window.innerHeight,active:!home.hidden}).toFixed(4));
   });
@@ -385,17 +331,15 @@ function renderRoute({ focus = false } = {}) {
   const keepMomentPosition = page === 'moments' && previousPage === 'moments';
   previousPage = page;
   queueDetailIndexUpdate();
-  if (page === 'home' && !featuredLink) requestAnimationFrame(() => selectFeaturedCase(activeFeatured, {instant:true}));
   document.title = `${name} | 정서영 포트폴리오`;
   if (sectionLink) requestAnimationFrame(scrollToFeatured);
   else if (featuredLink) requestAnimationFrame(() => scrollToFeaturedCase(featuredLink[1]));
   else if (!keepMomentPosition) { window.scrollTo({top:restoreList ? listScroll : 0,behavior:'instant'}); if (focus && !(page === 'moments' && route[1])) $('#content').focus({preventScroll:true}); }
   homeReveals.setActive(page === 'home');
-  identityMotion?.setActive(page === 'home');
   pageReveals.setRoute(page);
 }
 
-$('.filters').addEventListener('click', event => {
+$('[data-page="projects"] .filters').addEventListener('click', event => {
   const button = event.target.closest('[data-filter]');
   if (!button) return;
   setProjectFilter(button.dataset.filter);
@@ -416,88 +360,13 @@ function scrollToFeatured() {
   title.focus({preventScroll:true});
   title.scrollIntoView({behavior:motion(), block:'start'});
 }
-// Project selection scrolls the track horizontally without moving the page.
-const featuredTrack = $('#featured-grid');
-const featuredTabs = [...document.querySelectorAll('[data-featured-jump]')];
-let activeFeatured = featuredIds[0];
-let featuredSlideFrame = 0;
-let featuredResizeFrame = 0;
-let featuredScrollTarget = null;
-let featuredScrollTimer;
-
-function updateFeaturedSelection(id) {
-  activeFeatured = id;
-  featuredTabs.forEach(tab => {
-    const selected = tab.dataset.featuredJump === id;
-    tab.setAttribute('aria-selected', String(selected));
-    tab.tabIndex = selected ? 0 : -1;
-  });
-  [...featuredTrack.children].forEach(panel => {
-    const selected = panel.id === 'case-' + id;
-    panel.inert = !selected;
-    panel.setAttribute('aria-hidden', String(!selected));
-  });
-  const status = `${featuredNotes[id].name}, ${featuredTabs.length}개 중 ${featuredIds.indexOf(id) + 1}번째 프로젝트`;
-  if ($('#featured-status').textContent !== status) $('#featured-status').textContent = status;
-}
-function featuredSlideLeft(panel) {
-  return panel.offsetLeft - featuredTrack.firstElementChild.offsetLeft;
-}
-function selectFeaturedCase(id, {instant = false, focusTab = false} = {}) {
-  const panel = document.getElementById('case-' + id);
-  if (!panel || !featuredTrack.clientWidth) return;
-  const left = featuredSlideLeft(panel);
-  featuredScrollTarget = left;
-  updateFeaturedSelection(id);
-  if (focusTab) document.getElementById('featured-tab-' + id).focus({preventScroll:true});
-  featuredTrack.scrollTo({left, behavior:instant ? 'instant' : motion()});
-  if (Math.abs(featuredTrack.scrollLeft - left) < 2) featuredScrollTarget = null;
-}
-function queueFeaturedIndexUpdate() {
-  if (featuredSlideFrame) return;
-  featuredSlideFrame = requestAnimationFrame(() => {
-    featuredSlideFrame = 0;
-    if (!featuredTrack.clientWidth) return;
-    if (featuredScrollTarget !== null) {
-      if (Math.abs(featuredTrack.scrollLeft - featuredScrollTarget) > 2) return;
-      featuredScrollTarget = null;
-    }
-    const panels = [...featuredTrack.children];
-    if (!panels.length) return;
-    const closest = panels.reduce((best, panel) => Math.abs(featuredSlideLeft(panel) - featuredTrack.scrollLeft) < Math.abs(featuredSlideLeft(best) - featuredTrack.scrollLeft) ? panel : best);
-    updateFeaturedSelection(closest.id.replace('case-', ''));
-  });
-}
-// Preserve old direct project anchors while tabs no longer jump vertically.
+// Preserve existing home project anchors without a carousel.
 function scrollToFeaturedCase(id) {
-  selectFeaturedCase(id, {instant:true});
-  scrollToFeatured();
+  const target = document.getElementById('case-' + id);
+  if (!target) return;
+  target.querySelector('h3')?.focus({preventScroll:true});
+  target.scrollIntoView({behavior:motion(), block:'start'});
 }
-featuredTabs.forEach(tab => {
-  tab.addEventListener('click', () => selectFeaturedCase(tab.dataset.featuredJump));
-  tab.addEventListener('keydown', event => {
-    if (event.altKey || event.ctrlKey || event.metaKey || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-    event.preventDefault();
-    const current = featuredTabs.indexOf(tab);
-    const index = event.key === 'Home' ? 0 : event.key === 'End' ? featuredTabs.length - 1 : (current + (event.key === 'ArrowRight' ? 1 : -1) + featuredTabs.length) % featuredTabs.length;
-    selectFeaturedCase(featuredTabs[index].dataset.featuredJump, {focusTab:true});
-  });
-});
-featuredTrack.addEventListener('scroll', () => {
-  queueFeaturedIndexUpdate();
-  clearTimeout(featuredScrollTimer);
-  featuredScrollTimer = setTimeout(() => {
-    featuredScrollTarget = null;
-    queueFeaturedIndexUpdate();
-  }, 150);
-}, {passive:true});
-for (const event of ['pointerdown', 'wheel']) featuredTrack.addEventListener(event, () => {
-  featuredScrollTarget = null;
-}, {passive:true});
-window.addEventListener('resize', () => {
-  cancelAnimationFrame(featuredResizeFrame);
-  featuredResizeFrame = requestAnimationFrame(() => selectFeaturedCase(activeFeatured, {instant:true}));
-}, {passive:true});
 
 document.querySelectorAll('a[href="#/projects"]').forEach((link) => {
   link.addEventListener('click', () => {
@@ -668,25 +537,14 @@ $('[data-image-size]').addEventListener('click', event => {
   event.currentTarget.textContent = original ? '화면에 맞추기' : '원본 크기';
 });
 const moments = initMoments(document.querySelector('[data-page="moments"]'));
+initHomeCatalogue($('[data-page="home"]'), {projects, featuredIds, caseStudies, summaries, escape, projectUrl});
 const homeReveals = initHomeReveals($('[data-page="home"]'), $('#contact-section'));
 const pageReveals = initPageReveals($('[data-page="about"]'), $('[data-page="projects"]'), $('#contact-section'));
 window.addEventListener('hashchange' , () => renderRoute({focus:true}));
 renderProjects();
 renderRoute();
-queueFeaturedIndexUpdate();
 
 initContactForm($('#contact-form'), contactConfig);
 initFooterContacts($('.site-footer'));
 initDocumentMenus();
 initProfileRecords();
-
-const threadScene=$('.identity-stage');
-const threadArtwork=threadScene.querySelector('.thread-artwork');
-try {
-  const knotStroke=createKnotStroke(threadArtwork);
-  identityMotion=initIdentityScroll($('[data-page="home"]'),$('.identity-hero'),$('.identity-pin'),threadScene,knotStroke);
-} catch {
-  threadScene.dataset.motionState='fallback';
-  threadArtwork.querySelector('[data-rope-canvas]').hidden=true;
-  threadArtwork.querySelector('[data-rope-fallback]').hidden=false;
-}
