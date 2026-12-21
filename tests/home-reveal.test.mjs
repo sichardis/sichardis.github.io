@@ -20,7 +20,7 @@ function surface({reduced = false, supported = true} = {}) {
   });
   const visible = element(100), below = element(1200), form = element(3000);
   const home = element(0), contact = element(0);
-  home.querySelectorAll = selector => selector === '.home-capability' ? [visible, below] : [];
+  home.querySelectorAll = selector => selector === '.home-other-case' ? [visible, below] : [];
   contact.querySelectorAll = selector => selector === '.contact-form' ? [form] : [];
   const media = {matches: reduced, addEventListener(type, fn) { this.change = fn; }};
   let observer;

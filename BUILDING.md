@@ -7,8 +7,8 @@ The build preserves the CSS cascade order and updates content-based cache versio
 as a deferred classic script so hash navigation works over HTTPS, localhost,
 and when the HTML is opened directly from disk. No package installation is needed.
 
-GNB and browser history navigation render synchronously. The portfolio layout
-and interactions were restored to the saved version before the exploration redesign.
+GNB and browser history navigation render synchronously. The home starts with
+Chak!, followed by two other case studies and a concrete planning decision.
 
 The contact form's public Formspree URL belongs in `contact-config.js`. Configure
 it with the form endpoint from the owner's verified account before deployment;
@@ -22,8 +22,16 @@ every page's content and preserves all original PDF bytes. The browser verifies
 the source checksum before applying its title update. Run `node --test
 tests/pdf-reader.test.mjs` to verify every PDF source and both loading paths.
 
-`prepare-site-assets.py` prepares the local Pretendard subsets, lossless rope image,
-and precomputed rope texture. Re-run it after changing
-site copy or the rope source, then run the browser build. It requires Pillow,
+`prepare-site-assets.py` prepares the local Pretendard subsets. With `--rope`, it
+also prepares the lossless rope image and precomputed rope texture. Re-run it
+after changing site copy, then run the browser build. It requires Pillow,
 NumPy and fonttools[woff]; no packages are downloaded by the website. Keep
 `assets/fonts/OFL.txt` with the self-hosted Pretendard fonts.
+
+The project-led home is authored in `index.html` and `home-project-led.css`.
+Its scroll entrances are registered in `home-reveal.js`. The previous home is
+saved at `backup/home-before-chak-hero-bc80728`, with a source/build copy in the
+workspace's `backups/home-before-chak-hero-bc80728` folder.
+
+The asset preparation command refreshes content-based font filenames and the
+hero font preload. Use `--rope` only when rebuilding the optional rope assets.

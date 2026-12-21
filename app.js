@@ -2383,243 +2383,6 @@ function initFooterContacts(footer, environment = {}) {
 return {isMobileContactDevice, initFooterContacts};
 })();
 
-// rope-material.js
-__modules["rope-material.js"] = (() => {
-const ROPE_TEXTURE_LENGTH=512;
-// A curved ribbon carries the actual fibers sampled from the supplied rope photo.
-// Geometry moves with the strand; its texture never acts as a reveal mask.
-function sampleRopeCurve(points, subdivisions=8) {
-  const samples=[];let arc=0,previous;
-  for(let i=0;i<points.length-1;i++){
-    const a=points[Math.max(0,i-1)],b=points[i],c=points[i+1],d=points[Math.min(points.length-1,i+2)];
-    for(let j=0;j<subdivisions+(i===points.length-2?1:0);j++){
-      const t=j/subdivisions,t2=t*t,t3=t2*t;
-      const pos=[0,1].map(k=>.5*((2*b[k])+(-a[k]+c[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t2+(-a[k]+3*b[k]-3*c[k]+d[k])*t3));
-      const tangent=[0,1].map(k=>.5*((-a[k]+c[k])+2*(2*a[k]-5*b[k]+4*c[k]-d[k])*t+3*(-a[k]+3*b[k]-3*c[k]+d[k])*t2));
-      const length=Math.hypot(...tangent)||1;
-      if(previous)arc+=Math.hypot(pos[0]-previous[0],pos[1]-previous[1]);
-      samples.push({x:pos[0],y:pos[1],nx:-tangent[1]/length,ny:tangent[0]/length,s:arc,anchor:i+t});previous=pos;
-    }
-  }
-  return samples;
-}
-
-function ropeRibbon(samples, start=0, end=Infinity, radius=64) {
-  const vertices=[];
-  const vertex=(p,side)=>[2*(p.x+p.nx*radius*side)/2172-1,1-2*(p.y+p.ny*radius*side)/724,p.s/ROPE_TEXTURE_LENGTH,(side+1)/2];
-  // Narrow surface bands prevent a whole-width triangle from shearing the weave in bends.
-  for(let i=0;i<samples.length-1;i++){
-    const a=samples[i],b=samples[i+1];if(a.anchor<start||b.anchor>end+.00001)continue;
-    for(let band=0;band<4;band++){
-      const left=-1+band*.5,right=left+.5;
-      vertices.push(...vertex(a,left),...vertex(a,right),...vertex(b,left),...vertex(b,left),...vertex(a,right),...vertex(b,right));
-    }
-  }return new Float32Array(vertices);
-}
-
-function curveFrame(samples,i,t){
-  const a=samples[i],b=samples[i+1];let nx=a.nx+(b.nx-a.nx)*t,ny=a.ny+(b.ny-a.ny)*t;
-  const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;
-  return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,nx,ny};
-}
-function smooth(a,b,x){const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);}
-function createPhotographicAtlas(photo,reference){
-  const source=document.createElement('canvas');source.width=2172;source.height=724;
-  const ctx=source.getContext('2d',{willReadFrequently:true});ctx.drawImage(photo,0,0);
-  const pixels=ctx.getImageData(0,0,2172,724).data;
-  function pixel(x,y){
-    x=Math.max(0,Math.min(2171,x));y=Math.max(0,Math.min(723,y));const ix=Math.floor(x),iy=Math.floor(y),tx=x-ix,ty=y-iy;
-    return [0,1,2,3].map(k=>{const get=(dx,dy)=>pixels[(Math.min(723,iy+dy)*2172+Math.min(2171,ix+dx))*4+k];return (get(0,0)*(1-tx)+get(1,0)*tx)*(1-ty)+(get(0,1)*(1-tx)+get(1,1)*tx)*ty;});
-  }
-  function atArc(arc){
-    let i=0;while(i<reference.length-2&&reference[i+1].s<arc)i++;
-    const t=(arc-reference[i].s)/(reference[i+1].s-reference[i].s||1);return curveFrame(reference,i,t);
-  }
-  const profile=Array.from({length:128},(_,y)=>{
-    const offset=y-63.5;let sum=0;
-    for(const arc of [500,580,660,740,820,900,980]){const f=atArc(arc);sum+=pixel(f.x+f.nx*offset,f.y+f.ny*offset)[3];}
-    return sum/7;
-  });
-  const atlas=document.createElement('canvas');atlas.width=1024;atlas.height=128;
-  const out=atlas.getContext('2d').createImageData(1024,128);
-  // A true 512-source-pixel period keeps the photographed weave at its native scale.
-  // Overlap the exposed ends once when preparing the texture, never during motion.
-  for(let x=0;x<1024;x++){
-    const u=x/1023*ROPE_TEXTURE_LENGTH,first=atArc(430+u),wrap=atArc(430+u+ROPE_TEXTURE_LENGTH),seam=smooth(0,128,u);
-    for(let y=0;y<128;y++){
-      const offset=y-63.5;
-      const sample=f=>{
-        const color=pixel(f.x+f.nx*offset,f.y+f.ny*offset);
-        if(color[3]<8){const inner=Math.max(-28,Math.min(28,offset));return pixel(f.x+f.nx*inner,f.y+f.ny*inner);}
-        return color;
-      };
-      const a=sample(first),b=u<128?sample(wrap):a,k=(y*1024+x)*4;
-      for(let c=0;c<3;c++)out.data[k+c]=u<128?b[c]*(1-seam)+a[c]*seam:a[c];
-      out.data[k+3]=(profile[y]+profile[127-y])/2;
-    }
-  }
-  atlas.getContext('2d').putImageData(out,0,0);return atlas;
-}
-
-function createRopeMaterial(canvas, photo, poseAt) {
-  const gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'low-power'});
-  if(!gl)throw new Error('Textured rope canvas unavailable');
-  const shader=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error('Rope shader unavailable');return s;};
-  const vertex='attribute vec2 position;attribute vec2 uv;varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,0.,1.);}';
-  const program=fragment=>{const p=gl.createProgram();gl.attachShader(p,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,fragment));gl.bindAttribLocation(p,0,'position');gl.bindAttribLocation(p,1,'uv');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('Rope material unavailable');return p;};
-  const ribbon=program('precision highp float;varying vec2 vUv;uniform sampler2D fibers;uniform float opacity;uniform float extent;uniform float ropeLength;uniform float textureFeed;void main(){vec4 c=texture2D(fibers,vec2(vUv.x+textureFeed/512.,vUv.y));float distance=vUv.x*512.;float head=1.-smoothstep(extent-40.,extent,distance);float caps=smoothstep(0.,300.,distance)*smoothstep(0.,250.,ropeLength-distance);float a=c.a*opacity*head*caps;gl_FragColor=vec4(c.rgb*a,a);}');
-  // Fibers keep their photographed scale while rope is fed through the changing loop.
-  const composite=program('precision highp float;varying vec2 vUv;uniform sampler2D moving;uniform sampler2D original;void main(){vec4 main=texture2D(moving,vec2(vUv.x,1.-vUv.y));vec4 guide=texture2D(original,vUv);guide.rgb*=guide.a;guide*=.13;gl_FragColor=main+guide*(1.-main.a);}');
-  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
-  for(const [loc,offset] of [[0,0],[1,8]]){gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,16,offset);}
-  const texture=(image,repeat=false)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);if(image)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);if(repeat){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const ext=gl.getExtension('EXT_texture_filter_anisotropic');if(ext)gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));}return t;};
-  const full=texture(photo),fibers=texture(createPhotographicAtlas(photo,sampleRopeCurve(poseAt(1).points)),true),moving=texture(null),framebuffer=gl.createFramebuffer();
-  const opacity=gl.getUniformLocation(ribbon,'opacity'),extent=gl.getUniformLocation(ribbon,'extent'),ropeLength=gl.getUniformLocation(ribbon,'ropeLength'),textureFeed=gl.getUniformLocation(ribbon,'textureFeed');
-  gl.useProgram(ribbon);gl.uniform1i(gl.getUniformLocation(ribbon,'fibers'),0);
-  gl.useProgram(composite);gl.uniform1i(gl.getUniformLocation(composite,'moving'),0);gl.uniform1i(gl.getUniformLocation(composite,'original'),1);
-  gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-  const quad=new Float32Array([-1,1,0,0,-1,-1,0,1,1,1,1,0,1,1,1,0,-1,-1,0,1,1,-1,1,1]);
-  const draw=(data,alpha)=>{if(!data.length||alpha<=0)return;gl.uniform1f(opacity,alpha);gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,data.length/4);};
-  let last=-1,bufferWidth=0;
-  function render(value){
-    if(Math.abs(value-last)<.00001||gl.isContextLost())return;last=value;
-    const width=Math.min(2172,Math.max(600,Math.round((canvas.clientWidth||1080)*Math.min(window.devicePixelRatio||1,2))));
-    if(canvas.width!==width){canvas.width=width;canvas.height=Math.round(width/3);}
-    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,moving);
-    if(bufferWidth!==width){
-      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,canvas.width,canvas.height,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
-      gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,moving,0);bufferWidth=width;
-      if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw new Error('Rope surface unavailable');
-    }
-    gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.useProgram(ribbon);gl.enable(gl.BLEND);gl.bindTexture(gl.TEXTURE_2D,fibers);
-    const pose=poseAt(value),samples=sampleRopeCurve(pose.points),head=pose.revealExtent*(samples.length-1),i=Math.min(samples.length-2,Math.floor(head)),fraction=head-i;gl.uniform1f(extent,samples[i].s+(samples[i+1].s-samples[i].s)*fraction);gl.uniform1f(ropeLength,samples.at(-1).s);gl.uniform1f(textureFeed,pose.textureFeed||0);
-    draw(ropeRibbon(samples),1);
-    draw(ropeRibbon(samples,32,48),pose.loopOver*(1-pose.tailOver));
-    draw(ropeRibbon(samples,80,104),pose.tailOver);
-    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.BLEND);gl.useProgram(composite);
-    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,moving);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,full);
-    gl.bufferData(gl.ARRAY_BUFFER,quad,gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,6);
-    canvas.dataset.progress=String(value);
-  }
-  return {render,resize(){last=-1;},cancel(){}};
-}
-
-return {ROPE_TEXTURE_LENGTH, sampleRopeCurve, ropeRibbon, createPhotographicAtlas, createRopeMaterial};
-})();
-
-// knot-stroke.js
-__modules["knot-stroke.js"] = (() => {
-const { createRopeMaterial } = __modules["rope-material.js"];
-const clamp=n=>Math.max(0,Math.min(1,n));
-const ease=n=>n*n*n*(10+n*(-15+6*n));
-
-// Cubic centerline traced from the supplied photograph, including its round loop.
-const standing='M40 625 C290 615 373 545 450 465 C530 374 550 323 635 291 C735 234 830 240 900 272 C1000 309 1100 360 1195 350';
-const tiedLoop='M1195 350 C1290 350 1370 240 1455 204 C1524 175 1600 227 1592 306 C1584 386 1500 453 1405 449 C1315 445 1228 401 1228 322 C1228 255 1299 212 1359 242';
-const tiedTail='M1359 242 C1434 280 1500 311 1594 305 C1710 289 1770 217 1860 161 C1955 101 2020 88 2130 95';
-const originalKnotPath=standing+' '+tiedLoop+' '+tiedTail;
-function resample(d,count){
-  const n=d.match(/-?\d+(?:\.\d+)?/g).map(Number),samples=[n.slice(0,2)],lengths=[0];let a=samples[0];
-  for(let i=2;i<n.length;i+=6){
-    const b=n.slice(i,i+2),c=n.slice(i+2,i+4),e=n.slice(i+4,i+6);
-    for(let j=1;j<=120;j++){
-      const t=j/120,u=1-t,q=[0,1].map(k=>u*u*u*a[k]+3*u*u*t*b[k]+3*u*t*t*c[k]+t*t*t*e[k]);
-      lengths.push(lengths.at(-1)+Math.hypot(q[0]-samples.at(-1)[0],q[1]-samples.at(-1)[1]));samples.push(q);
-    }a=e;
-  }
-  let cursor=1;return Array.from({length:count},(_,i)=>{
-    const s=lengths.at(-1)*i/(count-1);while(cursor<lengths.length-1&&lengths[cursor]<s)cursor++;
-    const f=(s-lengths[cursor-1])/(lengths[cursor]-lengths[cursor-1]||1);
-    return [0,1].map(k=>samples[cursor-1][k]+(samples[cursor][k]-samples[cursor-1][k])*f);
-  });
-}
-const assemble=(loop,tail)=>[...resample(standing,33),...resample(loop,49).slice(1),...resample(tail,33).slice(1)];
-// Two local smoothing passes remove tiny tangent changes at the traced joins.
-// Endpoints remain fixed, and the overall photographed silhouette is preserved.
-function roundCenterline(points){
-  for(let pass=0;pass<2;pass++)points=points.map((point,i)=>!i||i===points.length-1?point:[0,1].map(k=>(points[i-1][k]+4*point[k]+points[i+1][k])/6));
-  return points;
-}
-const tied=roundCenterline(assemble(tiedLoop,tiedTail));
-// Keep the moving strand on the photographed route. A small, local bend at the
-// travelling end lets it feed into the loop without opening a second, oversized loop.
-const lengths=tied.map((point,i)=>i?Math.hypot(point[0]-tied[i-1][0],point[1]-tied[i-1][1]):0);
-for(let i=1;i<lengths.length;i++)lengths[i]+=lengths[i-1];
-const totalLength=lengths.at(-1);
-function fedPose(p){
-  const travel=ease(clamp(p/.94)),headDistance=totalLength*(.02+.98*travel);
-  let i=1;while(i<lengths.length-1&&lengths[i]<headDistance)i++;
-  const f=(headDistance-lengths[i-1])/(lengths[i]-lengths[i-1]||1);
-  const revealExtent=(i-1+f)/(tied.length-1);
-  const slack=8*Math.sin(Math.PI*travel);
-  const points=tied.map((point,j)=>{
-    const before=tied[Math.max(0,j-1)],after=tied[Math.min(tied.length-1,j+1)];
-    const dx=after[0]-before[0],dy=after[1]-before[1],size=Math.hypot(dx,dy)||1;
-    // The broad bend follows the free end, then settles back onto the same centerline.
-    const behind=(lengths[j]-headDistance)/230;
-    const offset=slack*Math.exp(-behind*behind)*Math.cos(behind*.8);
-    return [point[0]-dy/size*offset,point[1]+dx/size*offset];
-  });
-  return {points,revealExtent,textureFeed:(totalLength-headDistance)*.12};
-}
-function strokePath(points,start=0,end=points.length-1){
-  if(!points.length)return '';const n=v=>Number(v.toFixed(3));let d=`M ${n(points[start][0])} ${n(points[start][1])}`;
-  for(let i=start;i<end;i++){
-    const a=points[Math.max(0,i-1)],b=points[i],c=points[i+1],e=points[Math.min(points.length-1,i+2)];
-    d+=` C ${n(b[0]+(c[0]-a[0])/6)} ${n(b[1]+(c[1]-a[1])/6)}, ${n(c[0]-(e[0]-b[0])/6)} ${n(c[1]-(e[1]-b[1])/6)}, ${n(c[0])} ${n(c[1])}`;
-  }return d;
-}
-function knotStrokePose(value){
-  const p=clamp(value),pose=fedPose(p),{points,revealExtent,textureFeed}=pose;
-  const lastIndex=(points.length-1)*revealExtent,index=Math.floor(lastIndex),f=lastIndex-index;
-  const visible=points.slice(0,index+1);
-  if(index<points.length-1)visible.push([0,1].map(k=>points[index][k]+(points[index+1][k]-points[index][k])*f));
-  const front=(start,end)=>visible.length>start+1?strokePath(visible,start,Math.min(end,visible.length-1)):'';
-  return {points,path:strokePath(visible),guide:originalKnotPath,loopFront:front(32,48),tailFront:front(80,104),loopOver:1,tailOver:ease(clamp((lastIndex-80)/8)),tip:visible.at(-1),revealExtent,textureFeed};
-}
-
-function createKnotStroke(artwork){
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('viewBox','0 0 2172 724');svg.setAttribute('role','img');
-  svg.setAttribute('aria-label','스크롤하면 밧줄이 원본의 곡선을 따라 고리 안으로 이어져 매듭을 완성하는 모습');
-  svg.classList.add('hero-rope','identity-knot-stroke');
-  svg.innerHTML=`<path class="knot-stroke-guide"/><path class="knot-stroke-live"/><g class="knot-loop-front"><path class="knot-stroke-gap"/><path class="knot-stroke-live"/></g><g class="knot-tail-front"><path class="knot-stroke-gap"/><path class="knot-stroke-live"/></g>`;
-  const guide=svg.querySelector('.knot-stroke-guide'),live=svg.querySelector('.knot-stroke-live');
-  const loop=svg.querySelector('.knot-loop-front'),tail=svg.querySelector('.knot-tail-front');
-  let last=-1,material=null;
-  function render(value){
-    if(Math.abs(last-value)<.00001)return;
-    const pose=knotStrokePose(value);last=value;
-    if(material){material.render(value);return;}
-    guide.setAttribute('d',pose.guide);live.setAttribute('d',pose.path);
-    for(const path of loop.querySelectorAll('path'))path.setAttribute('d',pose.loopFront);
-    for(const path of tail.querySelectorAll('path'))path.setAttribute('d',pose.tailFront);
-    loop.style.opacity=pose.loopOver*(1-pose.tailOver);tail.style.opacity=pose.tailOver;
-    svg.dataset.progress=clamp(value).toFixed(4);
-  }
-  render(0);artwork.append(svg);
-  const canvas=artwork.querySelector('[data-rope-canvas]'),fallback=artwork.querySelector('[data-rope-fallback]');
-  canvas.hidden=true;fallback.hidden=false;svg.setAttribute('hidden','');
-  const photo=new Image();photo.src=fallback.src;
-  const ready=photo.decode().then(()=>{
-    material=createRopeMaterial(canvas,photo,knotStrokePose);
-    material.render(last);canvas.hidden=false;fallback.hidden=true;svg.setAttribute('hidden','');
-    new ResizeObserver(()=>{if(material){material.resize();material.render(last);}}).observe(artwork);
-  }).catch(error=>{
-    // Keep the original photograph visible when textured motion is unavailable.
-    material=null;canvas.hidden=true;fallback.hidden=false;svg.setAttribute('hidden','');
-    throw error;
-  });
-  canvas.addEventListener('webglcontextlost',event=>{
-    event.preventDefault();material=null;canvas.hidden=true;fallback.hidden=false;svg.setAttribute('hidden','');
-  });
-  return {ready,render,cancel(){}};
-}
-
-return {originalKnotPath, strokePath, knotStrokePose, createKnotStroke};
-})();
-
 // moments.js
 __modules["moments.js"] = (() => {
 // Photo stories use existing project records; no new outcomes or numbers are asserted.
@@ -3080,6 +2843,12 @@ function initHomeReveals(home, contact, {window: win = window} = {}) {
   collect(home, '.home-capability', 0, 140);
   collect(home, '.profile-photo-link', 60);
   collect(home, '.profile-content', 140);
+  collect(home, '.home-work-heading, .home-decision-heading, .home-about-heading');
+  collect(home, '.home-other-case', 0, 140);
+  collect(home, '.home-decision-visual', 100);
+  collect(home, '.home-about-copy', 60);
+  collect(home, '.home-about-photo', 100);
+  collect(home, '.home-moment-strip', 100);
   collect(contact, '.contact-heading');
   collect(contact, '.contact-form', 100);
   let active = false;
@@ -3505,16 +3274,13 @@ const { initContactForm } = __modules["contact.js"];
 const { pdfDocuments } = __modules["pdf-documents.js"];
 const { loadNamedPdf } = __modules["pdf-reader.js"];
 const { initFooterContacts } = __modules["footer-contact.js"];
-const { createKnotStroke } = __modules["knot-stroke.js"];
 const { initMoments } = __modules["moments.js"];
 const { initSmoothScrolling } = __modules["smooth-scroll.js"];
 const { initHomeReveals } = __modules["home-reveal.js"];
 const { initPageReveals } = __modules["page-reveal.js"];
 const { initDocumentMenus } = __modules["document-menus.js"];
 const { initProfileRecords } = __modules["profile-records.js"];
-const { initIdentityScroll, identityGradientVisibility } = __modules["identity-scroll.js"];
-let identityMotion;
-
+const { identityGradientVisibility } = __modules["identity-scroll.js"];
 initSmoothScrolling();
 
 const pdfProjectNames = {
@@ -3621,60 +3387,8 @@ function card(project, {featured = false, priority = 'auto', filterOrder} = {}) 
     </${cardTag}></article>`;
 }
 
-// Home presents the reasoning and evidence; the full catalogue retains comparable cards.
-const featuredNotes = {
-  chak: {
-    name: '착! (Chak!)',
-    headline: ['작은 선행이', '다음 참여로 이어지도록'],
-    decision: '미션 선택부터 기록과 공감까지 이어지는 참여 흐름 설계',
-    evidence: '두 차례 시험 운영에서 선행 기록 각각 32건·54건 수집',
-    period: '2026.09–12',
-  },
-  bridge: {
-    name: '브릿지 (Bridge)',
-    headline: ['수십 년의 경험이', '채용 시장에서 읽히도록'],
-    decision: '대화로 경험을 정리하고 직무 맞춤 프로필로 전환',
-    evidence: '사용자 조사부터 정보 구조·이용 흐름까지 기획서 완성',
-    period: '2026.03–06',
-  },
-  korail: {
-    name: '[코레일톡] 예약 승차권 조회 UX 개선 보고서',
-    headline: ['예약한 승차권을', '헤매지 않고 찾도록'],
-    decision: '분산된 예약 정보를 ‘나의 티켓’으로 통합',
-    evidence: '참가자 5명의 2차 평가에서 예약 내역 확인 평균 6.4초',
-    period: '2026.03–06',
-  },
-};
-function featuredCase(project) {
-  const note = featuredNotes[project.id];
-  const study = caseStudies[project.id] || {};
-  const role = study.role || project.role;
-  const leader = role.includes('팀장');
-  const team = study.team || (project.id === 'bridge' ? '3인' : '');
-  return `<article class="featured-case featured-case--${escape(project.id)}" id="case-${escape(project.id)}" role="tabpanel" aria-labelledby="featured-tab-${escape(project.id)}">
-    <a class="featured-case-visual" href="${projectUrl(project.id)}" aria-label="${escape(note.name)} 프로젝트 상세 보기">
-      <img src="${escape(project.cover)}" alt="${escape(note.name)} 프로젝트 대표 이미지" width="1920" height="1080" loading="lazy" decoding="async">
-      ${project.coverHover ? `<img class="featured-case-hover" src="${escape(project.coverHover)}" alt="" aria-hidden="true" width="1200" height="675" loading="lazy" decoding="async">` : ''}
-    </a>
-    <div class="featured-case-copy">
-      <div class="featured-case-context"><p>${escape(note.name)}</p></div>
-      <h3 id="case-title-${escape(project.id)}" tabindex="-1"><a href="${projectUrl(project.id)}">${note.headline.map(line => `<span>${escape(line)}</span>`).join('')}</a></h3>
-      <p class="featured-case-intro">${escape(study.lead || project.lead)}</p>
-      ${project.award ? `<div class="featured-awards">${awardMarkup(project.award, escape, 'featured-award')}</div>` : ''}
-      <dl class="featured-reasoning">
-        <div><dt>담당 역할</dt><dd>${leader ? '<span class="featured-leader">팀장</span>' : ''}${escape(role.replace('팀장 · ', ''))}</dd></div>
-        <div><dt>핵심 선택</dt><dd>${escape(note.decision)}</dd></div>
-        <div class="featured-evidence"><dt>이뤄낸 결과</dt><dd>${escape(note.evidence)}</dd></div>
-      </dl>
-    </div>
-    <div class="featured-case-footer"><p>${escape(note.period)}<span>${escape(team)}</span></p><a href="${projectUrl(project.id)}">기획 과정 살펴보기</a></div>
-  </article>`;
-}
-
 function renderProjects({animate = false, focusFilter = false} = {}) {
   clearTimeout(filterUpdateTimer);
-  const featured = featuredIds.map((id) => projects.find((project) => project.id === id)).filter(Boolean);
-  if (!$('#featured-grid').children.length) $('#featured-grid').innerHTML = featured.map(featuredCase).join('');
   const visible = projects.filter(p => activeFilter === 'all' || (activeFilter === 'featured' ? featuredIds.includes(p.id) : p.documentType === activeFilter));
   $('.filters').innerHTML = filters.map(([id,label])=>`<button type="button" data-filter="${id}" aria-pressed="${id===activeFilter}">${label} ${projects.filter(p=>id==='all'||(id==='featured'?featuredIds.includes(p.id):p.documentType===id)).length}</button>`).join('');
   const workGrid = $('#work-grid');
@@ -3836,8 +3550,8 @@ function queueHeaderSurfaceUpdate() {
     headerSurfaceFrame = 0;
     const home = $('.home-editorial');
     const header = $('.site-header');
-    const hero = home.querySelector('.identity-hero');
-    const heroBottom=hero.getBoundingClientRect().bottom,headerBottom=header.getBoundingClientRect().bottom;
+    const hero = home.querySelector('.home-case-hero, .identity-hero');
+    const heroBottom=hero?.getBoundingClientRect().bottom || 0,headerBottom=header.getBoundingClientRect().bottom;
     header.classList.toggle('is-over-identity', !home.hidden && heroBottom>headerBottom);
     document.body.style.setProperty('--identity-gradient-visibility',identityGradientVisibility({heroBottom,headerBottom,viewport:window.innerHeight,active:!home.hidden}).toFixed(4));
   });
@@ -3881,13 +3595,11 @@ function renderRoute({ focus = false } = {}) {
   const keepMomentPosition = page === 'moments' && previousPage === 'moments';
   previousPage = page;
   queueDetailIndexUpdate();
-  if (page === 'home' && !featuredLink) requestAnimationFrame(() => selectFeaturedCase(activeFeatured, {instant:true}));
   document.title = `${name} | 정서영 포트폴리오`;
   if (sectionLink) requestAnimationFrame(scrollToFeatured);
   else if (featuredLink) requestAnimationFrame(() => scrollToFeaturedCase(featuredLink[1]));
   else if (!keepMomentPosition) { window.scrollTo({top:restoreList ? listScroll : 0,behavior:'instant'}); if (focus && !(page === 'moments' && route[1])) $('#content').focus({preventScroll:true}); }
   homeReveals.setActive(page === 'home');
-  identityMotion?.setActive(page === 'home');
   pageReveals.setRoute(page);
 }
 
@@ -3912,88 +3624,13 @@ function scrollToFeatured() {
   title.focus({preventScroll:true});
   title.scrollIntoView({behavior:motion(), block:'start'});
 }
-// Project selection scrolls the track horizontally without moving the page.
-const featuredTrack = $('#featured-grid');
-const featuredTabs = [...document.querySelectorAll('[data-featured-jump]')];
-let activeFeatured = featuredIds[0];
-let featuredSlideFrame = 0;
-let featuredResizeFrame = 0;
-let featuredScrollTarget = null;
-let featuredScrollTimer;
-
-function updateFeaturedSelection(id) {
-  activeFeatured = id;
-  featuredTabs.forEach(tab => {
-    const selected = tab.dataset.featuredJump === id;
-    tab.setAttribute('aria-selected', String(selected));
-    tab.tabIndex = selected ? 0 : -1;
-  });
-  [...featuredTrack.children].forEach(panel => {
-    const selected = panel.id === 'case-' + id;
-    panel.inert = !selected;
-    panel.setAttribute('aria-hidden', String(!selected));
-  });
-  const status = `${featuredNotes[id].name}, ${featuredTabs.length}개 중 ${featuredIds.indexOf(id) + 1}번째 프로젝트`;
-  if ($('#featured-status').textContent !== status) $('#featured-status').textContent = status;
-}
-function featuredSlideLeft(panel) {
-  return panel.offsetLeft - featuredTrack.firstElementChild.offsetLeft;
-}
-function selectFeaturedCase(id, {instant = false, focusTab = false} = {}) {
-  const panel = document.getElementById('case-' + id);
-  if (!panel || !featuredTrack.clientWidth) return;
-  const left = featuredSlideLeft(panel);
-  featuredScrollTarget = left;
-  updateFeaturedSelection(id);
-  if (focusTab) document.getElementById('featured-tab-' + id).focus({preventScroll:true});
-  featuredTrack.scrollTo({left, behavior:instant ? 'instant' : motion()});
-  if (Math.abs(featuredTrack.scrollLeft - left) < 2) featuredScrollTarget = null;
-}
-function queueFeaturedIndexUpdate() {
-  if (featuredSlideFrame) return;
-  featuredSlideFrame = requestAnimationFrame(() => {
-    featuredSlideFrame = 0;
-    if (!featuredTrack.clientWidth) return;
-    if (featuredScrollTarget !== null) {
-      if (Math.abs(featuredTrack.scrollLeft - featuredScrollTarget) > 2) return;
-      featuredScrollTarget = null;
-    }
-    const panels = [...featuredTrack.children];
-    if (!panels.length) return;
-    const closest = panels.reduce((best, panel) => Math.abs(featuredSlideLeft(panel) - featuredTrack.scrollLeft) < Math.abs(featuredSlideLeft(best) - featuredTrack.scrollLeft) ? panel : best);
-    updateFeaturedSelection(closest.id.replace('case-', ''));
-  });
-}
-// Preserve old direct project anchors while tabs no longer jump vertically.
+// Existing direct project anchors still reach their visible home case.
 function scrollToFeaturedCase(id) {
-  selectFeaturedCase(id, {instant:true});
-  scrollToFeatured();
+  const target = document.getElementById('case-' + id);
+  if (!target) return;
+  target.querySelector('h1, h2, h3')?.focus({preventScroll:true});
+  target.scrollIntoView({behavior:motion(), block:'start'});
 }
-featuredTabs.forEach(tab => {
-  tab.addEventListener('click', () => selectFeaturedCase(tab.dataset.featuredJump));
-  tab.addEventListener('keydown', event => {
-    if (event.altKey || event.ctrlKey || event.metaKey || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-    event.preventDefault();
-    const current = featuredTabs.indexOf(tab);
-    const index = event.key === 'Home' ? 0 : event.key === 'End' ? featuredTabs.length - 1 : (current + (event.key === 'ArrowRight' ? 1 : -1) + featuredTabs.length) % featuredTabs.length;
-    selectFeaturedCase(featuredTabs[index].dataset.featuredJump, {focusTab:true});
-  });
-});
-featuredTrack.addEventListener('scroll', () => {
-  queueFeaturedIndexUpdate();
-  clearTimeout(featuredScrollTimer);
-  featuredScrollTimer = setTimeout(() => {
-    featuredScrollTarget = null;
-    queueFeaturedIndexUpdate();
-  }, 150);
-}, {passive:true});
-for (const event of ['pointerdown', 'wheel']) featuredTrack.addEventListener(event, () => {
-  featuredScrollTarget = null;
-}, {passive:true});
-window.addEventListener('resize', () => {
-  cancelAnimationFrame(featuredResizeFrame);
-  featuredResizeFrame = requestAnimationFrame(() => selectFeaturedCase(activeFeatured, {instant:true}));
-}, {passive:true});
 
 document.querySelectorAll('a[href="#/projects"]').forEach((link) => {
   link.addEventListener('click', () => {
@@ -4169,23 +3806,11 @@ const pageReveals = initPageReveals($('[data-page="about"]'), $('[data-page="pro
 window.addEventListener('hashchange' , () => renderRoute({focus:true}));
 renderProjects();
 renderRoute();
-queueFeaturedIndexUpdate();
 
 initContactForm($('#contact-form'), contactConfig);
 initFooterContacts($('.site-footer'));
 initDocumentMenus();
 initProfileRecords();
-
-const threadScene=$('.identity-stage');
-const threadArtwork=threadScene.querySelector('.thread-artwork');
-try {
-  const knotStroke=createKnotStroke(threadArtwork);
-  identityMotion=initIdentityScroll($('[data-page="home"]'),$('.identity-hero'),$('.identity-pin'),threadScene,knotStroke);
-} catch {
-  threadScene.dataset.motionState='fallback';
-  threadArtwork.querySelector('[data-rope-canvas]').hidden=true;
-  threadArtwork.querySelector('[data-rope-fallback]').hidden=false;
-}
 
 return {};
 })();

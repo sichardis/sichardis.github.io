@@ -13,6 +13,12 @@ export function initHomeReveals(home, contact, {window: win = window} = {}) {
   collect(home, '.home-capability', 0, 140);
   collect(home, '.profile-photo-link', 60);
   collect(home, '.profile-content', 140);
+  collect(home, '.home-work-heading, .home-decision-heading, .home-about-heading');
+  collect(home, '.home-other-case', 0, 140);
+  collect(home, '.home-decision-visual', 100);
+  collect(home, '.home-about-copy', 60);
+  collect(home, '.home-about-photo', 100);
+  collect(home, '.home-moment-strip', 100);
   collect(contact, '.contact-heading');
   collect(contact, '.contact-form', 100);
   let active = false;

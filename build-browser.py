@@ -16,7 +16,7 @@ STYLES = ['fonts.css', 'styles.css', 'home.css', 'projects.css', 'about.css',
           'home-editorial.css', 'page-heading.css', 'detail-reading.css', 'text-flow.css',
           'moments.css', 'desktop-layout.css', 'home-strengths.css', 'accessibility.css',
           'chak-detail.css', 'home-reveal.css', 'page-reveal.css', 'document-menus.css',
-          'identity-scroll.css', 'ui-controls.css', 'detail-panels.css']
+          'identity-scroll.css', 'ui-controls.css', 'detail-panels.css', 'home-project-led.css']
 
 
 def build():
