@@ -7,9 +7,6 @@ from pathlib import Path
 from html.parser import HTMLParser
 from tempfile import TemporaryDirectory
 import json
-import hashlib
-import io
-import re
 import subprocess
 import sys
 
@@ -37,11 +34,10 @@ class Text(HTMLParser):
         self.text += value
 
 
-def prepare_fonts():
+def prepare():
     html = (ROOT / 'index.html').read_text()
     hero = Text()
-    body = html.index('<body>')
-    hero.feed(html[body:html.index('</section>', body) + len('</section>')])
+    hero.feed(html[html.index('<body>'):html.index('<section class="featured-section"')])
     source = ''.join(p.read_text() for p in ROOT.iterdir() if p.suffix in ['.js', '.html'])
     font = TTFont(FONT)
     available = set(font.getBestCmap())
@@ -55,26 +51,18 @@ def prepare_fonts():
         options = subset.Options()
         options.flavor = 'woff2'
         options.layout_features = ['*']
-        face = TTFont(FONT, recalcTimestamp=False)
+        face = TTFont(FONT)
         cutter = subset.Subsetter(options=options)
         cutter.populate(unicodes=chars)
         cutter.subset(face)
         face.flavor = 'woff2'
-        buffer = io.BytesIO()
-        face.save(buffer)
-        data = buffer.getvalue()
-        fingerprint = hashlib.sha256(data).hexdigest()[:12]
-        target = fonts_dir / f'pretendard-{name}-{fingerprint}.woff2'
-        target.write_bytes(data)
-        if name == 'hero':
-            html = re.sub(r'\./assets/fonts/pretendard-hero-[^"\s]+\.woff2', f'./assets/fonts/{target.name}', html)
+        target = fonts_dir / f'pretendard-{name}-20261209.woff2'
+        face.save(target)
         ranges = ','.join(f'U+{c:X}' for c in sorted(chars))
         faces.append(f'@font-face{{font-family:"Pretendard Variable";font-style:normal;font-display:swap;font-weight:45 920;src:url("./assets/fonts/{target.name}") format("woff2");unicode-range:{ranges};}}')
         print(f'Font {name}: {len(chars)} characters, {target.stat().st_size:,} bytes')
     (ROOT / 'fonts.css').write_text('\n'.join(faces) + '\n')
-    (ROOT / 'index.html').write_text(html)
 
-def prepare_rope_assets():
     original = Image.open(ROOT / 'assets/identity-rope.png').convert('RGBA')
     photo = ROOT / 'assets/optimized/identity-rope-20261209.webp'
     original.save(photo, 'WEBP', lossless=True, exact=True, method=6)
@@ -106,6 +94,4 @@ fs.writeFileSync(process.argv[2],result);
         print(f'Rope atlas: {target.stat().st_size:,} bytes, same original algorithm')
 
 if __name__ == '__main__':
-    prepare_fonts()
-    if '--rope' in sys.argv:
-        prepare_rope_assets()
+    prepare()
