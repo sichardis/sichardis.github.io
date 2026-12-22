@@ -49,3 +49,14 @@
 .work-grid .project-card-link:is(:hover, :focus-visible) .project-image--swap img {
   transform: none;
 }
+/* Keep both thumbnail layers aligned as the artwork enlarges and settles back. */
+[data-page="projects"] .work-grid .project-image img {
+  transform-origin: center;
+  transition: opacity 240ms ease, transform 550ms var(--motion-settle), filter 320ms var(--motion-settle);
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  [data-page="projects"] .work-grid .project-card-link:hover .project-image img { transform: scale(1.06); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  [data-page="projects"] .work-grid .project-card-link:focus-visible .project-image img { transform: scale(1.06); }
+}
