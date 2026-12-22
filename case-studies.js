@@ -1458,7 +1458,7 @@ export const caseStudies = {
     "pdfLabel": "포트폴리오 화면설계서 전체 보기",
     "coverThumb": "./assets/optimized/cards/portfolio-storyboard-20261209.webp",
     "cover": "./assets/optimized/covers/portfolio-storyboard-20261209.webp",
-    "coverHover": "./assets/optimized/cards/portfolio-storyboard-hover-20261209.webp",
+    "coverHover": "./assets/optimized/cards/portfolio-storyboard-hover-c9a2d24ccdb5.png",
     "tasks": "정보구조도 작성, 사용흐름도 정의, 기본 레이아웃과 공통 UI 정리, 화면별 정책과 요소 설명 작성, 펼침·팝업·문서 열람 상태 정의",
     "goal": "방문자가 프로젝트와 경험 자료를 찾고 확인하는 순서, 조작 이후의 화면 상태를 명확히 전달하고자 했습니다.",
     "background": [
