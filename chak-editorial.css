@@ -1,5 +1,5 @@
 /* Chak only: a full-width introduction followed by a quiet, sticky reading rail. */
-.project-detail:has(.chak-editorial){max-width:1320px;}
+.project-detail:has(.chak-editorial){max-width:1180px;}
 .project-detail .chak-editorial{--story-unit:1px;--detail-unit:1px;}
 .project-detail .chak-editorial-hero .detail-heading{max-width:none;}
 .project-detail .chak-editorial-hero .detail-heading h1{max-width:none;margin-top:18px;font-size:clamp(36px,3.2vw,52px);line-height:1.25;letter-spacing:-.045em;}
@@ -8,8 +8,8 @@
 .project-detail .chak-editorial-hero .chak-facts{grid-template-columns:1fr .75fr 1.7fr;gap:28px;margin:32px 0 28px;padding:24px 28px;background:#fffaf5;border-radius:8px;}
 .project-detail .chak-editorial-hero .chak-facts dt{font-size:14px;color:#777;}
 .project-detail .chak-editorial-hero .chak-facts dd{font-size:16px;line-height:1.7;}
-.project-detail .chak-editorial-hero .detail-cover{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;object-position:center;border:0;border-radius:12px;}
-.project-detail .chak-editorial .chak-editorial-body{grid-template-columns:180px minmax(0,1fr);gap:64px;align-items:start;margin-top:72px;}
+.project-detail .chak-editorial-hero .detail-cover{width:100%;height:auto;aspect-ratio:21/9;object-fit:cover;object-position:center;border:0;border-radius:12px;}
+.project-detail .chak-editorial .chak-editorial-body{grid-template-columns:190px minmax(0,1fr);gap:164px;align-items:start;margin-top:72px;}
 .project-detail .chak-editorial .section-index{position:sticky;top:calc(var(--header-height) + 28px);gap:8px;padding:4px 0;background:transparent;}
 .project-detail .chak-editorial .section-index button{position:relative;min-height:42px;padding:9px 12px 9px 20px;color:#929292;font-size:15px;font-weight:400;line-height:1.6;text-align:left;}
 .project-detail .chak-editorial .section-index button::before{content:'';position:absolute;left:0;top:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:#ddd;transition:background 200ms ease;}
@@ -29,19 +29,19 @@
 .project-detail .chak-editorial .chak-improvements h4{font-size:17px;}
 .project-detail .chak-editorial .chak-improvements strong{font-size:15px;}
 .project-detail .chak-editorial .chak-details-body .chak-campaign{grid-template-columns:minmax(0,1fr);gap:24px;}
-.project-detail .chak-editorial .chak-campaign>img{width:100%;height:auto;max-height:none;object-fit:contain;}
+.project-detail .chak-editorial .chak-campaign>img{width:100%;height:auto;aspect-ratio:8/5;margin-inline:auto;max-height:none;object-fit:cover;object-position:center;}
 .project-detail .chak-editorial .chak-campaign>figcaption{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 24px;align-items:start;}
 .project-detail .chak-editorial .chak-campaign>figcaption>strong{grid-column:1;}
 .project-detail .chak-editorial .chak-campaign>figcaption>p{grid-column:1;margin:0;}
 .project-detail .chak-editorial .chak-campaign>figcaption>.chak-evidence-link{grid-column:2;grid-row:1/3;align-self:end;margin:0;}
-.project-detail .chak-editorial .process-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:0;}
+.project-detail .chak-editorial .process-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:0;}
 .project-detail .chak-editorial .process-card{background:transparent;border:0;border-radius:0;}
-.project-detail .chak-editorial .process-card img{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#fafafa;border-radius:8px;}
+.project-detail .chak-editorial .process-card img{width:100%;height:auto;aspect-ratio:8/5;object-fit:contain;background:#fafafa;border-radius:8px;}
 .project-detail .chak-editorial .process-card span{min-height:0;padding:16px 0 0;font-size:16px;font-weight:500;}
 .project-detail .chak-editorial .process-card:is(:hover,:focus-visible){background:transparent;color:var(--accent);}
 .project-detail .chak-editorial .team-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:0;align-items:start;}
-.project-detail .chak-editorial .team-photo-grid img{width:100%;height:auto;border-radius:8px;}
-@media(max-width:1100px){
+.project-detail .chak-editorial .team-photo-grid img{width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;object-position:center;border-radius:8px;}
+@media(max-width:1200px){
  .project-detail .chak-editorial .chak-editorial-body{grid-template-columns:148px minmax(0,1fr);gap:36px;}
  .project-detail .chak-editorial :is(.chak-problems,.chak-touchpoints,.chak-improvements){grid-template-columns:1fr;gap:24px;}
  .project-detail .chak-editorial .chak-improvements strong{min-height:0;}
@@ -69,3 +69,9 @@
  .project-detail .chak-editorial :is(.chak-role-grid,.process-grid,.team-photo-grid){grid-template-columns:minmax(0,1fr);}
  .project-detail .chak-editorial .chak-mvp-grid>article{padding:22px;}
 }
+
+/* Full-width evidence uses the reference's 824px frame; captions keep their inset. */
+.project-detail .chak-editorial .chak-details:has(.chak-campaign){padding-inline:0;}
+.project-detail .chak-editorial .chak-details:has(.chak-campaign)>summary{padding-inline:20px;}
+#content .project-detail .chak-editorial .chak-details:has(.chak-campaign) .chak-details-body{padding:20px 0 0;}
+.project-detail .chak-editorial .chak-campaign>figcaption{padding:0 20px 20px;}
