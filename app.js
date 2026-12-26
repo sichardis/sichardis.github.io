@@ -59,6 +59,7 @@ const projects = [
     "coverThumb": "./assets/optimized/cards/korail-20261205.webp",
     "coverHover": "./assets/optimized/cards/korail-hover-20261205.webp",
     "cover": "./assets/optimized/covers/korail-20261205.webp",
+    "detailCover": "./assets/korail-detail-20261210.svg",
     "detail": "./assets/korail-detail.jpg",
     "pdf": "./assets/korail.pdf",
     "role": "사용성 평가 · 개선 설계",
@@ -3399,6 +3400,7 @@ function setProjectFilter(filter) {
 }
 
 function detailHero(project, {beforeCover = ''} = {}) {
+  const cover = project.detailCover || project.cover;
   const coverClass = project.documentType === 'storyboard' ? 'detail-cover storyboard-cover' : 'detail-cover';
   const isStoryboard = project.documentType === 'storyboard';
   const detailType = project.course || (isStoryboard ? '화면설계' : project.id === 'chak' ? project.type.replace(' · 진행 중', '') : project.type);
@@ -3406,7 +3408,7 @@ function detailHero(project, {beforeCover = ''} = {}) {
     <div class="detail-heading"><div class="detail-meta-row"><p class="eyebrow">${[project.year,detailType].filter(Boolean).map(escape).join(' <span class="detail-meta-divider">|</span> ')}</p>${pdfPreviewMarkup(project, escape)}</div><h1 id="detail-title">${escape(project.title)}</h1><p class="detail-subtitle">${escape(project.subtitle)}</p></div>
     <p class="detail-lead">${escape(project.lead)}</p>
     ${beforeCover}
-    ${project.cover ? `<img class="${coverClass}" src="${escape(project.cover)}" alt="${escape(project.title)} 프로젝트 표지" width="1920" height="1080" fetchpriority="high" decoding="async">` : ''}`;
+    ${cover ? `<img class="${coverClass}" src="${escape(cover)}" alt="${escape(project.title)} 프로젝트 표지" width="1920" height="1080" fetchpriority="high" decoding="async">` : ''}`;
 }
 
 function renderDetail(id) {

@@ -53,6 +53,7 @@ export const projects = [
     "coverThumb": "./assets/optimized/cards/korail-20261205.webp",
     "coverHover": "./assets/optimized/cards/korail-hover-20261205.webp",
     "cover": "./assets/optimized/covers/korail-20261205.webp",
+    "detailCover": "./assets/korail-detail-20261210.svg",
     "detail": "./assets/korail-detail.jpg",
     "pdf": "./assets/korail.pdf",
     "role": "사용성 평가 · 개선 설계",
