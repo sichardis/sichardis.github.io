@@ -14,7 +14,6 @@ import { initHomeReveals } from './home-reveal.js';
 import { initPageReveals } from './page-reveal.js';
 import { initDocumentMenus } from './document-menus.js';
 import { initProfileRecords } from './profile-records.js';
-import { identityGradientVisibility } from './identity-scroll.js';
 import { initHomeCatalogue, homeProjectEntry } from './home-catalogue.js';
 
 initSmoothScrolling();
@@ -165,6 +164,9 @@ function renderDetail(id) {
 // Keep the section index in sync with both click navigation and manual scrolling.
 let detailIndexFrame = 0;
 function setDetailSection(id) {
+  // Do not rewrite the same navigation attributes on every scroll frame.
+  const existing = $('.section-index [aria-current="location"]');
+  if (existing?.dataset.section === id) return;
   document.querySelectorAll('.section-index [data-section]').forEach(button => {
     if (button.dataset.section === id) button.setAttribute('aria-current','location');
     else button.removeAttribute('aria-current');
@@ -177,7 +179,7 @@ function setDetailSection(id) {
   else if (item.right > bounds.right) navigation.scrollLeft += item.right - bounds.right;
 }
 function queueDetailIndexUpdate() {
-  if (detailIndexFrame) return;
+  if (detailIndexFrame || !$('#content').classList.contains('case-study-page')) return;
   detailIndexFrame = requestAnimationFrame(() => {
     detailIndexFrame = 0;
     if (!$('#content').classList.contains('case-study-page')) return;
@@ -232,22 +234,6 @@ window.addEventListener('resize', () => {
   if (previousPage === 'about') observeSkillMeters();
 });
 
-let headerSurfaceFrame = 0;
-function queueHeaderSurfaceUpdate() {
-  if (headerSurfaceFrame) return;
-  headerSurfaceFrame = requestAnimationFrame(() => {
-    headerSurfaceFrame = 0;
-    const home = $('.home-editorial');
-    const header = $('.site-header');
-    const hero = home.querySelector('.identity-hero, .home-featured-projects');
-    const heroBottom=hero?.getBoundingClientRect().bottom || 0,headerBottom=header.getBoundingClientRect().bottom;
-    header.classList.toggle('is-over-identity', !home.hidden && heroBottom>headerBottom);
-    document.body.style.setProperty('--identity-gradient-visibility',identityGradientVisibility({heroBottom,headerBottom,viewport:window.innerHeight,active:!home.hidden}).toFixed(4));
-  });
-}
-window.addEventListener('scroll', queueHeaderSurfaceUpdate, {passive: true});
-window.addEventListener('resize', queueHeaderSurfaceUpdate, {passive: true});
-
 function renderRoute({ focus = false } = {}) {
   if (previousPage === 'projects') listScroll = window.scrollY;
   if (imageDialog.open) imageDialog.close();
@@ -263,7 +249,6 @@ function renderRoute({ focus = false } = {}) {
   const detail = route[0] === 'project';
   const page = detail ? 'detail' : ['projects','about','moments'].includes(route[0]) ? route[0] : 'home';
   document.querySelectorAll('[data-page]').forEach((element) => { element.hidden = element.dataset.page !== page; });
-  queueHeaderSurfaceUpdate();
   $('#contact-section').hidden = !['home', 'about'].includes(page);
   document.querySelectorAll('[data-nav]').forEach((link) => {
     if (link.dataset.nav === page || (detail && link.dataset.nav === 'projects')) link.setAttribute('aria-current','page');

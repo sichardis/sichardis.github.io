@@ -1,6 +1,9 @@
 /* A short, bounded easing tail for desktop wheel/trackpad input.
    Native touch, horizontal gestures and nested scroll regions keep control. */
 export function initSmoothScrolling({window: win = window, document: doc = document} = {}) {
+  // macOS already supplies momentum for trackpads and Magic Mouse. Intercepting
+  // wheel input here moves scrolling onto the main thread and eases it twice.
+  if (/Mac|iPad|iPhone|iPod/i.test(win.navigator?.platform || '')) return () => {};
   const nativeMotion = win.matchMedia('(prefers-reduced-motion: reduce), (hover: none), (pointer: coarse)');
   let frame = 0;
   let target = win.scrollY;

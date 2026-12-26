@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {initSmoothScrolling} from '../smooth-scroll.js';
 
-function surface() {
+function surface({platform = 'Win32'} = {}) {
   const events = () => ({
     handlers: new Map(),
     addEventListener(type, fn) { this.handlers.set(type, fn); },
@@ -14,7 +14,7 @@ function surface() {
   const media = {...events(), matches: false};
   const doc = {...events(), body: {}, documentElement: {scrollHeight: 5000}, dialog: false,
     querySelector() { return this.dialog; }};
-  const win = {...events(), scrollY: 400, innerHeight: 1000,
+  const win = {...events(), navigator:{platform}, scrollY: 400, innerHeight: 1000,
     performance: {now: () => time}, matchMedia: () => media,
     requestAnimationFrame(fn) { frames.set(++serial, fn); return serial; },
     cancelAnimationFrame(id) { frames.delete(id); },
@@ -92,4 +92,14 @@ test('page bounds and line/page wheel units are respected', () => {
   assert.equal(s.frames.size, 0);
   assert.equal(s.win.handlers.size, 0);
   assert.equal(s.media.handlers.size, 0);
+});
+
+test('Mac momentum stays native without blocking wheel input or scheduling a second animation', () => {
+  for (const platform of ['MacIntel', 'MacPPC', 'iPad']) {
+    const s = surface({platform});
+    for (const deltaY of [1.25, 18.5, 80, 120, -34]) assert.equal(s.wheel({deltaY}).prevented, false);
+    assert.equal(s.frames.size, 0);
+    assert.equal(s.win.handlers.has('wheel'), false);
+    s.dispose();
+  }
 });
