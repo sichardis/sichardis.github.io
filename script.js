@@ -109,13 +109,14 @@ function setProjectFilter(filter) {
   filterUpdateTimer = setTimeout(() => renderProjects({animate:true, focusFilter:true}), 280);
 }
 
-function detailHero(project) {
+function detailHero(project, {beforeCover = ''} = {}) {
   const coverClass = project.documentType === 'storyboard' ? 'detail-cover storyboard-cover' : 'detail-cover';
   const isStoryboard = project.documentType === 'storyboard';
   const detailType = project.course || (isStoryboard ? '화면설계' : project.id === 'chak' ? project.type.replace(' · 진행 중', '') : project.type);
   return `
     <div class="detail-heading"><div class="detail-meta-row"><p class="eyebrow">${[project.year,detailType].filter(Boolean).map(escape).join(' <span class="detail-meta-divider">|</span> ')}</p>${pdfPreviewMarkup(project, escape)}</div><h1 id="detail-title">${escape(project.title)}</h1><p class="detail-subtitle">${escape(project.subtitle)}</p></div>
     <p class="detail-lead">${escape(project.lead)}</p>
+    ${beforeCover}
     ${project.cover ? `<img class="${coverClass}" src="${escape(project.cover)}" alt="${escape(project.title)} 프로젝트 표지" width="1920" height="1080" fetchpriority="high" decoding="async">` : ''}`;
 }
 
@@ -152,7 +153,7 @@ function renderDetail(id) {
     return project.title;
   }
   if (id === 'chak') {
-    $('#detail-content').innerHTML = chakDetailMarkup(project, detailHero(project), escape);
+    $('#detail-content').innerHTML = chakDetailMarkup(project, facts => detailHero(project, {beforeCover:facts}), escape);
     initChakDetails($('#detail-content'));
     return project.title;
   }

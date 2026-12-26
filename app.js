@@ -2011,13 +2011,15 @@ function chakDetailMarkup(project, hero, escape) {
     ['함께하는 사람의 반응','공감 참여가 일부에게 집중됐습니다.','그룹 스티커판 · 채팅'],
     ['기록을 이어갈 동기','기록한 뒤 얻는 점이 불분명하다는 의견이 있었습니다.','쌓이는 스티커 · 리포트 공유 카드'],
   ];
-  return `<div class="bridge-layout chak-case-story">
+  const facts = `<dl class="chak-facts">${[['기간','2026.09–12'],['팀 구성',project.team],['역할',project.role]].map(([key,value])=>`<div><dt>${key}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;
+  const overview = typeof hero === 'function' ? hero(facts) : `${hero}${facts}`;
+  return `<div class="chak-case-story chak-editorial">
+    <header class="bridge-hero chak-editorial-hero">${overview}</header>
+    <div class="bridge-layout chak-editorial-body">
     <nav class="section-index" aria-label="착! 상세 목차">${nav.map(([id,label])=>`<button type="button" data-section="chak-${id}">${label}</button>`).join('')}</nav>
     <article class="bridge-article">
-      <div class="bridge-hero">${hero}</div>
       <section id="chak-summary" class="bridge-section" tabindex="-1">
         <h2>프로젝트 요약</h2>
-        <dl class="chak-facts">${[['기간','2026.09–12'],['팀 구성',project.team],['역할',project.role]].map(([key,value])=>`<div><dt>${key}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
         <div class="chak-role-grid"><div><h3>${icon('pen')}직접 담당</h3><p>서비스 기획 총괄 · 발표 PPT 제작</p></div><div><h3>${icon('people')}팀원과 공동 진행</h3><p>아이디어 제안 · 사용성 검증</p></div></div>
         <ul class="chak-awards">${awards.map(title=>`<li><span class="project-award-trophy" aria-hidden="true">🏆</span><span>${escape(title)}</span></li>`).join('')}</ul>
 
@@ -2054,6 +2056,7 @@ function chakDetailMarkup(project, hero, escape) {
       </section>
       ${teamPhotosMarkup(project.id,project.teamPhotos,escape)}
     </article>
+    </div>
   </div>`;
 }
 
@@ -3439,13 +3442,14 @@ function setProjectFilter(filter) {
   filterUpdateTimer = setTimeout(() => renderProjects({animate:true, focusFilter:true}), 280);
 }
 
-function detailHero(project) {
+function detailHero(project, {beforeCover = ''} = {}) {
   const coverClass = project.documentType === 'storyboard' ? 'detail-cover storyboard-cover' : 'detail-cover';
   const isStoryboard = project.documentType === 'storyboard';
   const detailType = project.course || (isStoryboard ? '화면설계' : project.id === 'chak' ? project.type.replace(' · 진행 중', '') : project.type);
   return `
     <div class="detail-heading"><div class="detail-meta-row"><p class="eyebrow">${[project.year,detailType].filter(Boolean).map(escape).join(' <span class="detail-meta-divider">|</span> ')}</p>${pdfPreviewMarkup(project, escape)}</div><h1 id="detail-title">${escape(project.title)}</h1><p class="detail-subtitle">${escape(project.subtitle)}</p></div>
     <p class="detail-lead">${escape(project.lead)}</p>
+    ${beforeCover}
     ${project.cover ? `<img class="${coverClass}" src="${escape(project.cover)}" alt="${escape(project.title)} 프로젝트 표지" width="1920" height="1080" fetchpriority="high" decoding="async">` : ''}`;
 }
 
@@ -3482,7 +3486,7 @@ function renderDetail(id) {
     return project.title;
   }
   if (id === 'chak') {
-    $('#detail-content').innerHTML = chakDetailMarkup(project, detailHero(project), escape);
+    $('#detail-content').innerHTML = chakDetailMarkup(project, facts => detailHero(project, {beforeCover:facts}), escape);
     initChakDetails($('#detail-content'));
     return project.title;
   }
