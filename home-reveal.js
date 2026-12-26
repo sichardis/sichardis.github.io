@@ -14,9 +14,17 @@ export function initHomeReveals(home, contact, {window: win = window} = {}) {
   collect(home, '.profile-photo-link', 60);
   collect(home, '.profile-content', 140);
   collect(home, '.home-catalogue-heading');
-  collect(home, '#home-all-projects-grid', 100);
   collect(contact, '.contact-heading');
   collect(contact, '.contact-form', 100);
+  const catalogueCards = new Set();
+  const refreshCatalogue = () => {
+    catalogueCards.forEach(element => targets.delete(element));
+    catalogueCards.clear();
+    home.querySelectorAll('#home-all-projects-grid > .home-project-entry').forEach((element, index) => {
+      catalogueCards.add(element);
+      targets.set(element, (index % 2) * 40);
+    });
+  };
   let active = false;
   const animations = new Set();
   const show = element => element.removeAttribute('data-home-reveal');
@@ -35,10 +43,13 @@ export function initHomeReveals(home, contact, {window: win = window} = {}) {
       observer.unobserve(element);
       show(element);
       try {
-        const animation = element.animate([
+        const card = catalogueCards.has(element);
+        // Fade individual cards rather than translating the entire long image grid.
+        const frames = card ? [{opacity:0}, {opacity:1}] : [
           {opacity: 0, transform: 'translateY(24px)'},
           {opacity: 1, transform: 'translateY(0)'},
-        ], {duration: 1100, delay: win.innerWidth > 800 ? targets.get(element) : 0,
+        ];
+        const animation = element.animate(frames, {duration: card ? 600 : 1100, delay: win.innerWidth > 800 ? targets.get(element) : 0,
           easing: 'cubic-bezier(.22, .61, .36, 1)', fill: 'backwards'});
         animations.add(animation);
         animation.finished.then(() => animations.delete(animation), () => animations.delete(animation));
@@ -50,6 +61,7 @@ export function initHomeReveals(home, contact, {window: win = window} = {}) {
     active = next;
     clear();
     if (!active || motion.matches) return;
+    refreshCatalogue();
     targets.forEach((_, element) => {
       // Deep links and restored positions should show the content already in view.
       if (element.getBoundingClientRect().top < win.innerHeight - 48) return;

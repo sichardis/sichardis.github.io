@@ -18,9 +18,10 @@ function surface({reduced = false, supported = true} = {}) {
     getAnimations() { return this.animations; },
     addEventListener(type, fn) { this.events.set(type, fn); },
   });
-  const visible = element(100), below = element(1200), form = element(3000);
+  const visible = element(100), below = element(1200), form = element(3000), grid = element(1400);
+  let cards = [element(1500), element(1500)];
   const home = element(0), contact = element(0);
-  home.querySelectorAll = selector => selector === '.home-catalogue-heading' ? [visible, below] : [];
+  home.querySelectorAll = selector => selector === '.home-catalogue-heading' ? [visible, below] : selector === '#home-all-projects-grid > .home-project-entry' ? cards : selector === '#home-all-projects-grid' ? [grid] : [];
   contact.querySelectorAll = selector => selector === '.contact-form' ? [form] : [];
   const media = {matches: reduced, addEventListener(type, fn) { this.change = fn; }};
   let observer;
@@ -32,7 +33,7 @@ function surface({reduced = false, supported = true} = {}) {
       disconnect() { this.targets.clear(); }
     } : undefined};
   const controller = initHomeReveals(home, contact, {window: win});
-  return {controller, visible, below, form, home, media, observer,
+  return {controller, visible, below, form, home, media, observer, grid, cards, replaceCards() { cards = [element(1800)]; return cards; },
     enter(target) { observer.callback([{isIntersecting: true, target}]); }};
 }
 
@@ -64,4 +65,21 @@ test('reduced motion, changing the preference, keyboard focus and unsupported br
   assert.equal(s.form.getAttribute('data-home-reveal'), undefined);
   const fallback = surface({supported:false}); fallback.controller.setActive(true);
   assert.equal(fallback.below.getAttribute('data-home-reveal'), undefined);
+});
+
+test('long home grids stay visible and only individual cards fade without moving', () => {
+  const s = surface(); s.controller.setActive(true);
+  assert.equal(s.grid.getAttribute('data-home-reveal'), undefined);
+  assert(!s.observer.targets.has(s.grid));
+  for (const card of s.cards) {
+    assert.equal(card.getAttribute('data-home-reveal'), 'pending');
+    s.enter(card);
+    assert.equal(card.animations[0].options.duration, 600);
+    assert(card.animations[0].frames.every(frame => !('transform' in frame)));
+  }
+  s.controller.setActive(false);
+  const replacement = s.replaceCards();
+  s.controller.setActive(true);
+  assert(s.observer.targets.has(replacement[0]));
+  assert(!s.observer.targets.has(s.cards[0]));
 });

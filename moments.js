@@ -211,7 +211,7 @@ export function initMoments(root) {
       part.element.style.setProperty('--thread-progress',part.progress);
     }
   }
-  function queueThread(){if(!threadFrame)threadFrame=requestAnimationFrame(updateThread);}
+  function queueThread(){if(!root.hidden&&thread&&!threadFrame)threadFrame=requestAnimationFrame(updateThread);}
   function cancelMotion() {
     cancelAnimationFrame(frame);
     animations.forEach(animation=>animation.cancel());animations=[];

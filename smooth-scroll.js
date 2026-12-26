@@ -1,14 +1,12 @@
-/* A short, bounded easing tail for desktop wheel/trackpad input.
-   Native touch, horizontal gestures and nested scroll regions keep control. */
+/* Ease discrete mouse notches only. Precision trackpads keep their native
+   momentum for the entire gesture, regardless of operating system. */
 export function initSmoothScrolling({window: win = window, document: doc = document} = {}) {
-  // macOS already supplies momentum for trackpads and Magic Mouse. Intercepting
-  // wheel input here moves scrolling onto the main thread and eases it twice.
-  if (/Mac|iPad|iPhone|iPod/i.test(win.navigator?.platform || '')) return () => {};
   const nativeMotion = win.matchMedia('(prefers-reduced-motion: reduce), (hover: none), (pointer: coarse)');
   let frame = 0;
   let target = win.scrollY;
   let lastWritten = win.scrollY;
   let previousTime = 0;
+  let wheelKind = 'unknown', lastWheelAt = -Infinity;
   const maximum = () => Math.max(0, doc.documentElement.scrollHeight - win.innerHeight);
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
@@ -38,11 +36,23 @@ export function initSmoothScrolling({window: win = window, document: doc = docum
   }
 
   function wheel(event) {
-    if (event.defaultPrevented || !event.cancelable || nativeMotion.matches || event.ctrlKey || event.metaKey || event.shiftKey || doc.querySelector('dialog[open]') || nestedRegion(event.target)) {
+    if (event.defaultPrevented || !event.cancelable || nativeMotion.matches || event.ctrlKey || event.metaKey || event.shiftKey) {
       cancel();
       return;
     }
-    if (!event.deltaY || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+    if (!event.deltaY || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) { cancel(); return; }
+    const now = win.performance.now();
+    if (now - lastWheelAt > 200) wheelKind = 'unknown';
+    lastWheelAt = now;
+    const pixels = event.deltaMode === 0;
+    const notched = !pixels || (!event.deltaX && Number.isInteger(event.deltaY) &&
+      (Math.abs(event.deltaY) >= 60 || (Math.abs(event.wheelDeltaY || 0) >= 120 && event.wheelDeltaY % 120 === 0)));
+    if (!notched) wheelKind = 'native';
+    else if (wheelKind === 'unknown') wheelKind = 'mouse';
+    // Once a precision gesture is identified, its faster momentum events stay
+    // native too. Do this before any layout/style reads for nested containers.
+    if (wheelKind === 'native') { cancel(); return; }
+    if (doc.querySelector('dialog[open]') || nestedRegion(event.target)) { cancel(); return; }
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? win.innerHeight : 1;
     const delta = event.deltaY * unit * 0.76;
     const current = win.scrollY;

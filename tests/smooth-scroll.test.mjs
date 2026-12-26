@@ -94,12 +94,29 @@ test('page bounds and line/page wheel units are respected', () => {
   assert.equal(s.media.handlers.size, 0);
 });
 
-test('Mac momentum stays native without blocking wheel input or scheduling a second animation', () => {
-  for (const platform of ['MacIntel', 'MacPPC', 'iPad']) {
+test('precision gestures stay native when their momentum becomes larger', () => {
+  for (const platform of ['MacIntel', 'Win32']) {
     const s = surface({platform});
     for (const deltaY of [1.25, 18.5, 80, 120, -34]) assert.equal(s.wheel({deltaY}).prevented, false);
     assert.equal(s.frames.size, 0);
-    assert.equal(s.win.handlers.has('wheel'), false);
     s.dispose();
   }
+});
+
+test('Mac mouse notches still ease rather than jumping in discrete steps', () => {
+  const s = surface({platform:'MacIntel'});
+  assert.equal(s.wheel({deltaY:3,wheelDeltaY:-120}).prevented, true);
+  s.advance(80);
+  assert(Math.abs(s.win.scrollY-402.28)<.01);
+  assert.equal(s.frames.size,0);
+});
+
+test('a new mouse gesture is detected after a precision gesture ends', () => {
+  const s = surface();
+  assert.equal(s.wheel({deltaY:2.5}).prevented,false);
+  assert.equal(s.wheel({deltaY:120}).prevented,false);
+  s.advance(20);
+  assert.equal(s.wheel({deltaY:120}).prevented,true);
+  s.advance(80);
+  assert.equal(s.frames.size,0);
 });

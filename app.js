@@ -2597,7 +2597,7 @@ function initMoments(root) {
       part.element.style.setProperty('--thread-progress',part.progress);
     }
   }
-  function queueThread(){if(!threadFrame)threadFrame=requestAnimationFrame(updateThread);}
+  function queueThread(){if(!root.hidden&&thread&&!threadFrame)threadFrame=requestAnimationFrame(updateThread);}
   function cancelMotion() {
     cancelAnimationFrame(frame);
     animations.forEach(animation=>animation.cancel());animations=[];
@@ -2739,17 +2739,15 @@ return {momentsData, momentGalleryImages, layoutMomentGallery, momentThreadSegme
 
 // smooth-scroll.js
 __modules["smooth-scroll.js"] = (() => {
-/* A short, bounded easing tail for desktop wheel/trackpad input.
-   Native touch, horizontal gestures and nested scroll regions keep control. */
+/* Ease discrete mouse notches only. Precision trackpads keep their native
+   momentum for the entire gesture, regardless of operating system. */
 function initSmoothScrolling({window: win = window, document: doc = document} = {}) {
-  // macOS already supplies momentum for trackpads and Magic Mouse. Intercepting
-  // wheel input here moves scrolling onto the main thread and eases it twice.
-  if (/Mac|iPad|iPhone|iPod/i.test(win.navigator?.platform || '')) return () => {};
   const nativeMotion = win.matchMedia('(prefers-reduced-motion: reduce), (hover: none), (pointer: coarse)');
   let frame = 0;
   let target = win.scrollY;
   let lastWritten = win.scrollY;
   let previousTime = 0;
+  let wheelKind = 'unknown', lastWheelAt = -Infinity;
   const maximum = () => Math.max(0, doc.documentElement.scrollHeight - win.innerHeight);
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
@@ -2779,11 +2777,23 @@ function initSmoothScrolling({window: win = window, document: doc = document} = 
   }
 
   function wheel(event) {
-    if (event.defaultPrevented || !event.cancelable || nativeMotion.matches || event.ctrlKey || event.metaKey || event.shiftKey || doc.querySelector('dialog[open]') || nestedRegion(event.target)) {
+    if (event.defaultPrevented || !event.cancelable || nativeMotion.matches || event.ctrlKey || event.metaKey || event.shiftKey) {
       cancel();
       return;
     }
-    if (!event.deltaY || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+    if (!event.deltaY || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) { cancel(); return; }
+    const now = win.performance.now();
+    if (now - lastWheelAt > 200) wheelKind = 'unknown';
+    lastWheelAt = now;
+    const pixels = event.deltaMode === 0;
+    const notched = !pixels || (!event.deltaX && Number.isInteger(event.deltaY) &&
+      (Math.abs(event.deltaY) >= 60 || (Math.abs(event.wheelDeltaY || 0) >= 120 && event.wheelDeltaY % 120 === 0)));
+    if (!notched) wheelKind = 'native';
+    else if (wheelKind === 'unknown') wheelKind = 'mouse';
+    // Once a precision gesture is identified, its faster momentum events stay
+    // native too. Do this before any layout/style reads for nested containers.
+    if (wheelKind === 'native') { cancel(); return; }
+    if (doc.querySelector('dialog[open]') || nestedRegion(event.target)) { cancel(); return; }
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? win.innerHeight : 1;
     const delta = event.deltaY * unit * 0.76;
     const current = win.scrollY;
@@ -2846,9 +2856,17 @@ function initHomeReveals(home, contact, {window: win = window} = {}) {
   collect(home, '.profile-photo-link', 60);
   collect(home, '.profile-content', 140);
   collect(home, '.home-catalogue-heading');
-  collect(home, '#home-all-projects-grid', 100);
   collect(contact, '.contact-heading');
   collect(contact, '.contact-form', 100);
+  const catalogueCards = new Set();
+  const refreshCatalogue = () => {
+    catalogueCards.forEach(element => targets.delete(element));
+    catalogueCards.clear();
+    home.querySelectorAll('#home-all-projects-grid > .home-project-entry').forEach((element, index) => {
+      catalogueCards.add(element);
+      targets.set(element, (index % 2) * 40);
+    });
+  };
   let active = false;
   const animations = new Set();
   const show = element => element.removeAttribute('data-home-reveal');
@@ -2867,10 +2885,13 @@ function initHomeReveals(home, contact, {window: win = window} = {}) {
       observer.unobserve(element);
       show(element);
       try {
-        const animation = element.animate([
+        const card = catalogueCards.has(element);
+        // Fade individual cards rather than translating the entire long image grid.
+        const frames = card ? [{opacity:0}, {opacity:1}] : [
           {opacity: 0, transform: 'translateY(24px)'},
           {opacity: 1, transform: 'translateY(0)'},
-        ], {duration: 1100, delay: win.innerWidth > 800 ? targets.get(element) : 0,
+        ];
+        const animation = element.animate(frames, {duration: card ? 600 : 1100, delay: win.innerWidth > 800 ? targets.get(element) : 0,
           easing: 'cubic-bezier(.22, .61, .36, 1)', fill: 'backwards'});
         animations.add(animation);
         animation.finished.then(() => animations.delete(animation), () => animations.delete(animation));
@@ -2882,6 +2903,7 @@ function initHomeReveals(home, contact, {window: win = window} = {}) {
     active = next;
     clear();
     if (!active || motion.matches) return;
+    refreshCatalogue();
     targets.forEach((_, element) => {
       // Deep links and restored positions should show the content already in view.
       if (element.getBoundingClientRect().top < win.innerHeight - 48) return;
