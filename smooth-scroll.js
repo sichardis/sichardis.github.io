@@ -1,5 +1,5 @@
-/* Ease discrete mouse notches only. Precision trackpads keep their native
-   momentum for the entire gesture, regardless of operating system. */
+/* A short easing tail for precision input, with a longer tail for mouse notches.
+   One frame loop, cached page bounds, and native control inside scrollable UI. */
 export function initSmoothScrolling({window: win = window, document: doc = document} = {}) {
   const nativeMotion = win.matchMedia('(prefers-reduced-motion: reduce), (hover: none), (pointer: coarse)');
   let frame = 0;
@@ -7,8 +7,11 @@ export function initSmoothScrolling({window: win = window, document: doc = docum
   let lastWritten = win.scrollY;
   let previousTime = 0;
   let wheelKind = 'unknown', lastWheelAt = -Infinity;
+  let pageMaximum = 0, regionTarget = null, regionBlocked = false;
   const maximum = () => Math.max(0, doc.documentElement.scrollHeight - win.innerHeight);
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const measure = () => { pageMaximum = maximum(); };
+  measure();
 
   function cancel() {
     if (frame) win.cancelAnimationFrame(frame);
@@ -25,12 +28,12 @@ export function initSmoothScrolling({window: win = window, document: doc = docum
   }
 
   function tick(time) {
-    target = clamp(target, 0, maximum());
+    target = clamp(target, 0, pageMaximum);
     const elapsed = clamp(time - previousTime, 1, 32);
     previousTime = time;
     const distance = target - win.scrollY;
     const settled = Math.abs(distance) < 0.6;
-    lastWritten = settled ? target : win.scrollY + distance * (1 - Math.exp(-elapsed / 120));
+    lastWritten = settled ? target : win.scrollY + distance * (1 - Math.exp(-elapsed / (wheelKind === 'precision' ? 60 : 120)));
     win.scrollTo({top: lastWritten, behavior: 'instant'});
     frame = settled ? 0 : win.requestAnimationFrame(tick);
   }
@@ -42,24 +45,30 @@ export function initSmoothScrolling({window: win = window, document: doc = docum
     }
     if (!event.deltaY || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) { cancel(); return; }
     const now = win.performance.now();
-    if (now - lastWheelAt > 200) wheelKind = 'unknown';
+    const newGesture = now - lastWheelAt > 200;
+    if (newGesture) wheelKind = 'unknown';
     lastWheelAt = now;
     const pixels = event.deltaMode === 0;
     const notched = !pixels || (!event.deltaX && Number.isInteger(event.deltaY) &&
       (Math.abs(event.deltaY) >= 60 || (Math.abs(event.wheelDeltaY || 0) >= 120 && event.wheelDeltaY % 120 === 0)));
-    if (!notched) wheelKind = 'native';
+    if (!notched) wheelKind = 'precision';
     else if (wheelKind === 'unknown') wheelKind = 'mouse';
-    // Once a precision gesture is identified, its faster momentum events stay
-    // native too. Do this before any layout/style reads for nested containers.
-    if (wheelKind === 'native') { cancel(); return; }
-    if (doc.querySelector('dialog[open]') || nestedRegion(event.target)) { cancel(); return; }
+    // Keep one input profile through its momentum phase. Cache ancestor checks
+    // and page bounds rather than forcing layout on every animation frame.
+    if (doc.querySelector('dialog[open]')) { cancel(); return; }
+    if (newGesture || regionTarget !== event.target) {
+      regionTarget = event.target;
+      regionBlocked = nestedRegion(event.target);
+    }
+    if (regionBlocked) { cancel(); return; }
+    if (newGesture || !frame) measure();
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? win.innerHeight : 1;
-    const delta = event.deltaY * unit * 0.76;
+    const delta = event.deltaY * unit * (wheelKind === 'precision' ? 1 : 0.76);
     const current = win.scrollY;
     // Change direction immediately; do not spend time finishing the old target.
     if (!frame || Math.sign(delta) !== Math.sign(target - current)) target = current;
-    const lead = Math.min(600, Math.max(240, win.innerHeight * 0.6));
-    const next = clamp(clamp(target + delta, current - lead, current + lead), 0, maximum());
+    const lead = wheelKind === 'precision' ? Math.min(180, Math.max(96, win.innerHeight * 0.18)) : Math.min(600, Math.max(240, win.innerHeight * 0.6));
+    const next = clamp(clamp(target + delta, current - lead, current + lead), 0, pageMaximum);
     if (next === current && !frame) return;
     event.preventDefault();
     target = next;
@@ -75,6 +84,9 @@ export function initSmoothScrolling({window: win = window, document: doc = docum
   function key(event) {
     if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Escape'].includes(event.key)) cancel();
   }
+  function resize() { measure(); regionTarget = null; cancel(); }
+  const boundsObserver = win.ResizeObserver ? new win.ResizeObserver(measure) : null;
+  boundsObserver?.observe(doc.body);
   const listeners = [
     [win, 'wheel', wheel, {passive: false}],
     [win, 'scroll', externalScroll, {passive: true}],
@@ -82,7 +94,7 @@ export function initSmoothScrolling({window: win = window, document: doc = docum
     [win, 'touchstart', cancel, {passive: true}],
     [win, 'keydown', key],
     [win, 'hashchange', cancel],
-    [win, 'resize', cancel],
+    [win, 'resize', resize],
     [win, 'blur', cancel],
     [doc, 'visibilitychange', cancel],
     [nativeMotion, 'change', cancel],
@@ -90,6 +102,7 @@ export function initSmoothScrolling({window: win = window, document: doc = docum
   listeners.forEach(([host, type, callback, options]) => host.addEventListener(type, callback, options));
   return () => {
     cancel();
+    boundsObserver?.disconnect();
     listeners.forEach(([host, type, callback, options]) => host.removeEventListener(type, callback, options));
   };
 }
