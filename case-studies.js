@@ -1016,10 +1016,6 @@ export const caseStudies = {
       {
         "src": "./assets/optimized/chak-team-2.webp",
         "alt": "현장 캠페인에 쓸 꽃과 안내물을 준비하는 착! 팀"
-      },
-      {
-        "src": "./assets/optimized/chak-team-3.webp",
-        "alt": "참여자들이 작은 배려와 감정 스티커를 남긴 착! 게시판"
       }
     ]
   },
