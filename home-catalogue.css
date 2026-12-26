@@ -1,4 +1,4 @@
-/* Home project sections use two columns; the separate catalogue keeps its own sizing. */
+/* Home and full project catalogues share an unboxed two-column presentation. */
 .home-catalogue{padding-block:52px 80px;}
   .home-catalogue .home-catalogue-intro{margin-bottom:44px;}
   .home-catalogue .home-catalogue-intro h1{font-size:clamp(24px,2vw,36px);line-height:1.5;font-weight:500;letter-spacing:-.035em;}
@@ -32,24 +32,19 @@
   @media(max-width:800px){.home-catalogue .home-featured-grid,.home-catalogue .home-all-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-catalogue .home-featured-grid .home-project-entry:last-child{grid-column:auto}}
   @media(max-width:680px){.home-catalogue{padding-top:32px}.home-catalogue .home-catalogue-intro{margin-bottom:32px}.home-catalogue .home-featured-grid{grid-template-columns:1fr;gap:36px}.home-catalogue .home-featured-grid .home-entry-text{padding-top:18px}.home-catalogue .home-all-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 18px}.home-catalogue .home-all-projects{margin-top:60px}.home-catalogue .home-catalogue-heading{align-items:flex-start}.home-catalogue .home-catalogue-heading>p{display:none}.home-catalogue .home-all-grid h3{font-size:16px}.home-catalogue .home-all-grid .home-entry-description{font-size:13px}.home-catalogue .home-all-grid .home-entry-kicker{font-size:12px}}
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
-  .home-catalogue .home-project-entry>a:hover .home-entry-image img{transform:scale(1.3);}
+  .home-catalogue .home-project-entry>a:hover .home-entry-image img{transform:scale(1.15);}
 }
 @media (prefers-reduced-motion:no-preference) {
-  .home-catalogue .home-project-entry>a:focus-visible .home-entry-image img{transform:scale(1.3);}
+  .home-catalogue .home-project-entry>a:focus-visible .home-entry-image img{transform:scale(1.15);}
 }
 
 /* Full project catalogue shares the approved home entries and responsive sizing. */
 .home-catalogue.home-catalogue--list{padding-block:0;}
-.home-catalogue--list #work-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:44px 28px;align-items:start;margin:0;}
-@media(max-width:1100px){.home-catalogue--list #work-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
-@media(max-width:800px){.home-catalogue--list #work-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
-@media(max-width:680px){.home-catalogue--list #work-grid{gap:28px 18px;}}
-
-/* Match the home catalogue to its featured project presentation. */
-.home-catalogue #home-all-projects-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:52px 32px;}
-.home-catalogue #home-all-projects-grid .home-entry-text{padding-top:24px;}
-.home-catalogue #home-all-projects-grid .home-entry-kicker{font-size:14px;}
-.home-catalogue #home-all-projects-grid h3{font-size:23px;}
-.home-catalogue #home-all-projects-grid .home-entry-description{font-size:17px;line-height:1.65;margin-top:8px;}
-@media(max-width:1100px){.home-catalogue #home-all-projects-grid h3{font-size:20px;}.home-catalogue #home-all-projects-grid .home-entry-description{font-size:15px;}}
-@media(max-width:680px){.home-catalogue #home-all-projects-grid{grid-template-columns:1fr;gap:36px;}.home-catalogue #home-all-projects-grid .home-entry-text{padding-top:18px;}}
+/* Match both all-project grids to the featured project presentation. */
+.home-catalogue :is(#home-all-projects-grid,#work-grid){grid-template-columns:repeat(2,minmax(0,1fr));gap:52px 32px;}
+.home-catalogue :is(#home-all-projects-grid,#work-grid) .home-entry-text{padding-top:24px;}
+.home-catalogue :is(#home-all-projects-grid,#work-grid) .home-entry-kicker{font-size:14px;}
+.home-catalogue :is(#home-all-projects-grid,#work-grid) h3{font-size:23px;}
+.home-catalogue :is(#home-all-projects-grid,#work-grid) .home-entry-description{font-size:17px;line-height:1.65;margin-top:8px;}
+@media(max-width:1100px){.home-catalogue :is(#home-all-projects-grid,#work-grid) h3{font-size:20px;}.home-catalogue :is(#home-all-projects-grid,#work-grid) .home-entry-description{font-size:15px;}}
+@media(max-width:680px){.home-catalogue :is(#home-all-projects-grid,#work-grid){grid-template-columns:1fr;gap:36px;}.home-catalogue :is(#home-all-projects-grid,#work-grid) .home-entry-text{padding-top:18px;}}
