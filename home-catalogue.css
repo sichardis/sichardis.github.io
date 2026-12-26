@@ -30,11 +30,14 @@
   @media(max-width:1100px){.home-catalogue .home-all-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.home-catalogue .home-catalogue-heading>p{font-size:14px}.home-catalogue .home-project-entry h3{font-size:20px}.home-catalogue .home-entry-description{font-size:15px}}
   @media(max-width:800px){.home-catalogue .home-featured-grid,.home-catalogue .home-all-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-catalogue .home-featured-grid .home-project-entry:last-child{grid-column:auto}}
   @media(max-width:680px){.home-catalogue{padding-top:32px}.home-catalogue .home-catalogue-intro{margin-bottom:32px}.home-catalogue .home-featured-grid{grid-template-columns:1fr}.home-catalogue .home-all-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 18px}.home-catalogue .home-all-projects{margin-top:60px}.home-catalogue .home-catalogue-heading{align-items:flex-start}.home-catalogue .home-catalogue-heading>p{display:none}.home-catalogue .home-all-grid h3{font-size:16px}.home-catalogue .home-all-grid .home-entry-description{font-size:13px}.home-catalogue .home-all-grid .home-entry-kicker{font-size:12px}}
+.home-catalogue .home-all-grid .home-project-entry{position:relative;z-index:0;}
+.home-catalogue .home-all-grid .home-entry-image{transform-origin:center bottom;}
+.home-catalogue .home-all-grid .home-project-entry:is(:hover,:focus-within){z-index:2;}
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
-  .home-catalogue .home-all-grid .home-project-entry>a:hover .home-entry-image{transform:scale(1.06);}
+  .home-catalogue .home-all-grid .home-project-entry>a:hover .home-entry-image{transform:scale(1.3);}
 }
 @media (prefers-reduced-motion:no-preference) {
-  .home-catalogue .home-all-grid .home-project-entry>a:focus-visible .home-entry-image{transform:scale(1.06);}
+  .home-catalogue .home-all-grid .home-project-entry>a:focus-visible .home-entry-image{transform:scale(1.3);}
 }
 
 /* Full project catalogue shares the approved home entries and responsive sizing. */
@@ -43,3 +46,5 @@
 @media(max-width:1100px){.home-catalogue--list #work-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
 @media(max-width:800px){.home-catalogue--list #work-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:680px){.home-catalogue--list #work-grid{gap:28px 18px;}}
+
+@media(max-width:680px){.home-catalogue .home-all-grid .home-entry-image{transform-origin:left bottom;}.home-catalogue .home-all-grid .home-project-entry:nth-child(even) .home-entry-image{transform-origin:right bottom;}}
