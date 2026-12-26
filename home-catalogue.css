@@ -36,3 +36,10 @@
 @media (prefers-reduced-motion:no-preference) {
   .home-catalogue .home-all-grid .home-project-entry>a:focus-visible .home-entry-image{transform:scale(1.06);}
 }
+
+/* Full project catalogue shares the approved home entries and responsive sizing. */
+.home-catalogue.home-catalogue--list{padding-block:0;}
+.home-catalogue--list #work-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:44px 28px;align-items:start;margin:0;}
+@media(max-width:1100px){.home-catalogue--list #work-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(max-width:800px){.home-catalogue--list #work-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:680px){.home-catalogue--list #work-grid{gap:28px 18px;}}

@@ -75,7 +75,7 @@ export function initPageReveals(about, projects, contact, options) {
     return targets;
   }, options);
   const catalog = createPageReveal([projects], () => new Map(
-    [...(projects?.querySelectorAll('#work-grid > .project-card') || [])].map((element, i) => [element, (i % 3) * 120])
+    [...(projects?.querySelectorAll('#work-grid > .project-card') || [])].map((element, i) => [element, (i % ((options?.window || window).innerWidth > 1100 ? 4 : 3)) * 120])
   ), options);
   return {
     setRoute(page) { profile.setActive(page === 'about'); catalog.setActive(page === 'projects'); },

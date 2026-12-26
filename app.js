@@ -2985,7 +2985,7 @@ function initPageReveals(about, projects, contact, options) {
     return targets;
   }, options);
   const catalog = createPageReveal([projects], () => new Map(
-    [...(projects?.querySelectorAll('#work-grid > .project-card') || [])].map((element, i) => [element, (i % 3) * 120])
+    [...(projects?.querySelectorAll('#work-grid > .project-card') || [])].map((element, i) => [element, (i % ((options?.window || window).innerWidth > 1100 ? 4 : 3)) * 120])
   ), options);
   return {
     setRoute(page) { profile.setActive(page === 'about'); catalog.setActive(page === 'projects'); },
@@ -3281,15 +3281,16 @@ function homeProjectDetails(project, {caseStudies = {}, summaries = {}} = {}) {
   };
 }
 
-function homeProjectEntry(project, context, {featured = false, index = 0} = {}) {
+function homeProjectEntry(project, context, {featured = false, index = 0, catalogue = false, priority = 'auto', filterOrder} = {}) {
   const {escape, projectUrl} = context;
   const {title, description, kicker} = homeProjectDetails(project, context);
   const loading = featured ? 'eager' : 'lazy';
   const image = project.coverThumb || project.cover;
   const hover = project.coverHover ? `<img class="home-entry-hover" src="${escape(project.coverHover)}" alt="" aria-hidden="true" width="1920" height="1080" loading="${loading}" decoding="async">` : '';
-  return `<article class="home-project-entry"${featured ? ` id="case-${escape(project.id)}"` : ''}>
+  const animationStyle = Number.isInteger(filterOrder) ? ` style="--filter-delay:${24 + filterOrder * 28}ms"` : '';
+  return `<article class="home-project-entry${catalogue ? ' project-card' : ''}"${animationStyle}${featured ? ` id="case-${escape(project.id)}"` : ''}>
     <a href="${projectUrl(project.id)}">
-      <div class="home-entry-image"><img src="${escape(image)}" alt="${escape(project.title)} 프로젝트 표지" width="1920" height="1080" loading="${loading}" decoding="async" fetchpriority="${featured && index === 0 ? 'high' : 'auto'}">${hover}</div>
+      <div class="home-entry-image"><img src="${escape(image)}" alt="${escape(project.title)} 프로젝트 표지" width="1920" height="1080" loading="${loading}" decoding="async" fetchpriority="${featured && index === 0 ? 'high' : priority}">${hover}</div>
       <div class="home-entry-text"><p class="home-entry-kicker">${escape(kicker)}</p><h3${featured ? ` id="case-title-${escape(project.id)}" tabindex="-1"` : ''}>${escape(title)}</h3><p class="home-entry-description">${escape(description)}</p></div>
     </a>
   </article>`;
@@ -3331,7 +3332,7 @@ __modules["script.js"] = (() => {
 const { projects: sourceProjects, featuredIds } = __modules["data.js"];
 const { bridgeMarkup, steps: bridgeSteps } = __modules["bridge.js"];
 const { caseStudies } = __modules["case-studies.js"];
-const { caseStudyMarkup, caseProcessMarkup, awardMarkup, nextProjectId, pdfPreviewMarkup, nextProjectPreviewMarkup } = __modules["case-study.js"];
+const { caseStudyMarkup, caseProcessMarkup, nextProjectId, pdfPreviewMarkup, nextProjectPreviewMarkup } = __modules["case-study.js"];
 const { chakDetailMarkup, initChakDetails } = __modules["chak-detail.js"];
 const { contactConfig } = __modules["contact-config.js"];
 const { initContactForm } = __modules["contact.js"];
@@ -3345,7 +3346,7 @@ const { initPageReveals } = __modules["page-reveal.js"];
 const { initDocumentMenus } = __modules["document-menus.js"];
 const { initProfileRecords } = __modules["profile-records.js"];
 const { identityGradientVisibility } = __modules["identity-scroll.js"];
-const { initHomeCatalogue } = __modules["home-catalogue.js"];
+const { initHomeCatalogue, homeProjectEntry } = __modules["home-catalogue.js"];
 initSmoothScrolling();
 
 const pdfProjectNames = {
@@ -3403,54 +3404,6 @@ const summaries = {
   'portfolio-storyboard': '프로젝트 탐색·문서 열람·사진 경험의 화면 설계',
 };
 
-function card(project, {featured = false, priority = 'auto', filterOrder} = {}) {
-  const study = caseStudies[project.id] || {};
-  const description = escape(study.cardSummary || summaries[project.id] || project.subtitle);
-  const hoverImage = project.coverHover
-    ? `<img class="project-image-hover" src="${escape(project.coverHover)}" alt="" aria-hidden="true" width="1200" height="675" loading="lazy" decoding="async">`
-    : '';
-  const image = project.cover
-    ? `<img src="${escape(project.coverThumb || project.cover)}" alt="${escape(project.title)} 프로젝트 표지" width="768" height="432" loading="lazy" decoding="async" fetchpriority="${priority}">`
-    : `<span class="project-cover-type">${escape(project.word || project.title)}</span>`;
-  let title = project.documentType === 'storyboard' ? project.title : project.id === 'chak' ? '착! (Chak!)' : project.id === 'lotte' ? '[롯데시네마] 탐색 및 예매 기능 개선 제안서' : project.title;
-  if (!featured) title = ({bluedog:'블루독 (Blue Dog)',korail:'[코레일톡] 예약 승차권 조회 UX 개선 보고서',rocketfresh:'[쿠팡 로켓프레시] 메인페이지 UX 리뉴얼 제안서',kaywon:'[계원예술대학교] 메인페이지 UX 리뉴얼 제안서'})[project.id] || title;
-  const documentLabel = filters.find(([id]) => id === project.documentType)?.[1] || '';
-  const sourceId = project.id.replace('-storyboard', '');
-  const period = {
-    chak: '2026.09–12',
-    bridge: '2026.03–06',
-    bluedog: '2026.03–06',
-    korail: '2026.03–06',
-    lotte: '2026.09–12',
-    rocketfresh: '2025.09–12',
-    kaywon: '2026.09–12',
-  }[sourceId] || project.year || '';
-  const date = project.documentType === 'storyboard' ? study.period || period : period;
-  const animationStyle = Number.isInteger(filterOrder) ? ` style="--filter-delay:${24 + filterOrder * 28}ms"` : '';
-    const methods = project.documentType === 'storyboard'
-      ? study.cardTags || ['화면설계', '이용 흐름']
-      : ({chak:['서비스 기획', 'MVP 검증'], bridge:['사용자 조사', '정보 구조'],
-          korail:['사용성 테스트', '아이트래킹'], bluedog:['현장 조사', '서비스 기획'],
-          rocketfresh:['UX 리뉴얼', '화면 제안'], kaywon:['UX 리뉴얼', '정보 구조']})[project.id] || [];
-    const tags = [featuredIds.includes(project.id) ? '대표' : '', documentLabel, ...methods].filter(Boolean);
-    const team = study.team || (project.id === 'bridge' ? '3인' : '');
-    const introduction = study.lead || project.lead;
-    const icon = kind => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${kind === 'calendar'
-      ? '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18"/>'
-      : '<circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-17a3 3 0 0 1 0 6m3 11v-3a6 6 0 0 0-2-4"/>'}</svg>`;
-    const cardTag = project.cardOnly ? 'div' : 'a';
-    return `<article class="project-card project-card--panel"${animationStyle}><${cardTag} class="project-card-link"${project.cardOnly ? '' : ` href="${projectUrl(project.id)}"`}>
-      <div class="project-image${hoverImage ? ' project-image--swap' : ''}">${image}${hoverImage}</div>
-      <div class="project-card-body">
-        <div class="project-card-tags">${tags.map(tag => `<span>${escape(tag)}</span>`).join('')}</div>
-        <h3>${escape(title)}</h3>
-        <p class="project-card-description">${description}</p>
-        <p class="project-card-introduction">${escape(introduction)}</p>
-        ${project.award ? `<div class="project-card-awards">${awardMarkup(project.award, escape, 'project-card-award')}</div>` : ''}
-        <div class="project-card-meta">${project.cardOnly ? '<span>자료 준비 중</span>' : ''}${date ? `<span>${icon('calendar')}<span>${escape(date)}</span></span>` : ''}${team ? `<span>${icon('team')}<span>${escape(team)}</span></span>` : ''}</div>
-      </div>
-    </${cardTag}></article>`;
-}
 
 function renderProjects({animate = false, focusFilter = false} = {}) {
   clearTimeout(filterUpdateTimer);
@@ -3458,7 +3411,7 @@ function renderProjects({animate = false, focusFilter = false} = {}) {
   $('[data-page="projects"] .filters').innerHTML = filters.map(([id,label])=>`<button type="button" data-filter="${id}" aria-pressed="${id===activeFilter}">${label} ${projects.filter(p=>id==='all'||(id==='featured'?featuredIds.includes(p.id):p.documentType===id)).length}</button>`).join('');
   const workGrid = $('#work-grid');
   workGrid.classList.remove('is-filtering', 'is-filter-prepared', 'is-filter-entering');
-  workGrid.innerHTML = visible.map((project, index) => card(project, {priority: index === 0 ? 'high' : 'auto', filterOrder: index})).join('');
+  workGrid.innerHTML = visible.map((project, index) => homeProjectEntry(project, {caseStudies, summaries, escape, projectUrl}, {catalogue:true, priority: index === 0 ? 'high' : 'auto', filterOrder: index})).join('');
   pageReveals.refreshProjects();
   if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     workGrid.classList.add('is-filter-prepared');
