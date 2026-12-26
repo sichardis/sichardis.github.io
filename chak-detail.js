@@ -21,7 +21,7 @@ export function chakDetailMarkup(project, hero, escape) {
     ['함께하는 사람의 반응','공감 참여가 일부에게 집중됐습니다.','그룹 스티커판 · 채팅'],
     ['기록을 이어갈 동기','기록한 뒤 얻는 점이 불분명하다는 의견이 있었습니다.','쌓이는 스티커 · 리포트 공유 카드'],
   ];
-  const facts = `<dl class="chak-facts">${[['기간','2026.09–12'],['팀 구성',project.team],['역할',project.role]].map(([key,value])=>`<div><dt>${key}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;
+  const facts = `<dl class="chak-facts">${[['기간','2026.09–12'],['프로젝트',project.title],['역할',project.role],['팀 구성',project.team]].map(([key,value])=>`<div><dt>${key}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;
   const overview = typeof hero === 'function' ? hero(facts) : `${hero}${facts}`;
   return `<div class="chak-case-story chak-editorial">
     <header class="bridge-hero chak-editorial-hero">${overview}</header>

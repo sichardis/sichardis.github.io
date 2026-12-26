@@ -3,28 +3,10 @@
 .home-editorial {
   --home-rule: #e8e6e3;
 }
-body:has(.home-editorial:not([hidden])) {
-  --home-top-gradient: linear-gradient(135deg, rgba(255, 236, 216, calc(.8 * var(--identity-gradient-visibility, 1))), #fff 35%);
-  --home-top-gradient-height: max(clamp(900px, 125svh, 1800px), 60vw);
-  background: var(--home-top-gradient) top center / 100% var(--home-top-gradient-height) no-repeat #fff;
-  background-attachment: fixed;
-}
-body:has(.home-editorial:not([hidden])) > .site-header::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: var(--home-top-gradient) top center / 100% var(--home-top-gradient-height) no-repeat #fff;
-  opacity: 0;
-  transition: opacity 280ms ease;
-}
-body:has(.home-editorial:not([hidden])) > .site-header.is-over-identity::before {
-  opacity: 1;
-}
-body:has(.home-editorial:not([hidden])) > #content {
-  background: transparent;
-}
+/* The home canvas stays white, including the header and contact area. */
+body:has(.home-editorial:not([hidden])) { background:#fff; }
+body:has(.home-editorial:not([hidden])) > .site-header :is(.brand, nav a) { background-image:none; }
+body:has(.home-editorial:not([hidden])) .contact-form { background:#fff; }
 .home-editorial .identity-hero {
   display: block;
   min-height: 0;
