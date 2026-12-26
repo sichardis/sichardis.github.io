@@ -22,13 +22,13 @@ for (const id of Object.keys(pdfDocuments)) {
   test(`${id}: one overview and one lower download action`, () => {
     const p = project(id);
     const html = id === 'bridge' ? bridgeMarkup('hero', p, escape) : id === 'chak' ? chakDetailMarkup(p, 'hero', escape) : caseStudyMarkup(p, 'hero', escape);
-    assert.equal((html.match(id === 'chak' ? /class="chak-facts"/g : /class="summary-facts"/g) || []).length, 1);
+    assert.equal((html.match(/class="chak-facts"/g) || []).length, 1);
     assert.equal((html.match(/class="detail-download-row"/g) || []).length, 1);
     assert.equal((html.match(/class="process-card"/g) || []).length, 6);
     assert.equal((html.match(/>PDF 다운로드</g) || []).length, 1);
     assert.doesNotMatch(html, /data-pdf-file-view|data-pdf-view/);
     assert(html.includes(p.pdfFilename));
-    assert(html.includes(id === 'chak' ? '직접 담당' : '담당 역할'));
+    assert(html.includes(id === 'chak' ? '직접 담당' : '역할'));
     assert(html.includes('팀 구성'));
     assert(html.includes(id === 'chak' ? 'class="chak-role-grid"' : 'class="task-list"'));
   });
@@ -201,5 +201,25 @@ test('planning projects share the Chak narrative order and all section targets r
     let previous=-1;
     for(const target of nav){const position=html.indexOf(`id="${target}"`);assert(position>previous);previous=position;}
     assert(html.includes('실마리 찾기'));assert(html.includes('실 엮기'));assert(html.includes('매듭 짓기'));
+  }
+});
+
+
+test('all detail pages share a full-width hero above the index and body without duplicate facts', () => {
+  for (const id of Object.keys(pdfDocuments)) {
+    const p = project(id);
+    const hero = facts => `<div class="detail-heading">${escape(p.title)}</div>${facts}<img class="detail-cover" src="cover.webp">`;
+    const html = id === 'chak' ? chakDetailMarkup(p, hero, escape) : id === 'bridge' ? bridgeMarkup(hero, p, escape) : caseStudyMarkup(p, hero, escape);
+    const headerEnd = html.indexOf('</header>');
+    const bodyStart = html.indexOf('class="bridge-layout chak-editorial-body"');
+    assert(headerEnd > 0 && headerEnd < bodyStart, id);
+    assert(html.indexOf('class="chak-facts"') < html.indexOf('class="detail-cover"'), id);
+    assert(html.indexOf('<nav ') < html.indexOf('<article class="bridge-article">'), id);
+    assert.equal((html.match(/<h2>프로젝트 한눈에<\/h2>/g) || []).length, 1, id);
+    assert.doesNotMatch(html, /프로젝트 요약|class="summary-facts"/, id);
+    const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+    assert.equal(new Set(ids).size, ids.length, id);
+    for (const [,target] of html.matchAll(/data-section="([^"]+)"/g)) assert(ids.includes(target), `${id}: ${target}`);
+    for (const [,index] of html.matchAll(/data-process="(\d+)"/g)) assert((id === 'bridge' ? bridgeSteps : p.steps)[Number(index)], `${id}: ${index}`);
   }
 });

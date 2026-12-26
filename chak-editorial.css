@@ -1,4 +1,4 @@
-/* Chak only: a full-width introduction followed by a quiet, sticky reading rail. */
+/* Shared project detail layout: a full-width introduction followed by a quiet, sticky reading rail. */
 .project-detail:has(.chak-editorial){max-width:1180px;}
 .project-detail .chak-editorial{--story-unit:1px;--detail-unit:1px;}
 .project-detail .chak-editorial-hero .detail-heading{max-width:none;}
@@ -85,3 +85,11 @@
  .project-detail .chak-editorial-hero .chak-facts>div:nth-child(odd){border-left:0;}
  .project-detail .chak-editorial-hero .chak-facts>div:nth-child(n+3){border-top:1px solid #eee;}
 }
+
+/* The introductory facts are shared; the body keeps only tasks and awards. */
+.project-detail .chak-editorial .detail-overview{padding:0;border:0;background:none;}
+.project-detail .chak-editorial .summary-award{border:0;padding:0;margin:0 0 20px;}
+.project-detail .chak-editorial .detail-task-block{margin-top:0;}
+.project-detail .chak-editorial .detail-task-block h3{margin-top:0;}
+.project-detail .chak-editorial .planning-evidence img{aspect-ratio:8/5;object-fit:contain;object-position:center;background:#fafafa;border-radius:8px;}
+.project-detail .chak-editorial .detail-cover.storyboard-cover{aspect-ratio:21/9;object-fit:cover;}

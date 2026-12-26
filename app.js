@@ -172,7 +172,7 @@ function nextProjectPreviewMarkup(project, definition, escape) {
 }
 
 const sectionLabels = [
-  ['summary', '요약'],
+  ['summary', '프로젝트 한눈에'],
   ['background', '배경·목표'],
   ['process', '과정'],
   ['contribution', '기여'],
@@ -180,7 +180,7 @@ const sectionLabels = [
   ['team-photos', teamPhotosLabel],
 ];
 
-const storyboardLabels = {summary:'문서 범위', background:'설계 기준', process:'화면 정의', contribution:'작성 내용', result:'문서 결과'};
+const storyboardLabels = {summary:'프로젝트 한눈에', background:'설계 기준', process:'화면 정의', contribution:'작성 내용', result:'문서 결과'};
 
 function detailIndexButtons(projectId, hasTeamPhotos = true, hasExperience = false, hasVideo = false) {
   const labels = (hasTeamPhotos ? sectionLabels : sectionLabels.slice(0, -1))
@@ -194,15 +194,36 @@ function awardMarkup(award, escape, className = 'summary-award') {
   return [award.title, ...(award.additionalTitles || [])].map(title => `<p class="${className}" aria-label="수상 내역"><span class="project-award-trophy" aria-hidden="true">🏆</span><span>${escape(title)}</span></p>`).join('');
 }
 
-function summaryMarkup(project, escape) {
+function summaryMarkup(project, escape, {includeFacts = true} = {}) {
   const role = project.documentType === 'storyboard' ? '화면설계' : project.role;
   const period = project.id === 'chak' ? '2026.09–12' : project.period || project.year;
   const facts = (project.documentType === 'storyboard' ? [['기간', period], ['담당 역할', role], ['팀 구성', project.team], ['문서 유형', project.documentLabel]] : [['기간', period], ['팀 구성',project.team], ['담당 역할',role]]).filter(([, value]) => value);
   const tasks = (project.tasks || '').split(/[,\n]+/).map(item => item.trim()).filter(Boolean);
-  return `<div class="detail-overview">
+  return `${includeFacts || project.award ? `<div class="detail-overview">
     ${awardMarkup(project.award, escape)}
-    <dl class="summary-facts">${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
-  </div>${tasks.length ? `<div class="detail-task-block"><h3>주요 수행 과업</h3><ul class="task-list">${tasks.map(task => `<li>${escape(task)}</li>`).join('')}</ul></div>` : ''}`;
+    ${includeFacts ? `<dl class="summary-facts">${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>` : ''}
+  </div>` : ''}${tasks.length ? `<div class="detail-task-block"><h3>주요 수행 과업</h3><ul class="task-list">${tasks.map(task => `<li>${escape(task)}</li>`).join('')}</ul></div>` : ''}`;
+}
+
+
+// Every detail uses the same full-width introduction and sticky reading rail.
+function detailFactsMarkup(project, escape) {
+  const facts = [['기간', project.id === 'chak' ? '2026.09–12' : project.period || project.year],
+    ['프로젝트', project.title], ['역할', project.documentType === 'storyboard' ? '화면설계' : project.role],
+    ['팀 구성', project.team]];
+  return `<dl class="chak-facts">${facts.map(([label,value]) => `<div><dt>${label}</dt><dd>${escape(value || '—')}</dd></div>`).join('')}</dl>`;
+}
+
+function detailEditorialMarkup(project, hero, navigation, article, escape, extraClass = '') {
+  const facts = detailFactsMarkup(project, escape);
+  const overview = typeof hero === 'function' ? hero(facts) : `${hero}${facts}`;
+  return `<div class="chak-case-story chak-editorial ${extraClass}">
+    <header class="bridge-hero chak-editorial-hero">${overview}</header>
+    <div class="bridge-layout chak-editorial-body">
+      <nav class="section-index" aria-label="${escape(project.title)} 상세 목차">${navigation}</nav>
+      <article class="bridge-article">${article}</article>
+    </div>
+  </div>`;
 }
 
 function pdfDownloadMarkup(project, escape) {
@@ -271,7 +292,7 @@ function processCardsMarkup(project, escape) {
 // The planning projects share Chak's narrative and spacing. Document pages keep their own reading order.
 function planningStoryMarkup(project, hero, escape) {
   const id = project.id;
-  const labels = [['summary','요약'],['background','실마리 찾기'],['approach','실 엮기'],['result','매듭 짓기'],['process','전체 과정']];
+  const labels = [['summary','프로젝트 한눈에'],['background','실마리 찾기'],['approach','실 엮기'],['result','매듭 짓기'],['process','전체 과정']];
   const headings = {
     bridge:['경험은 충분하지만, 경력을 표현하기 어렵습니다','대화에서 커리어 프로필까지 연결했습니다','경력을 전달하는 서비스 기획을 완성했습니다'],
     bluedog:['관심이 안전한 돌봄 참여로 이어지려면','참여 전 준비부터 활동 기록까지 설계했습니다','은퇴견과 시민을 연결하는 기획을 완성했습니다'],
@@ -302,16 +323,16 @@ function planningStoryMarkup(project, hero, escape) {
   const evidence = project.steps[Math.min(3, project.steps.length-1)];
   const source = evidence.imageSrc || `./assets/case-studies/${evidence.image}`;
   const resultText = project.results.map(text=>`<p>${escape(text)}</p>`).join('');
-  return `<div class="bridge-layout chak-case-story planning-story">
-    <nav class="section-index" aria-label="${escape(project.title)} 상세 목차">${labels.map(([key,label])=>`<button type="button" data-section="${id}-${key}">${label}</button>`).join('')}</nav>
-    <article class="bridge-article"><div class="bridge-hero">${hero}</div>
-      <section id="${id}-summary" class="bridge-section" tabindex="-1"><h2>프로젝트 요약</h2>${summaryMarkup(project,escape)}</section>
+  const navigation = labels.map(([key,label])=>`<button type="button" data-section="${id}-${key}">${label}</button>`).join('');
+  const article = `
+      <section id="${id}-summary" class="bridge-section" tabindex="-1"><h2>프로젝트 한눈에</h2>${summaryMarkup(project,escape,{includeFacts:false})}</section>
       <section id="${id}-background" class="bridge-section" tabindex="-1"><h2>${headings[0]}</h2><p class="chak-section-lead">${escape(project.goal)}</p><div class="chak-problems" style="--story-columns:${Math.min(project.background.length,3)}">${project.background.map((text,i)=>`<article>${symbol}<h3>${escape(backgroundLabels[i] || '기획 방향')}</h3><p>${escape(text)}</p></article>`).join('')}</div></section>
       <section id="${id}-approach" class="bridge-section" tabindex="-1"><h2>${headings[1]}</h2><div class="chak-touchpoints">${decisions.map(([title,text],i)=>`<article>${decisionSymbols[i]}<h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join('')}</div><button class="planning-evidence" type="button" data-process="3" aria-label="${escape(evidence.title)} 원본 PDF 자료 보기"><img src="${escape(source)}" alt="${escape(evidence.title)} 원본 PDF 페이지" width="1600" height="900" loading="lazy" decoding="async"></button><details class="chak-details"><summary>담당한 일 자세히 보기<span aria-hidden="true">+</span></summary><div class="chak-details-body"><ul>${project.contributions.map(text=>`<li>${escape(text)}</li>`).join('')}</ul></div></details></section>
       <section id="${id}-result" class="bridge-section planning-result" tabindex="-1"><h2>${headings[2]}</h2>${resultText}${project.resultNote ? `<details class="chak-details"><summary>평가 결과의 해석 기준<span aria-hidden="true">+</span></summary><div class="chak-details-body"><p>${escape(project.resultNote)}</p></div></details>` : ''}${projectVideoMarkup(project,escape)}${projectExperienceMarkup(project,escape)}</section>
       <section id="${id}-process" class="bridge-section chak-resources" tabindex="-1"><h2>전체 과정</h2><div class="process-grid">${processCardsMarkup(project,escape)}</div>${pdfDownloadMarkup(project,escape)}</section>
       ${!['bridge','korail'].includes(id) ? teamPhotosMarkup(id,project.teamPhotos,escape) : ''}
-    </article></div>`;
+  `;
+  return detailEditorialMarkup(project,hero,navigation,article,escape,'planning-story');
 }
 
 function caseStudyMarkup(project, hero, escape) {
@@ -328,13 +349,11 @@ function caseStudyMarkup(project, hero, escape) {
     <h2>${label('result')}</h2>${paragraphs(project.results)}${project.resultNote ? `<p class="result-context">${escape(project.resultNote)}</p>` : ''}
   </section>`;
 
-  return `<div class="bridge-layout">
-    <nav class="section-index" aria-label="${escape(project.title)} 상세 목차">${detailIndexButtons(project.id, hasTeamPhotos, Boolean(project.experience), Boolean(project.video))}</nav>
-    <article class="bridge-article">
-      <div class="bridge-hero">${hero}</div>
+  const navigation = detailIndexButtons(project.id, hasTeamPhotos, Boolean(project.experience), Boolean(project.video));
+  const article = `
       <section id="${sectionId('summary')}" class="bridge-section" tabindex="-1">
         <h2>${label('summary')}</h2>
-        ${summaryMarkup(project, escape)}
+        ${summaryMarkup(project, escape, {includeFacts:false})}
       </section>
       <section id="${sectionId('background')}" class="bridge-section case-copy" tabindex="-1">
         <h2>${label('background')}</h2><h3 class="bridge-goal">${escape(project.goal)}</h3>
@@ -351,8 +370,8 @@ function caseStudyMarkup(project, hero, escape) {
       ${projectVideoMarkup(project, escape)}
       ${projectExperienceMarkup(project, escape)}
       ${hasTeamPhotos ? teamPhotosMarkup(project.id, project.teamPhotos, escape) : ''}
-    </article>
-  </div>`;
+  `;
+  return detailEditorialMarkup(project,hero,navigation,article,escape);
 }
 
 function caseProcessMarkup(project, steps, index, escape) {
@@ -363,7 +382,7 @@ function caseProcessMarkup(project, steps, index, escape) {
     ${canZoom ? `<button class="process-zoom" type="button" data-process-zoom aria-label="${escape(step.title)} 원본 PDF 페이지 확대">${media}<span>자료 확대</span></button>` : media}`;
 }
 
-return {nextProjectId, pdfPreviewMarkup, nextProjectPreviewMarkup, detailIndexButtons, awardMarkup, summaryMarkup, pdfDownloadMarkup, teamPhotosMarkup, projectExperienceMarkup, projectVideoMarkup, processCardsMarkup, caseStudyMarkup, caseProcessMarkup};
+return {nextProjectId, pdfPreviewMarkup, nextProjectPreviewMarkup, detailIndexButtons, awardMarkup, summaryMarkup, detailFactsMarkup, detailEditorialMarkup, pdfDownloadMarkup, teamPhotosMarkup, projectExperienceMarkup, projectVideoMarkup, processCardsMarkup, caseStudyMarkup, caseProcessMarkup};
 })();
 
 // bridge.js
@@ -1985,10 +2004,10 @@ return {caseStudies};
 
 // chak-detail.js
 __modules["chak-detail.js"] = (() => {
-const { processCardsMarkup, pdfDownloadMarkup, teamPhotosMarkup } = __modules["case-study.js"];
+const { processCardsMarkup, pdfDownloadMarkup, teamPhotosMarkup, detailEditorialMarkup } = __modules["case-study.js"];
 // Focus the project story on service planning, campaign participation and observed MVP operations.
 function chakDetailMarkup(project, hero, escape) {
-  const nav = [['summary','요약'],['background','실마리 찾기'],['mvp','실 엮기'],['result','매듭 짓기'],['process','전체 과정']];
+  const nav = [['summary','프로젝트 한눈에'],['background','실마리 찾기'],['mvp','실 엮기'],['result','매듭 짓기'],['process','전체 과정']];
   const paths = {
     search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
     route:'<circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 5h8a4 4 0 0 1 0 8H9a4 4 0 0 0 0 8h8"/>',
@@ -2007,15 +2026,10 @@ function chakDetailMarkup(project, hero, escape) {
     ['함께하는 사람의 반응','공감 참여가 일부에게 집중됐습니다.','그룹 스티커판 · 채팅'],
     ['기록을 이어갈 동기','기록한 뒤 얻는 점이 불분명하다는 의견이 있었습니다.','쌓이는 스티커 · 리포트 공유 카드'],
   ];
-  const facts = `<dl class="chak-facts">${[['기간','2026.09–12'],['프로젝트',project.title],['역할',project.role],['팀 구성',project.team]].map(([key,value])=>`<div><dt>${key}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;
-  const overview = typeof hero === 'function' ? hero(facts) : `${hero}${facts}`;
-  return `<div class="chak-case-story chak-editorial">
-    <header class="bridge-hero chak-editorial-hero">${overview}</header>
-    <div class="bridge-layout chak-editorial-body">
-    <nav class="section-index" aria-label="착! 상세 목차">${nav.map(([id,label])=>`<button type="button" data-section="chak-${id}">${label}</button>`).join('')}</nav>
-    <article class="bridge-article">
+  const navigation = nav.map(([id,label])=>`<button type="button" data-section="chak-${id}">${label}</button>`).join('');
+  const article = `
       <section id="chak-summary" class="bridge-section" tabindex="-1">
-        <h2>프로젝트 요약</h2>
+        <h2>프로젝트 한눈에</h2>
         <div class="chak-role-grid"><div><h3>${icon('pen')}직접 담당</h3><p>서비스 기획 총괄 · 발표 PPT 제작</p></div><div><h3>${icon('people')}팀원과 공동 진행</h3><p>아이디어 제안 · 사용성 검증</p></div></div>
         <ul class="chak-awards">${awards.map(title=>`<li><span class="project-award-trophy" aria-hidden="true">🏆</span><span>${escape(title)}</span></li>`).join('')}</ul>
 
@@ -2051,9 +2065,8 @@ function chakDetailMarkup(project, hero, escape) {
         ${pdfDownloadMarkup(project,escape)}
       </section>
       ${teamPhotosMarkup(project.id,project.teamPhotos,escape)}
-    </article>
-    </div>
-  </div>`;
+  `;
+  return detailEditorialMarkup(project,hero,navigation,article,escape);
 }
 
 // Animate the native disclosure height; its summary keeps keyboard activation.
@@ -3424,7 +3437,7 @@ function renderDetail(id) {
     return '프로젝트를 찾을 수 없습니다';
   }
   if (id === 'bridge') {
-    $('#detail-content').innerHTML = bridgeMarkup(detailHero(project), project, escape);
+    $('#detail-content').innerHTML = bridgeMarkup(facts => detailHero(project, {beforeCover:facts}), project, escape);
     initChakDetails($('#detail-content'));
     return project.title;
   }
@@ -3433,7 +3446,7 @@ function renderDetail(id) {
     initChakDetails($('#detail-content'));
     return project.title;
   }
-  $('#detail-content').innerHTML = caseStudyMarkup(project, detailHero(project), escape);
+  $('#detail-content').innerHTML = caseStudyMarkup(project, facts => detailHero(project, {beforeCover:facts}), escape);
   initChakDetails($('#detail-content'));
   return project.title;
 }

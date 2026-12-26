@@ -1,8 +1,8 @@
-import { processCardsMarkup, pdfDownloadMarkup, teamPhotosMarkup } from './case-study.js';
+import { processCardsMarkup, pdfDownloadMarkup, teamPhotosMarkup, detailEditorialMarkup } from './case-study.js';
 
 // Focus the project story on service planning, campaign participation and observed MVP operations.
 export function chakDetailMarkup(project, hero, escape) {
-  const nav = [['summary','요약'],['background','실마리 찾기'],['mvp','실 엮기'],['result','매듭 짓기'],['process','전체 과정']];
+  const nav = [['summary','프로젝트 한눈에'],['background','실마리 찾기'],['mvp','실 엮기'],['result','매듭 짓기'],['process','전체 과정']];
   const paths = {
     search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
     route:'<circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 5h8a4 4 0 0 1 0 8H9a4 4 0 0 0 0 8h8"/>',
@@ -21,15 +21,10 @@ export function chakDetailMarkup(project, hero, escape) {
     ['함께하는 사람의 반응','공감 참여가 일부에게 집중됐습니다.','그룹 스티커판 · 채팅'],
     ['기록을 이어갈 동기','기록한 뒤 얻는 점이 불분명하다는 의견이 있었습니다.','쌓이는 스티커 · 리포트 공유 카드'],
   ];
-  const facts = `<dl class="chak-facts">${[['기간','2026.09–12'],['프로젝트',project.title],['역할',project.role],['팀 구성',project.team]].map(([key,value])=>`<div><dt>${key}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;
-  const overview = typeof hero === 'function' ? hero(facts) : `${hero}${facts}`;
-  return `<div class="chak-case-story chak-editorial">
-    <header class="bridge-hero chak-editorial-hero">${overview}</header>
-    <div class="bridge-layout chak-editorial-body">
-    <nav class="section-index" aria-label="착! 상세 목차">${nav.map(([id,label])=>`<button type="button" data-section="chak-${id}">${label}</button>`).join('')}</nav>
-    <article class="bridge-article">
+  const navigation = nav.map(([id,label])=>`<button type="button" data-section="chak-${id}">${label}</button>`).join('');
+  const article = `
       <section id="chak-summary" class="bridge-section" tabindex="-1">
-        <h2>프로젝트 요약</h2>
+        <h2>프로젝트 한눈에</h2>
         <div class="chak-role-grid"><div><h3>${icon('pen')}직접 담당</h3><p>서비스 기획 총괄 · 발표 PPT 제작</p></div><div><h3>${icon('people')}팀원과 공동 진행</h3><p>아이디어 제안 · 사용성 검증</p></div></div>
         <ul class="chak-awards">${awards.map(title=>`<li><span class="project-award-trophy" aria-hidden="true">🏆</span><span>${escape(title)}</span></li>`).join('')}</ul>
 
@@ -65,9 +60,8 @@ export function chakDetailMarkup(project, hero, escape) {
         ${pdfDownloadMarkup(project,escape)}
       </section>
       ${teamPhotosMarkup(project.id,project.teamPhotos,escape)}
-    </article>
-    </div>
-  </div>`;
+  `;
+  return detailEditorialMarkup(project,hero,navigation,article,escape);
 }
 
 // Animate the native disclosure height; its summary keeps keyboard activation.

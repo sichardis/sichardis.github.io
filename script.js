@@ -147,7 +147,7 @@ function renderDetail(id) {
     return '프로젝트를 찾을 수 없습니다';
   }
   if (id === 'bridge') {
-    $('#detail-content').innerHTML = bridgeMarkup(detailHero(project), project, escape);
+    $('#detail-content').innerHTML = bridgeMarkup(facts => detailHero(project, {beforeCover:facts}), project, escape);
     initChakDetails($('#detail-content'));
     return project.title;
   }
@@ -156,7 +156,7 @@ function renderDetail(id) {
     initChakDetails($('#detail-content'));
     return project.title;
   }
-  $('#detail-content').innerHTML = caseStudyMarkup(project, detailHero(project), escape);
+  $('#detail-content').innerHTML = caseStudyMarkup(project, facts => detailHero(project, {beforeCover:facts}), escape);
   initChakDetails($('#detail-content'));
   return project.title;
 }
