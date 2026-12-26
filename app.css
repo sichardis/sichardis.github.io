@@ -3160,6 +3160,8 @@ h1, h2, h3, h4,
 .home-catalogue :is(#home-all-projects-grid,#work-grid) .home-entry-description{font-size:17px;line-height:1.65;margin-top:8px;}
 @media(max-width:1100px){.home-catalogue :is(#home-all-projects-grid,#work-grid) h3{font-size:20px;}.home-catalogue :is(#home-all-projects-grid,#work-grid) .home-entry-description{font-size:15px;}}
 @media(max-width:680px){.home-catalogue :is(#home-all-projects-grid,#work-grid){grid-template-columns:1fr;gap:36px;}.home-catalogue :is(#home-all-projects-grid,#work-grid) .home-entry-text{padding-top:18px;}}
+/* Project images share the same corners on the home and catalogue pages. */
+.home-catalogue .home-project-entry .home-entry-image{border-radius:8px;overflow:hidden;}
 
 /* chak-editorial.css */
 /* Shared project detail layout: a full-width introduction followed by a quiet, sticky reading rail. */
