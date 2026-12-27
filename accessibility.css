@@ -39,7 +39,7 @@
     .home-editorial .featured-case-footer a, .detail-pdf, .bridge-download,
     .experience-link, .project-video-link, .contact-submit, .contact-cards a,
     .solid-link):is(:hover, :focus-visible) :is(span, strong, small, em, svg) { color: #fff !important; }
-.contact-form :is(input, textarea):focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
+.contact-form :is(input, textarea):focus-visible { outline: 1px solid #bcbcbc; outline-offset: -1px; }
 
 .experience-copy .experience-scope { padding: 16px; border-left: 2px solid var(--accent); background: #f9f9f9; font-size: 15px; }
 .experience-scope strong { display: block; margin-bottom: 6px; color: #333; }

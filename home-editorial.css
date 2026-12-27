@@ -3,10 +3,10 @@
 .home-editorial {
   --home-rule: #e6e6e6;
 }
-/* The home canvas stays white, including the header and contact area. */
+/* Keep the page white and distinguish the contact form with a soft gray surface. */
 body:has(.home-editorial:not([hidden])) { background:#fff; }
 body:has(.home-editorial:not([hidden])) > .site-header :is(.brand, nav a) { background-image:none; }
-body:has(.home-editorial:not([hidden])) .contact-form { background:#fff; }
+body:has(.home-editorial:not([hidden])) .contact-form { background:#fafafa; }
 .home-editorial .identity-hero {
   display: block;
   min-height: 0;
