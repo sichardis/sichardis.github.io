@@ -3338,3 +3338,26 @@ body.is-over-project-hero > .site-header{background:transparent;backdrop-filter:
 @keyframes route-fade-out{to{opacity:0;}}
 @keyframes route-fade-in{from{opacity:0;}to{opacity:1;}}
 @media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none;}}
+
+/* desktop-text.css */
+/* Header links keep their normal text color and have no hover wash. */
+.site-header :is(.brand,nav a),
+.site-header :is(.brand,nav a):is(:hover,:focus-visible){background:none;color:var(--ink);}
+.site-header .brand{gap:8px;}
+.moments-page--empty{min-height:calc(100svh - var(--header-height) - 100px);}
+
+/* Match the MacBook's 1512px text measure without resizing page or image grids. */
+@media(min-width:1200px){
+  .project-hero-intro p{max-width:56.05em;}
+
+  /* Each two-column entry scales only its typography with its existing text box. */
+  .home-catalogue .home-entry-text{container-type:inline-size;}
+  .home-catalogue :is(#home-all-projects-grid,#work-grid) .home-entry-kicker{font-size:2.1428cqw;}
+  .home-catalogue :is(#home-all-projects-grid,#work-grid) h3{font-size:3.5203cqw;}
+  .home-catalogue :is(#home-all-projects-grid,#work-grid) .home-entry-description{font-size:2.602cqw;}
+
+  /* The detail article has a fixed measure on both desktops, so its type is fixed. */
+  .project-detail .chak-editorial-hero .detail-heading h1{font-size:56px;}
+  .project-detail .chak-editorial-hero .detail-subtitle{font-size:24.95px;}
+  .project-detail .chak-editorial .bridge-section>h2{font-size:28.73px;}
+}

@@ -8,7 +8,6 @@ import { initContactForm } from './contact.js';
 import { pdfDocuments } from './pdf-documents.js';
 import { loadNamedPdf } from './pdf-reader.js';
 import { initFooterContacts } from './footer-contact.js';
-import { initMoments } from './moments.js';
 import { initSmoothScrolling } from './smooth-scroll.js';
 import { initHomeReveals } from './home-reveal.js';
 import { initPageReveals } from './page-reveal.js';
@@ -256,8 +255,6 @@ function renderRoute({ focus = false } = {}) {
     if (link.dataset.nav === page || (detail && link.dataset.nav === 'projects')) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   });
-  if (page === 'moments') moments.setRoute(route[1]);
-  else moments.leave();
   let name = page === 'moments' ? '모아온 실마리' : page === 'projects' ? '프로젝트' : page === 'about' ? '자기소개' : '정서영';
   let id;
   if (detail) {
@@ -477,7 +474,6 @@ $('[data-image-size]').addEventListener('click', event => {
   event.currentTarget.setAttribute('aria-pressed', String(original));
   event.currentTarget.textContent = original ? '화면에 맞추기' : '원본 크기';
 });
-const moments = initMoments(document.querySelector('[data-page="moments"]'));
 initHomeCatalogue($('[data-page="home"]'), {projects, featuredIds, caseStudies, summaries, escape, projectUrl});
 const heroHeader = initHeroHeader($('.project-hero'), $('[data-page="home"]'), $('.site-header'));
 const homeReveals = initHomeReveals($('[data-page="home"]'), $('#contact-section'));
