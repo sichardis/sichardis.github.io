@@ -64,7 +64,9 @@ export function initHomeReveals(home, contact, {window: win = window} = {}) {
     refreshCatalogue();
     targets.forEach((_, element) => {
       // Deep links and restored positions should show the content already in view.
-      if (element.getBoundingClientRect().top < win.innerHeight - 48) return;
+      const top = element.getBoundingClientRect().top;
+      const nextHeading = element.matches?.('.home-cinematic .home-all-projects > .home-catalogue-heading');
+      if (top < win.innerHeight - 48 || (nextHeading && top < win.innerHeight)) return;
       element.setAttribute('data-home-reveal', 'pending');
       observer.observe(element);
     });

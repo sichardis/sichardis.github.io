@@ -3,7 +3,7 @@ export function initProjectHero(track, projects, context, ids) {
   const {escape, projectUrl} = context;
   const items = ids.map(id => projects.find(project => project.id === id)).filter(Boolean);
   track.innerHTML = items.map((project, index) => `<article class="project-hero-slide" role="group" aria-roledescription="슬라이드" aria-label="${index + 1} / ${items.length}" data-hero-slide>
-    <a class="project-hero-image" href="${projectUrl(project.id)}" aria-label="${escape(project.title)} 프로젝트 상세 보기"><img src="${escape(project.cover)}" alt="${escape(project.title)} 대표 이미지" width="1920" height="1080" fetchpriority="${index === 0 ? 'high' : 'auto'}" decoding="async"></a>
+    <a class="project-hero-image" href="${projectUrl(project.id)}" aria-label="${escape(project.title)} 프로젝트 상세 보기"><img src="${escape(project.cover)}" alt="${escape(project.title)} 대표 이미지" width="1920" height="1080" fetchpriority="${index === 0 ? 'high' : 'auto'}" decoding="async">${project.coverHover ? `<img class="project-hero-hover" src="${escape(project.coverHover)}" alt="" aria-hidden="true" width="1920" height="1080" decoding="async">` : ''}</a>
     <div class="project-hero-copy">
       <p class="project-hero-category">서비스 기획 · MVP 검증</p>
       <h2>${project.id === 'chak' ? '착! (Chak!)' : escape(project.title)}</h2>

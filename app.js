@@ -2891,7 +2891,9 @@ function initHomeReveals(home, contact, {window: win = window} = {}) {
     refreshCatalogue();
     targets.forEach((_, element) => {
       // Deep links and restored positions should show the content already in view.
-      if (element.getBoundingClientRect().top < win.innerHeight - 48) return;
+      const top = element.getBoundingClientRect().top;
+      const nextHeading = element.matches?.('.home-cinematic .home-all-projects > .home-catalogue-heading');
+      if (top < win.innerHeight - 48 || (nextHeading && top < win.innerHeight)) return;
       element.setAttribute('data-home-reveal', 'pending');
       observer.observe(element);
     });
@@ -3184,7 +3186,7 @@ function initProjectHero(track, projects, context, ids) {
   const {escape, projectUrl} = context;
   const items = ids.map(id => projects.find(project => project.id === id)).filter(Boolean);
   track.innerHTML = items.map((project, index) => `<article class="project-hero-slide" role="group" aria-roledescription="슬라이드" aria-label="${index + 1} / ${items.length}" data-hero-slide>
-    <a class="project-hero-image" href="${projectUrl(project.id)}" aria-label="${escape(project.title)} 프로젝트 상세 보기"><img src="${escape(project.cover)}" alt="${escape(project.title)} 대표 이미지" width="1920" height="1080" fetchpriority="${index === 0 ? 'high' : 'auto'}" decoding="async"></a>
+    <a class="project-hero-image" href="${projectUrl(project.id)}" aria-label="${escape(project.title)} 프로젝트 상세 보기"><img src="${escape(project.cover)}" alt="${escape(project.title)} 대표 이미지" width="1920" height="1080" fetchpriority="${index === 0 ? 'high' : 'auto'}" decoding="async">${project.coverHover ? `<img class="project-hero-hover" src="${escape(project.coverHover)}" alt="" aria-hidden="true" width="1920" height="1080" decoding="async">` : ''}</a>
     <div class="project-hero-copy">
       <p class="project-hero-category">서비스 기획 · MVP 검증</p>
       <h2>${project.id === 'chak' ? '착! (Chak!)' : escape(project.title)}</h2>
@@ -3592,7 +3594,7 @@ nextProjectWrap.addEventListener('focusout', event => {
 });
 const motion = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
 function scrollToFeatured() {
-  const title = $('#selected-title');
+  const title = $('#selected-title') || $('#hero-title');
   title.focus({preventScroll:true});
   title.scrollIntoView({behavior:motion(), block:'start'});
 }
@@ -3776,7 +3778,26 @@ const moments = initMoments(document.querySelector('[data-page="moments"]'));
 initHomeCatalogue($('[data-page="home"]'), {projects, featuredIds, caseStudies, summaries, escape, projectUrl});
 const homeReveals = initHomeReveals($('[data-page="home"]'), $('#contact-section'));
 const pageReveals = initPageReveals($('[data-page="about"]'), $('[data-page="projects"]'), $('#contact-section'));
-window.addEventListener('hashchange' , () => renderRoute({focus:true}));
+let routeTransition;
+let lastRoutePath = location.hash || '#/';
+window.addEventListener('hashchange', () => {
+  const nextPath = location.hash || '#/';
+  const oldPath = lastRoutePath;
+  lastRoutePath = nextPath;
+  const isPageNavigation = nextPath.startsWith('#/') && nextPath !== oldPath
+    && !(nextPath.startsWith('#/moments') && oldPath.startsWith('#/moments'));
+  routeTransition?.skipTransition();
+  if (!isPageNavigation || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    renderRoute({focus:true});
+  } else if (document.startViewTransition) {
+    routeTransition = document.startViewTransition(() => renderRoute({focus:true}));
+    routeTransition.ready.catch(() => {});
+  } else {
+    renderRoute({focus:true});
+    $('#content').getAnimations().forEach(animation => animation.cancel());
+    $('#content').animate([{opacity:0},{opacity:1}], {duration:280,easing:'ease-out'});
+  }
+});
 renderProjects();
 renderRoute();
 

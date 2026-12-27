@@ -295,7 +295,7 @@ nextProjectWrap.addEventListener('focusout', event => {
 });
 const motion = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
 function scrollToFeatured() {
-  const title = $('#selected-title');
+  const title = $('#selected-title') || $('#hero-title');
   title.focus({preventScroll:true});
   title.scrollIntoView({behavior:motion(), block:'start'});
 }
@@ -479,7 +479,26 @@ const moments = initMoments(document.querySelector('[data-page="moments"]'));
 initHomeCatalogue($('[data-page="home"]'), {projects, featuredIds, caseStudies, summaries, escape, projectUrl});
 const homeReveals = initHomeReveals($('[data-page="home"]'), $('#contact-section'));
 const pageReveals = initPageReveals($('[data-page="about"]'), $('[data-page="projects"]'), $('#contact-section'));
-window.addEventListener('hashchange' , () => renderRoute({focus:true}));
+let routeTransition;
+let lastRoutePath = location.hash || '#/';
+window.addEventListener('hashchange', () => {
+  const nextPath = location.hash || '#/';
+  const oldPath = lastRoutePath;
+  lastRoutePath = nextPath;
+  const isPageNavigation = nextPath.startsWith('#/') && nextPath !== oldPath
+    && !(nextPath.startsWith('#/moments') && oldPath.startsWith('#/moments'));
+  routeTransition?.skipTransition();
+  if (!isPageNavigation || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    renderRoute({focus:true});
+  } else if (document.startViewTransition) {
+    routeTransition = document.startViewTransition(() => renderRoute({focus:true}));
+    routeTransition.ready.catch(() => {});
+  } else {
+    renderRoute({focus:true});
+    $('#content').getAnimations().forEach(animation => animation.cancel());
+    $('#content').animate([{opacity:0},{opacity:1}], {duration:280,easing:'ease-out'});
+  }
+});
 renderProjects();
 renderRoute();
 
