@@ -93,3 +93,14 @@
 .project-detail .chak-editorial .detail-task-block h3{margin-top:0;}
 .project-detail .chak-editorial .planning-evidence img{aspect-ratio:8/5;object-fit:contain;object-position:center;background:#fafafa;border-radius:8px;}
 .project-detail .chak-editorial .detail-cover.storyboard-cover{aspect-ratio:21/9;object-fit:cover;}
+
+/* Process thumbnails fill their frame at every screen size. */
+.project-detail .chak-editorial .process-card > img {
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:16/9;
+  object-fit:cover;
+  object-position:center;
+  background:transparent;
+}
