@@ -84,7 +84,7 @@ export function pdfDownloadMarkup(project, escape) {
 }
 
 export function teamPhotosMarkup(projectId, photos, escape) {
-  const availablePhotos = (photos || []).filter(photo => photo.src?.trim());
+  const availablePhotos = (photos || []).filter(photo => photo.src?.trim()).slice(0, 2);
   if (!availablePhotos.length) return '';
   return `<section id="${projectId}-team-photos" class="bridge-section" tabindex="-1">
     <h2>${teamPhotosLabel}</h2>
