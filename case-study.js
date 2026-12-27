@@ -142,6 +142,7 @@ function planningStoryMarkup(project, hero, escape) {
   const id = project.id;
   const labels = [['summary','프로젝트 한눈에'],['background','실마리 찾기'],['approach','실 엮기'],['result','매듭 짓기'],['process','전체 과정']];
   const headings = {
+    lotte:['특별관을 고르기 전에 차이를 알기 어려웠습니다','예매 흐름 안에서 특별관을 비교하도록 바꿨습니다','선택의 성공과 남은 검증 과제를 함께 확인했습니다'],
     bridge:['경험은 충분하지만, 경력을 표현하기 어렵습니다','대화에서 커리어 프로필까지 연결했습니다','경력을 전달하는 서비스 기획을 완성했습니다'],
     bluedog:['관심이 안전한 돌봄 참여로 이어지려면','참여 전 준비부터 활동 기록까지 설계했습니다','은퇴견과 시민을 연결하는 기획을 완성했습니다'],
     korail:['예약한 승차권을 찾는 과정에 주목했습니다','예약 정보를 모으고 탐색 경로를 정리했습니다','프로토타입을 다시 평가했습니다'],
@@ -149,6 +150,7 @@ function planningStoryMarkup(project, hero, escape) {
     kaywon:['사용자마다 찾는 정보가 달랐습니다','자주 찾는 정보부터 보이도록 바꿨습니다','사용자별 탐색을 돕는 개선안을 완성했습니다'],
   }[id];
   const decisions = {
+    lotte:[['찾고 비교하는 정보를 한곳에','통합 검색과 지역 기반 영화관 탐색, 최대 3곳의 회차 비교로 관람 조건에 맞는 선택을 돕도록 구성했습니다.'],['특별관 차이를 예매 화면에서','특별관 칩과 관 카드, 사진·체감 설명·특징 영상으로 차이를 설명하고 좌석 시야 확인·비교를 연결했습니다.'],['고른 조건을 유지하며 대안 탐색','같은 영화·날짜·인원을 유지하고 처음 회차 앞뒤 1시간의 가까운 영화관 회차를 제안하도록 설계했습니다.']],
     bridge:[['대화로 경험 정리','음성 인터뷰로 경험을 입력하고, 도출된 키워드를 직접 확인·수정하도록 구성했습니다.'],['기업 맞춤 언어로 변환','경력에서 직무와 연결되는 키워드를 정리해 커리어 브랜딩으로 이어지도록 설계했습니다.'],['프로필 완성','증빙자료와 프로필 유형 선택을 연결해 결과물을 완성하는 흐름을 정리했습니다.']],
     bluedog:[['참여 전 준비','산책과 입양, 돌봄을 시작하기 전에 필요한 안내와 교육을 구성했습니다.'],['목적에 맞는 연결','이용 목적과 참여 조건을 고려해 신청과 매칭의 흐름을 나눴습니다.'],['활동 기록과 관리','참여 이후에도 기록과 활동 내역을 확인할 수 있도록 기능을 연결했습니다.']],
     korail:[['나의 티켓으로 통합','분산돼 있던 예약 내역 확인 기능을 나의 티켓 메뉴로 모았습니다.'],['메뉴와 이동 경로 정리','승차권·장바구니·이용권·정기권 패스의 탭을 구분하고 중복 경로를 정리했습니다.'],['개선안 재평가','프로토타입으로 예약 내역 확인과 결제 화면 진입 과업을 다시 평가했습니다.']],
@@ -156,6 +158,7 @@ function planningStoryMarkup(project, hero, escape) {
     kaywon:[['사용자별 퀵서비스','퀵서비스를 상단으로 옮기고 사용자별 메뉴와 즐겨찾기를 구성했습니다.'],['일정과 소식 구분','계원캘린더와 계원뉴스를 나누어 학사 일정과 학교 소식을 확인하도록 구성했습니다.'],['활동과 작품 소개','SNS로 연결되는 커뮤니티와 졸업작품을 소개하는 영역을 제안했습니다.']],
   }[id];
   const backgroundLabels = {
+    lotte:['발견하기 어려운 특별관 정보','반복되는 영화관·회차 탐색','검증할 수 있는 목표로 구체화'],
     bridge:['경력을 정리하는 어려움','대화로 시작하는 프로필'],
     bluedog:['지역 환경과 참여 수요','안전한 참여의 조건','교육·매칭·기록의 연결'],
     korail:['1차 평가에서 본 어려움','개선 대상 다시 정하기','프로토타입으로 재검증'],
@@ -168,15 +171,16 @@ function planningStoryMarkup(project, hero, escape) {
     '<circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 5h8a4 4 0 0 1 0 8H9a4 4 0 0 0 0 8h8"/>',
     '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
   ].map(path=>`<svg class="chak-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`);
-  const evidence = project.steps[Math.min(3, project.steps.length-1)];
+  const evidenceIndex = project.id === 'lotte' ? 2 : Math.min(3, project.steps.length-1);
+  const evidence = project.steps[evidenceIndex];
   const source = evidence.imageSrc || `./assets/case-studies/${evidence.image}`;
   const resultText = project.results.map(text=>`<p>${escape(text)}</p>`).join('');
   const navigation = labels.map(([key,label])=>`<button type="button" data-section="${id}-${key}">${label}</button>`).join('');
   const article = `
       <section id="${id}-summary" class="bridge-section" tabindex="-1"><h2>프로젝트 한눈에</h2>${summaryMarkup(project,escape,{includeFacts:false})}</section>
       <section id="${id}-background" class="bridge-section" tabindex="-1"><h2>${headings[0]}</h2><p class="chak-section-lead">${escape(project.goal)}</p><div class="chak-problems" style="--story-columns:${Math.min(project.background.length,3)}">${project.background.map((text,i)=>`<article>${symbol}<h3>${escape(backgroundLabels[i] || '기획 방향')}</h3><p>${escape(text)}</p></article>`).join('')}</div></section>
-      <section id="${id}-approach" class="bridge-section" tabindex="-1"><h2>${headings[1]}</h2><div class="chak-touchpoints">${decisions.map(([title,text],i)=>`<article>${decisionSymbols[i]}<h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join('')}</div><button class="planning-evidence" type="button" data-process="3" aria-label="${escape(evidence.title)} 원본 PDF 자료 보기"><img src="${escape(source)}" alt="${escape(evidence.title)} 원본 PDF 페이지" width="1600" height="900" loading="lazy" decoding="async"></button><details class="chak-details"><summary>담당한 일 자세히 보기<span aria-hidden="true">+</span></summary><div class="chak-details-body"><ul>${project.contributions.map(text=>`<li>${escape(text)}</li>`).join('')}</ul></div></details></section>
-      <section id="${id}-result" class="bridge-section planning-result" tabindex="-1"><h2>${headings[2]}</h2>${resultText}${project.resultNote ? `<details class="chak-details"><summary>평가 결과의 해석 기준<span aria-hidden="true">+</span></summary><div class="chak-details-body"><p>${escape(project.resultNote)}</p></div></details>` : ''}${projectVideoMarkup(project,escape)}${projectExperienceMarkup(project,escape)}</section>
+      <section id="${id}-approach" class="bridge-section" tabindex="-1"><h2>${headings[1]}</h2><div class="chak-touchpoints">${decisions.map(([title,text],i)=>`<article>${decisionSymbols[i]}<h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join('')}</div><button class="planning-evidence" type="button" data-process="${evidenceIndex}" aria-label="${escape(evidence.title)} 원본 PDF 자료 보기"><img src="${escape(source)}" alt="${escape(evidence.title)} 원본 PDF 페이지" width="1600" height="900" loading="lazy" decoding="async"></button><details class="chak-details"><summary>담당한 일 자세히 보기<span aria-hidden="true">+</span></summary><div class="chak-details-body"><ul>${project.contributions.map(text=>`<li>${escape(text)}</li>`).join('')}</ul></div></details></section>
+      <section id="${id}-result" class="bridge-section planning-result" tabindex="-1"><h2>${headings[2]}</h2>${resultText}${project.resultNote ? `<details class="chak-details"><summary>평가 결과의 해석 기준<span aria-hidden="true">+</span></summary><div class="chak-details-body"><p>${escape(project.resultNote)}</p></div></details>` : ''}${project.prototype ? `<a class="chak-evidence-link" href="${escape(project.prototype)}" target="_blank" rel="noopener noreferrer">프로토타입 풀어보기 ↗</a>` : ''}${projectVideoMarkup(project,escape)}${projectExperienceMarkup(project,escape)}</section>
       <section id="${id}-process" class="bridge-section chak-resources" tabindex="-1"><h2>전체 과정</h2><div class="process-grid">${processCardsMarkup(project,escape)}</div>${pdfDownloadMarkup(project,escape)}</section>
       ${!['bridge','korail'].includes(id) ? teamPhotosMarkup(id,project.teamPhotos,escape) : ''}
   `;
@@ -184,7 +188,7 @@ function planningStoryMarkup(project, hero, escape) {
 }
 
 export function caseStudyMarkup(project, hero, escape) {
-  if (project.documentType !== 'storyboard' && ['bridge','bluedog','korail','rocketfresh','kaywon'].includes(project.id)) return planningStoryMarkup(project,hero,escape);
+  if (project.documentType !== 'storyboard' && ['bridge','bluedog','korail','rocketfresh','kaywon','lotte'].includes(project.id)) return planningStoryMarkup(project,hero,escape);
   const hasTeamPhotos = project.documentType !== 'storyboard'
     && !['bridge', 'korail'].includes(project.id)
     && Boolean(project.teamPhotos?.some(photo => photo.src?.trim()));

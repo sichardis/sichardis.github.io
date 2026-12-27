@@ -4,6 +4,7 @@ const listingMethods = {
   bridge: '사용자 조사 · 정보 구조',
   korail: '사용성 테스트 · 아이트래킹',
   bluedog: '현장 조사 · 서비스 기획',
+  lotte: 'UX/UI 기획 · 사용성 검증',
 };
 
 export function homeProjectDetails(project, {caseStudies = {}, summaries = {}} = {}) {

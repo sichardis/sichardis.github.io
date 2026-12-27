@@ -27,7 +27,7 @@ const pdfProjectNames = {
 const allProjects = sourceProjects.map(p => ({
   ...p,
   pdfProjectName: pdfProjectNames[p.id] ?? p.title,
-  documentType: ['chak','bridge','bluedog'].includes(p.id) ? 'plan' : p.id === 'korail' ? 'report' : 'proposal',
+  documentType: ['chak','bridge','bluedog','lotte'].includes(p.id) ? 'plan' : p.id === 'korail' ? 'report' : 'proposal',
 }));
 for (const id of ['chak','lotte','bluedog','rocketfresh','kaywon']) {
   const original = allProjects.find(p => p.id === id);

@@ -126,16 +126,14 @@ export const projects = [
   },
   {
     "id": "lotte",
-    "hidden": true,
-    "status": "ongoing",
     "title": "롯데시네마",
-    "subtitle": "탐색 및 예매 기능 개선 제안",
+    "subtitle": "특별관의 차이가 보이는 예매 경험",
     "type": "UX 개선",
     "filter": "ux",
-    "coverThumb": "./assets/optimized/cards/lotte.webp",
-    "cover": "./assets/optimized/covers/lotte.webp",
-    "lead": "영화 탐색과 예매 기능의 개선을 제안한 프로젝트입니다.",
-    "pending": true
+    "coverThumb": "./assets/lotte-cover-reviewed.svg",
+    "cover": "./assets/lotte-cover-reviewed.svg",
+    "coverHover": "./assets/lotte-hover-reviewed.svg",
+    "lead": "특별관 탐색·비교와 선택 조건 유지를 개선하고 프로토타입으로 검증했습니다."
   }
 ];
-export const featuredIds = ["chak", "bridge", "korail"];
+export const featuredIds = ["chak", "bridge", "lotte"];

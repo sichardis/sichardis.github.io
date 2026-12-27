@@ -383,5 +383,40 @@
         "sha256": "34f6bd2ac2c217435b05e6b16533c4f40ff1002d26eca14476ee2a27ead4f2b2"
       }
     ]
+  },
+  "lotte": {
+    "sourceSha256": "3049d3129ad40b67cd465655f33eec7b106540efe584f1aa7eb55700e356db9e",
+    "pages": [
+      {
+        "page": 15,
+        "image": "assets/case-studies/pdf-pages/lotte-015.webp",
+        "sha256": "c1afbc5080abac11292649580faf557fefbe8a6d4e19d31d78f32b55ee849d06"
+      },
+      {
+        "page": 18,
+        "image": "assets/case-studies/pdf-pages/lotte-018.webp",
+        "sha256": "3f61bf93a1b552aa8399e813e9af72064b7ce560707aa58c1bacd36183a91f48"
+      },
+      {
+        "page": 43,
+        "image": "assets/case-studies/pdf-pages/lotte-043.webp",
+        "sha256": "0d4b3ee72d9db8ae2f51f6e6c1398b318b0d61063d9b23289ce89927b6b08c69"
+      },
+      {
+        "page": 54,
+        "image": "assets/case-studies/pdf-pages/lotte-054.webp",
+        "sha256": "eddc9d54db603af68a061bbdf0b20a8e7e719311014a38a7e94c0ab7e277656f"
+      },
+      {
+        "page": 89,
+        "image": "assets/case-studies/pdf-pages/lotte-089.webp",
+        "sha256": "27ae1c05199b5619f4d6ec51b6f7f8ea4af300f9c62336bef92845e5daa4f9a5"
+      },
+      {
+        "page": 114,
+        "image": "assets/case-studies/pdf-pages/lotte-114.webp",
+        "sha256": "cb57cefd61d5d929e032d1f3f0d2d823d2c1b963a1051dafbc9fa1108bfbf5cb"
+      }
+    ]
   }
 }

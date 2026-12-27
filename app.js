@@ -132,19 +132,17 @@ const projects = [
   },
   {
     "id": "lotte",
-    "hidden": true,
-    "status": "ongoing",
     "title": "롯데시네마",
-    "subtitle": "탐색 및 예매 기능 개선 제안",
+    "subtitle": "특별관의 차이가 보이는 예매 경험",
     "type": "UX 개선",
     "filter": "ux",
-    "coverThumb": "./assets/optimized/cards/lotte.webp",
-    "cover": "./assets/optimized/covers/lotte.webp",
-    "lead": "영화 탐색과 예매 기능의 개선을 제안한 프로젝트입니다.",
-    "pending": true
+    "coverThumb": "./assets/lotte-cover-reviewed.svg",
+    "cover": "./assets/lotte-cover-reviewed.svg",
+    "coverHover": "./assets/lotte-hover-reviewed.svg",
+    "lead": "특별관 탐색·비교와 선택 조건 유지를 개선하고 프로토타입으로 검증했습니다."
   }
 ];
-const featuredIds = ["chak", "bridge", "korail"];
+const featuredIds = ["chak", "bridge", "lotte"];
 
 return {projects, featuredIds};
 })();
@@ -295,6 +293,7 @@ function planningStoryMarkup(project, hero, escape) {
   const id = project.id;
   const labels = [['summary','프로젝트 한눈에'],['background','실마리 찾기'],['approach','실 엮기'],['result','매듭 짓기'],['process','전체 과정']];
   const headings = {
+    lotte:['특별관을 고르기 전에 차이를 알기 어려웠습니다','예매 흐름 안에서 특별관을 비교하도록 바꿨습니다','선택의 성공과 남은 검증 과제를 함께 확인했습니다'],
     bridge:['경험은 충분하지만, 경력을 표현하기 어렵습니다','대화에서 커리어 프로필까지 연결했습니다','경력을 전달하는 서비스 기획을 완성했습니다'],
     bluedog:['관심이 안전한 돌봄 참여로 이어지려면','참여 전 준비부터 활동 기록까지 설계했습니다','은퇴견과 시민을 연결하는 기획을 완성했습니다'],
     korail:['예약한 승차권을 찾는 과정에 주목했습니다','예약 정보를 모으고 탐색 경로를 정리했습니다','프로토타입을 다시 평가했습니다'],
@@ -302,6 +301,7 @@ function planningStoryMarkup(project, hero, escape) {
     kaywon:['사용자마다 찾는 정보가 달랐습니다','자주 찾는 정보부터 보이도록 바꿨습니다','사용자별 탐색을 돕는 개선안을 완성했습니다'],
   }[id];
   const decisions = {
+    lotte:[['찾고 비교하는 정보를 한곳에','통합 검색과 지역 기반 영화관 탐색, 최대 3곳의 회차 비교로 관람 조건에 맞는 선택을 돕도록 구성했습니다.'],['특별관 차이를 예매 화면에서','특별관 칩과 관 카드, 사진·체감 설명·특징 영상으로 차이를 설명하고 좌석 시야 확인·비교를 연결했습니다.'],['고른 조건을 유지하며 대안 탐색','같은 영화·날짜·인원을 유지하고 처음 회차 앞뒤 1시간의 가까운 영화관 회차를 제안하도록 설계했습니다.']],
     bridge:[['대화로 경험 정리','음성 인터뷰로 경험을 입력하고, 도출된 키워드를 직접 확인·수정하도록 구성했습니다.'],['기업 맞춤 언어로 변환','경력에서 직무와 연결되는 키워드를 정리해 커리어 브랜딩으로 이어지도록 설계했습니다.'],['프로필 완성','증빙자료와 프로필 유형 선택을 연결해 결과물을 완성하는 흐름을 정리했습니다.']],
     bluedog:[['참여 전 준비','산책과 입양, 돌봄을 시작하기 전에 필요한 안내와 교육을 구성했습니다.'],['목적에 맞는 연결','이용 목적과 참여 조건을 고려해 신청과 매칭의 흐름을 나눴습니다.'],['활동 기록과 관리','참여 이후에도 기록과 활동 내역을 확인할 수 있도록 기능을 연결했습니다.']],
     korail:[['나의 티켓으로 통합','분산돼 있던 예약 내역 확인 기능을 나의 티켓 메뉴로 모았습니다.'],['메뉴와 이동 경로 정리','승차권·장바구니·이용권·정기권 패스의 탭을 구분하고 중복 경로를 정리했습니다.'],['개선안 재평가','프로토타입으로 예약 내역 확인과 결제 화면 진입 과업을 다시 평가했습니다.']],
@@ -309,6 +309,7 @@ function planningStoryMarkup(project, hero, escape) {
     kaywon:[['사용자별 퀵서비스','퀵서비스를 상단으로 옮기고 사용자별 메뉴와 즐겨찾기를 구성했습니다.'],['일정과 소식 구분','계원캘린더와 계원뉴스를 나누어 학사 일정과 학교 소식을 확인하도록 구성했습니다.'],['활동과 작품 소개','SNS로 연결되는 커뮤니티와 졸업작품을 소개하는 영역을 제안했습니다.']],
   }[id];
   const backgroundLabels = {
+    lotte:['발견하기 어려운 특별관 정보','반복되는 영화관·회차 탐색','검증할 수 있는 목표로 구체화'],
     bridge:['경력을 정리하는 어려움','대화로 시작하는 프로필'],
     bluedog:['지역 환경과 참여 수요','안전한 참여의 조건','교육·매칭·기록의 연결'],
     korail:['1차 평가에서 본 어려움','개선 대상 다시 정하기','프로토타입으로 재검증'],
@@ -321,15 +322,16 @@ function planningStoryMarkup(project, hero, escape) {
     '<circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 5h8a4 4 0 0 1 0 8H9a4 4 0 0 0 0 8h8"/>',
     '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
   ].map(path=>`<svg class="chak-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`);
-  const evidence = project.steps[Math.min(3, project.steps.length-1)];
+  const evidenceIndex = project.id === 'lotte' ? 2 : Math.min(3, project.steps.length-1);
+  const evidence = project.steps[evidenceIndex];
   const source = evidence.imageSrc || `./assets/case-studies/${evidence.image}`;
   const resultText = project.results.map(text=>`<p>${escape(text)}</p>`).join('');
   const navigation = labels.map(([key,label])=>`<button type="button" data-section="${id}-${key}">${label}</button>`).join('');
   const article = `
       <section id="${id}-summary" class="bridge-section" tabindex="-1"><h2>프로젝트 한눈에</h2>${summaryMarkup(project,escape,{includeFacts:false})}</section>
       <section id="${id}-background" class="bridge-section" tabindex="-1"><h2>${headings[0]}</h2><p class="chak-section-lead">${escape(project.goal)}</p><div class="chak-problems" style="--story-columns:${Math.min(project.background.length,3)}">${project.background.map((text,i)=>`<article>${symbol}<h3>${escape(backgroundLabels[i] || '기획 방향')}</h3><p>${escape(text)}</p></article>`).join('')}</div></section>
-      <section id="${id}-approach" class="bridge-section" tabindex="-1"><h2>${headings[1]}</h2><div class="chak-touchpoints">${decisions.map(([title,text],i)=>`<article>${decisionSymbols[i]}<h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join('')}</div><button class="planning-evidence" type="button" data-process="3" aria-label="${escape(evidence.title)} 원본 PDF 자료 보기"><img src="${escape(source)}" alt="${escape(evidence.title)} 원본 PDF 페이지" width="1600" height="900" loading="lazy" decoding="async"></button><details class="chak-details"><summary>담당한 일 자세히 보기<span aria-hidden="true">+</span></summary><div class="chak-details-body"><ul>${project.contributions.map(text=>`<li>${escape(text)}</li>`).join('')}</ul></div></details></section>
-      <section id="${id}-result" class="bridge-section planning-result" tabindex="-1"><h2>${headings[2]}</h2>${resultText}${project.resultNote ? `<details class="chak-details"><summary>평가 결과의 해석 기준<span aria-hidden="true">+</span></summary><div class="chak-details-body"><p>${escape(project.resultNote)}</p></div></details>` : ''}${projectVideoMarkup(project,escape)}${projectExperienceMarkup(project,escape)}</section>
+      <section id="${id}-approach" class="bridge-section" tabindex="-1"><h2>${headings[1]}</h2><div class="chak-touchpoints">${decisions.map(([title,text],i)=>`<article>${decisionSymbols[i]}<h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join('')}</div><button class="planning-evidence" type="button" data-process="${evidenceIndex}" aria-label="${escape(evidence.title)} 원본 PDF 자료 보기"><img src="${escape(source)}" alt="${escape(evidence.title)} 원본 PDF 페이지" width="1600" height="900" loading="lazy" decoding="async"></button><details class="chak-details"><summary>담당한 일 자세히 보기<span aria-hidden="true">+</span></summary><div class="chak-details-body"><ul>${project.contributions.map(text=>`<li>${escape(text)}</li>`).join('')}</ul></div></details></section>
+      <section id="${id}-result" class="bridge-section planning-result" tabindex="-1"><h2>${headings[2]}</h2>${resultText}${project.resultNote ? `<details class="chak-details"><summary>평가 결과의 해석 기준<span aria-hidden="true">+</span></summary><div class="chak-details-body"><p>${escape(project.resultNote)}</p></div></details>` : ''}${project.prototype ? `<a class="chak-evidence-link" href="${escape(project.prototype)}" target="_blank" rel="noopener noreferrer">프로토타입 풀어보기 ↗</a>` : ''}${projectVideoMarkup(project,escape)}${projectExperienceMarkup(project,escape)}</section>
       <section id="${id}-process" class="bridge-section chak-resources" tabindex="-1"><h2>전체 과정</h2><div class="process-grid">${processCardsMarkup(project,escape)}</div>${pdfDownloadMarkup(project,escape)}</section>
       ${!['bridge','korail'].includes(id) ? teamPhotosMarkup(id,project.teamPhotos,escape) : ''}
   `;
@@ -337,7 +339,7 @@ function planningStoryMarkup(project, hero, escape) {
 }
 
 function caseStudyMarkup(project, hero, escape) {
-  if (project.documentType !== 'storyboard' && ['bridge','bluedog','korail','rocketfresh','kaywon'].includes(project.id)) return planningStoryMarkup(project,hero,escape);
+  if (project.documentType !== 'storyboard' && ['bridge','bluedog','korail','rocketfresh','kaywon','lotte'].includes(project.id)) return planningStoryMarkup(project,hero,escape);
   const hasTeamPhotos = project.documentType !== 'storyboard'
     && !['bridge', 'korail'].includes(project.id)
     && Boolean(project.teamPhotos?.some(photo => photo.src?.trim()));
@@ -1617,123 +1619,72 @@ const caseStudies = {
     ]
   },
   "lotte": {
-    "processImagePlaceholder": "이미지 준비 중",
-    "title": "[롯데시네마] 탐색 및 예매 기능 개선 제안서",
-    "subtitle": "특별관을 발견하고 비교하기 쉬운 영화 예매 경험",
+    "title": "롯데시네마 UX/UI 리뉴얼 기획서",
+    "subtitle": "특별관의 차이가 보이는 예매 경험",
+    "cardSummary": "특별관을 이해하고 비교하며 예매하는 앱 경험 개선",
     "year": "2026",
-    "period": "2026.09–12 · 진행 중",
-    "type": "UX 개선 · 진행 중",
-    "role": "공동 기획 · 프로젝트 관리",
+    "period": "2026.09–12",
+    "course": "프로젝트 매니징",
+    "type": "UX/UI 리뉴얼",
+    "role": "문제 검증 · PPT 템플릿 디자인",
     "team": "4인",
-    "documentLabel": "제안서",
-    "lead": "특별관 비교부터 예매까지의 앱 흐름을 재설계했습니다.",
-    "tasks": "서비스 조사, 사용성 평가와 시선 분석, 요구사항 우선순위 정리,\n기능 설계·프로토타입 비교와 검증 계획 수립",
-    "goal": "관람 목적에 맞는 영화와 상영관을 찾고, 선택한 조건을 유지하며 예매하도록 돕습니다.",
+    "documentLabel": "기획서",
+    "lead": "사용자 평가에서 찾은 탐색 문제를 특별관 정보·비교와 선택 조건 유지 기능으로 구체화하고, 프로토타입으로 검증했습니다.",
+    "tasks": "사용자 문제 검증, 사용성 테스트 설계 참여, 의사결정 검토, 평가 일정 조정, PPT 템플릿 디자인과 장표 일관성 관리",
+    "goal": "특별관의 차이를 이해하고, 선택한 관람 조건을 유지하며 영화관과 회차를 비교하도록 예매 흐름을 개선했습니다.",
     "background": [
-      "영화·지역·특별관을 찾는 경로가 분산되어 있고,\n회차나 극장을 바꿀 때 기존에 고른 조건을 반복해서 입력하는 문제가 있었습니다.",
-      "리뷰와 인터뷰, 앱 탐색, 1차 사용성 평가를 바탕으로\n통합 검색, 특별관 비교, 관람 조건 유지의 개선 방향을 정리했습니다."
+      "기존 앱을 5명이 평가한 결과, 영화 상세를 거치지 않고 예매에 진입한 참가자가 3명이었고 특별관 안내를 연 참가자는 없었습니다.",
+      "지역명으로 영화관을 찾기 어렵고, 좌석을 본 뒤 회차를 바꾸려면 시간표로 돌아가야 했습니다. 탐색 경로와 선택 조건의 연결에 주목했습니다.",
+      "특별관 수요 증가라는 초기 목표를 앱에서 확인할 수 있는 특별관 이해와 탐색·예매 사용성 개선으로 구체화했습니다."
     ],
-    "processLabel": "조사와 제안",
+    "processLabel": "기획과 검증",
     "contributions": [
-      "팀의 역할과 산출물별 협업·검토 기준을 정리했습니다.",
-      "공동 기획 과정에서 탐색과 예매의 개선 범위를 좁히고 관람 목적별 시나리오를 정리했습니다.",
-      "서비스 정보 구조와 화면 흐름을 검토하고, 기능별 선택 조건과 예외 상황을 정리했습니다.",
-      "프로토타입과 사용성 평가에 연결할 과업과 판단 기준을 팀과 검토했습니다."
+      "문제 검증과 PPT 템플릿 디자인을 담당하고, 의사결정 검토와 장표 디자인의 일관성을 관리했습니다.",
+      "Decision Log에 롯데시네마 UX/UI 개선으로 대상 변경과 사용성 평가 일정 조정을 담당한 기록을 남겼습니다.",
+      "양윤지 팀원과 사용성 테스트 설계를 함께 맡았습니다. 아이트래킹 설계는 다른 팀원들이 나눠 진행했습니다."
     ],
     "results": [
-      "현재까지 통합 검색, 특별관 정보·좌석 시야 비교, 복수 영화관의 회차 비교와 선택 조건 유지를 담은 개선안과 프로토타입을 구체화했습니다.",
-      "1차 사용성 평가에서 발견한 반복 탐색 문제를 개선 기능에 연결하고, 후속 검증에서 확인할 과업과 판단 기준을 정리했습니다."
+      "20명이 기존 앱과 1차 개선안을 수행한 웹 테스트에서 공통 과업 성공률은 43.2%에서 66.0%로 나타났습니다. 특별관 비교 성공률은 20.0%에 머물러 관 정보의 위치와 설명 방식을 다시 설계했습니다.",
+      "최종 테스트에는 기존 참가자 11명과 신규 8명, 총 19명이 참여했습니다. 특별관 골라 예매하기는 유효 기록 18명 모두, 데이트 관 고르기는 19명 중 18명이 성공했습니다.",
+      "최종 프로토타입의 테스트 케이스 128건 중 87건이 통과했고, 실패 27건과 실행 불가 14건은 수정·재검증 과제로 남겼습니다."
     ],
+    "resultNote": "1차 웹 테스트는 20명, 최종은 19명이며 미션별 유효 기록 인원은 17–19명입니다. 참가자 구성과 일부 미션의 문장·성공 기준이 달라 직접적인 개선 효과로 단정하지 않았습니다. 실제 예매 수요·전환율·매출은 측정하지 않았으며 실시간 상영·좌석·생성형 AI 연동도 검증 범위에서 제외했습니다.",
+    "prototype": "https://tldnjs248.github.io/lotte-tobe-prototype/",
+    "pdfParts": {
+      "folder": "./assets/pdf/lotte-reviewed",
+      "count": 11
+    },
+    "pdfLabel": "롯데시네마 UX/UI 리뉴얼 기획서 전체 보기",
     "steps": [
       {
-        "title": "기존 앱·탐색 문제 분석",
-        "summary": "영화 탐색과 예매의 불편을 살폈습니다.",
-        "sections": [
-          [
-            "기존 화면 확인",
-            "검색 진입과 영화 목록, 특별관 정보를 확인하는 경로를 살폈습니다."
-          ],
-          [
-            "분석 범위",
-            "영화 발견부터 좌석 선택까지의 탐색·예매 흐름에 집중했습니다."
-          ]
-        ],
-        "image": "lotte-audit.jpg"
+        "title": "기존 앱 평가와 문제 정의",
+        "sourcePage": 15,
+        "imageSrc": "./assets/case-studies/pdf-pages/lotte-015.webp"
       },
       {
-        "title": "사용성 평가·핵심 문제 정의",
-        "summary": "사용성 평가로 반복 탐색 구간을 파악했습니다.",
-        "sections": [
-          [
-            "평가 과업",
-            "영화 찾기, 상영관 비교, 상영시간과 좌석 선택 등의 과업을 설정했습니다."
-          ],
-          [
-            "핵심 불편",
-            "특별관의 차이를 비교하기 어렵고, 조건 변경 시 앞선 선택을 되풀이하는 점을 확인했습니다."
-          ]
-        ],
-        "image": "lotte-insights.jpg"
+        "title": "요구사항과 개선 우선순위",
+        "sourcePage": 18,
+        "imageSrc": "./assets/case-studies/pdf-pages/lotte-018.webp"
       },
       {
-        "title": "경쟁 서비스·개선 방향 비교",
-        "summary": "예매 서비스의 검색과 포맷 안내를 비교했습니다.",
-        "sections": [
-          [
-            "비교 기준",
-            "검색 결과에서 예매로 이어지는 방식과 특별관을 구분하는 단서를 살폈습니다."
-          ],
-          [
-            "적용 방향",
-            "예매 과정에서 관람 조건을 이해하고 선택할 수 있도록 비교 정보와 진입을 가깝게 배치했습니다."
-          ]
-        ],
-        "image": "lotte-benchmark.jpg"
+        "title": "특별관 정보 화면 개선",
+        "sourcePage": 43,
+        "imageSrc": "./assets/case-studies/pdf-pages/lotte-043.webp"
       },
       {
-        "title": "요구사항·우선순위 정리",
-        "summary": "관람 목적별 탐색과 비교를 우선했습니다.",
-        "sections": [
-          [
-            "기능 우선순위",
-            "핵심 과업을 완료하는 데 꼭 필요한 요구와 보완 기능을 구분했습니다."
-          ],
-          [
-            "개선 기능",
-            "특별관 탐색·비교, 통합 검색, 극장과 회차 비교를 주요 기능으로 정리했습니다."
-          ]
-        ],
-        "image": "lotte-priorities.jpg"
+        "title": "최종 사용성 테스트 결과",
+        "sourcePage": 54,
+        "imageSrc": "./assets/case-studies/pdf-pages/lotte-054.webp"
       },
       {
-        "title": "서비스 구조·예매 흐름 설계",
-        "summary": "검색과 특별관 탐색을 예매로 연결했습니다.",
-        "sections": [
-          [
-            "복수 진입점",
-            "영화·극장·특별관 중 무엇을 먼저 선택해도 예매로 이어지도록 구성했습니다."
-          ],
-          [
-            "조건 유지",
-            "회차나 극장을 바꿀 때 그대로 가져갈 선택과 다시 확인해야 할 선택을 구분했습니다."
-          ]
-        ],
-        "image": "lotte-flow.jpg"
+        "title": "테스트 케이스 실행 결과",
+        "sourcePage": 89,
+        "imageSrc": "./assets/case-studies/pdf-pages/lotte-089.webp"
       },
       {
-        "title": "프로토타입·검증 과업 설계",
-        "summary": "시안을 비교해 평가 과업을 정했습니다.",
-        "sections": [
-          [
-            "설계 대조",
-            "기능 정의와 프로토타입 화면이 맞지 않는 지점을 찾아 선택과 예매 연결을 보완했습니다."
-          ],
-          [
-            "검증 기준",
-            "영화 찾기, 특별관과 좌석 시야 비교, 예매 조건 변경을 과업으로 두었습니다."
-          ]
-        ],
-        "image": "lotte-review.jpg"
+        "title": "주요 결정과 담당 기록",
+        "sourcePage": 114,
+        "imageSrc": "./assets/case-studies/pdf-pages/lotte-114.webp"
       }
     ]
   },
@@ -1858,7 +1809,8 @@ const caseStudies = {
         ],
         "image": "lotte-review.jpg"
       }
-    ]
+    ],
+    "hidden": true
   },
   "portfolio-storyboard": {
     "title": "[포트폴리오] 화면설계서",
@@ -2219,7 +2171,7 @@ return {isFormspreeEndpoint, sendContactMessage, initContactForm};
 
 // pdf-documents.js
 __modules["pdf-documents.js"] = (() => {
-// Generated by prepare-pdf-titles.py. Original page data is preserved.
+// Original page data is preserved.
 const pdfDocuments = {
   "chak": {
     "filename": "착!(Chak!)_정서영.pdf",
@@ -2286,6 +2238,12 @@ const pdfDocuments = {
     "sourceSize": 3035097,
     "sourceSha256": "ac0fd649bd3bdcabf7b260ba4d2dc1d8d82bd2636b75268440e642bb19fae4a2",
     "append": "MyAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKL1ZpZXdlclByZWZlcmVuY2VzIDw8Ci9EaXNwbGF5RG9jVGl0bGUgdHJ1ZQo+Pgo+PgplbmRvYmoKNzYwIDAgb2JqPDwKL1R5cGUgL1hSZWYKL1NpemUgNzYxCi9Sb290IDMgMCBSCi9GaWx0ZXIgL0ZsYXRlRGVjb2RlCi9JbmRleCBbIDMgMSBdCi9XIFsgMSA0IDEgXQovUHJldiAzMDE5ODE0Ci9MZW5ndGggMTQKPj4Kc3RyZWFtCnicY2TQ87/JAAADYwFYCmVuZHN0cmVhbQplbmRvYmoKc3RhcnR4cmVmCjMwMzUxOTMKJSVFT0YK"
+  },
+  "lotte": {
+    "filename": "롯데시네마 UX리뉴얼기획서_정서영.pdf",
+    "sourceSize": 41963838,
+    "sourceSha256": "3049d3129ad40b67cd465655f33eec7b106540efe584f1aa7eb55700e356db9e",
+    "append": ""
   }
 };
 
@@ -3227,6 +3185,7 @@ const listingMethods = {
   bridge: '사용자 조사 · 정보 구조',
   korail: '사용성 테스트 · 아이트래킹',
   bluedog: '현장 조사 · 서비스 기획',
+  lotte: 'UX/UI 기획 · 사용성 검증',
 };
 
 function homeProjectDetails(project, {caseStudies = {}, summaries = {}} = {}) {
@@ -3318,7 +3277,7 @@ const pdfProjectNames = {
 const allProjects = sourceProjects.map(p => ({
   ...p,
   pdfProjectName: pdfProjectNames[p.id] ?? p.title,
-  documentType: ['chak','bridge','bluedog'].includes(p.id) ? 'plan' : p.id === 'korail' ? 'report' : 'proposal',
+  documentType: ['chak','bridge','bluedog','lotte'].includes(p.id) ? 'plan' : p.id === 'korail' ? 'report' : 'proposal',
 }));
 for (const id of ['chak','lotte','bluedog','rocketfresh','kaywon']) {
   const original = allProjects.find(p => p.id === id);
