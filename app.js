@@ -3232,7 +3232,8 @@ function initProjectHero(track, projects, context, ids) {
   const backgrounds = [...hero.querySelectorAll('[data-hero-background]')];
   const slides = [...track.querySelectorAll('[data-hero-slide]')];
   const pagination = controls.querySelector('[data-hero-pagination]');
-  pagination.innerHTML = items.map((project, index) => `<button type="button" data-hero-go="${index}" aria-label="${escape(project.title)} 대표 프로젝트 보기" aria-current="${index === 0}">${String(index + 1).padStart(2,'0')}</button>`).join('');
+  pagination.style.setProperty('--hero-count', items.length);
+  pagination.innerHTML = `<span class="project-hero-indicator" aria-hidden="true"></span>` + items.map((project, index) => `<button type="button" data-hero-go="${index}" aria-label="${escape(project.title)} 대표 프로젝트 보기" aria-current="${index === 0}"></button>`).join('');
   const pages = [...pagination.querySelectorAll('[data-hero-go]')];
   let current = 0, timer = 0, paused = false, visible = true, focused = false;
   const delay = 6000;
@@ -3247,6 +3248,7 @@ function initProjectHero(track, projects, context, ids) {
   };
   const show = index => {
     current = (index + items.length) % items.length;
+    pagination.style.setProperty('--hero-index', current);
     slides.forEach((slide, i) => {
       slide.classList.toggle('is-active', i === current);
       slide.setAttribute('aria-hidden', String(i !== current));
@@ -3273,8 +3275,8 @@ function initProjectHero(track, projects, context, ids) {
   track.addEventListener('keydown', event => {
     if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
     event.preventDefault();
-    controls.querySelector(event.key === 'ArrowRight' ? '[data-hero-next]' : '[data-hero-previous]').focus();
     show(current + (event.key === 'ArrowRight' ? 1 : -1));
+    pages[current].focus();
   });
   track.addEventListener('focusin', () => {focused = true; schedule();});
   track.addEventListener('focusout', event => {if (!track.contains(event.relatedTarget)) {focused = false; schedule();}});
