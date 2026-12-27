@@ -2859,7 +2859,7 @@ function initProjectHero(track, projects, context, ids) {
     <a class="project-hero-image" href="${projectUrl(project.id)}" aria-label="${escape(project.title)} 프로젝트 상세 보기"><img src="${escape(project.cover)}" alt="${escape(project.title)} 대표 이미지" width="1920" height="1080" fetchpriority="${index === 0 ? 'high' : 'auto'}" decoding="async">${project.coverHover ? `<img class="project-hero-hover" src="${escape(project.coverHover)}" alt="" aria-hidden="true" width="1920" height="1080" decoding="async">` : ''}</a>
     <div class="project-hero-copy">
       <p class="project-hero-category">${escape(copy[project.id]?.category || project.type)}</p>
-      <h2>${escape(copy[project.id]?.title || project.title)}</h2>
+      <h3>${escape(copy[project.id]?.title || project.title)}</h3>
       <p class="project-hero-definition">${escape(context.summaries[project.id] || project.subtitle)}</p>
       <p class="project-hero-description">${(copy[project.id]?.description || [project.lead]).map(text => `<span>${escape(text)}</span>`).join('')}</p>
       <a class="project-hero-link" href="${projectUrl(project.id)}">프로젝트 풀어보기 <span aria-hidden="true">↗</span></a>
@@ -2880,7 +2880,8 @@ function initProjectHero(track, projects, context, ids) {
   pagination.style.setProperty('--hero-count', items.length);
   pagination.innerHTML = `<span class="project-hero-indicator" aria-hidden="true"></span>` + items.map((project, index) => `<button type="button" data-hero-go="${index}" aria-label="${escape(project.title)} 대표 프로젝트 보기" aria-current="${index === 0}"></button>`).join('');
   const pages = [...pagination.querySelectorAll('[data-hero-go]')];
-  let current = 0, timer = 0, paused = false, visible = true, focused = false;
+  let current = 0, timer = 0, paused = false, visible = true, focused = false, initialized = false, transitionVersion = 0;
+  let slideAnimations = [];
   const delay = 6000;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const previous = controls.querySelector('[data-hero-previous]');
@@ -2892,7 +2893,16 @@ function initProjectHero(track, projects, context, ids) {
     if (!paused && !focused && visible && !home.hidden && !document.hidden && !motion.matches) timer = setTimeout(() => show(current + 1), delay);
   };
   const show = index => {
-    current = (index + items.length) % items.length;
+    const nextIndex = (index + items.length) % items.length;
+    if (initialized && nextIndex === current) {schedule(); return;}
+    const outgoing = slides[current];
+    const direction = index < current ? -1 : 1;
+    const animateChange = initialized && !motion.matches && typeof track.animate === 'function';
+    const version = ++transitionVersion;
+    slideAnimations.forEach(animation => animation.cancel());
+    slideAnimations = [];
+    slides.forEach(slide => slide.classList.remove('is-leaving'));
+    current = nextIndex;
     pagination.style.setProperty('--hero-index', current);
     slides.forEach((slide, i) => {
       slide.classList.toggle('is-active', i === current);
@@ -2901,6 +2911,27 @@ function initProjectHero(track, projects, context, ids) {
       backgrounds[i]?.classList.toggle('is-active', i === current);
       pages[i].setAttribute('aria-current', String(i === current));
     });
+    if (animateChange) {
+      outgoing.classList.add('is-leaving');
+      const fade = outgoing.animate([{opacity:1},{opacity:0}], {duration:160,easing:'ease-out',fill:'forwards'});
+      slideAnimations.push(fade);
+      const cleanup = () => {if (version === transitionVersion) outgoing.classList.remove('is-leaving');};
+      fade.finished.then(cleanup, cleanup);
+      const incoming = slides[current];
+      // The frame moves independently of the image's existing hover zoom.
+      slideAnimations.push(incoming.querySelector('.project-hero-image').animate([
+        {opacity:0,transform:`translate3d(${direction * 28}px,0,0) scale(.985)`,offset:0},
+        {opacity:1,transform:`translate3d(${-direction * 1.5}px,0,0) scale(1.001)`,offset:.76},
+        {opacity:1,transform:'translate3d(0,0,0) scale(1)',offset:1},
+      ], {duration:820,delay:100,easing:'cubic-bezier(.22,.61,.36,1)',fill:'backwards'}));
+      [...incoming.querySelector('.project-hero-copy').children].forEach((element, i) => {
+        slideAnimations.push(element.animate([
+          {opacity:0,transform:'translate3d(0,12px,0)'},
+          {opacity:1,transform:'translate3d(0,0,0)'},
+        ], {duration:560,delay:160 + i * 32,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'}));
+      });
+    }
+    initialized = true;
     status.textContent = `${String(current + 1).padStart(2,'0')} / ${String(items.length).padStart(2,'0')}`;
     schedule();
   };
@@ -2932,7 +2963,14 @@ function initProjectHero(track, projects, context, ids) {
   });
   if (window.IntersectionObserver) new IntersectionObserver(entries => {visible = entries[0].isIntersecting; schedule();}, {threshold:.15}).observe(hero);
   document.addEventListener('visibilitychange', schedule);
-  motion.addEventListener('change', schedule);
+  motion.addEventListener('change', () => {
+    if (motion.matches) {
+      ++transitionVersion;
+      slideAnimations.forEach(animation => animation.cancel());
+      slides.forEach(slide => slide.classList.remove('is-leaving'));
+    }
+    schedule();
+  });
   show(0);
 }
 
