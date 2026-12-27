@@ -1,3 +1,5 @@
+import { initProjectHero } from './project-hero.js';
+
 const listingKinds = [['all', '전체'], ['plan', '기획서'], ['report', '보고서'], ['storyboard', '화면설계서']];
 const listingMethods = {
   chak: '서비스 기획 · MVP 검증',
@@ -44,7 +46,9 @@ export function initHomeCatalogue(home, context) {
   const filterBar = home.querySelector('#home-project-filters');
   const count = home.querySelector('#home-project-count');
   const kinds = listingKinds.filter(([id]) => id === 'all' || projects.some(project => project.documentType === id));
-  featuredGrid.innerHTML = featuredIds.map(id => projects.find(project => project.id === id)).filter(Boolean)
+  const heroIds = featuredGrid.getAttribute?.('data-hero-projects');
+  if (heroIds) initProjectHero(featuredGrid, projects, context, heroIds.split(','));
+  else featuredGrid.innerHTML = featuredIds.map(id => projects.find(project => project.id === id)).filter(Boolean)
     .map((project, index) => homeProjectEntry(project, context, {featured:true, index})).join('');
   filterBar.innerHTML = kinds.map(([id, label]) => `<button type="button" data-home-filter="${id}" aria-pressed="${id === 'all'}">${escape(label)} ${projects.filter(project => id === 'all' || project.documentType === id).length}</button>`).join('');
   let active = 'all';
