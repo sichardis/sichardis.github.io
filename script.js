@@ -15,6 +15,7 @@ import { initPageReveals } from './page-reveal.js';
 import { initDocumentMenus } from './document-menus.js';
 import { initProfileRecords } from './profile-records.js';
 import { initHomeCatalogue, homeProjectEntry } from './home-catalogue.js';
+import { initHeroHeader } from './project-hero.js';
 
 initSmoothScrolling();
 
@@ -276,6 +277,7 @@ function renderRoute({ focus = false } = {}) {
   else if (!keepMomentPosition) { window.scrollTo({top:restoreList ? listScroll : 0,behavior:'instant'}); if (focus && !(page === 'moments' && route[1])) $('#content').focus({preventScroll:true}); }
   homeReveals.setActive(page === 'home');
   pageReveals.setRoute(page);
+  heroHeader.refresh();
 }
 
 $('[data-page="projects"] .filters').addEventListener('click', event => {
@@ -477,6 +479,7 @@ $('[data-image-size]').addEventListener('click', event => {
 });
 const moments = initMoments(document.querySelector('[data-page="moments"]'));
 initHomeCatalogue($('[data-page="home"]'), {projects, featuredIds, caseStudies, summaries, escape, projectUrl});
+const heroHeader = initHeroHeader($('.project-hero'), $('[data-page="home"]'), $('.site-header'));
 const homeReveals = initHomeReveals($('[data-page="home"]'), $('#contact-section'));
 const pageReveals = initPageReveals($('[data-page="about"]'), $('[data-page="projects"]'), $('#contact-section'));
 let routeTransition;
