@@ -8,8 +8,8 @@
   <title>정서영 Seoyeong Jeong | 포트폴리오</title>
   <link rel="icon" href="./assets/favicon.svg?v=orange-2" type="image/svg+xml">
   <link rel="preload" href="./assets/fonts/pretendard-hero-20261209.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./app.css?v=62862f08b2c8">
-  <script defer src="./app.js?v=64e0c264fbb0"></script>
+  <link rel="stylesheet" href="./app.css?v=eb59c598f847">
+  <script defer src="./app.js?v=4ee9df7277f9"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">본문으로 건너뛰기</a>
@@ -27,15 +27,18 @@
   <main id="content" tabindex="-1">
     <div data-page="home" class="home-editorial home-catalogue home-cinematic">
       <section class="project-hero" id="selected" aria-labelledby="hero-title">
-        <img class="project-hero-background" src="./assets/optimized/home/chak-hero-background.webp" alt="" aria-hidden="true" width="1920" height="996" fetchpriority="high" decoding="async">
+        <img class="project-hero-background is-active" src="./assets/optimized/home/chak-hero-background.webp" alt="" aria-hidden="true" width="1920" height="996" fetchpriority="high" decoding="async">
         <div class="container project-hero-inner">
           <header class="project-hero-intro">
             <h1 id="hero-title">실마리를 찾아, 근거로 매듭짓는 정서영입니다.</h1>
             <p>사용자가 어디서 막히는지 살펴보며 개선할 방법을 찾고, 그 아이디어를 화면과 문서로 구체화합니다. 실제 사용 과정을 보며 해결안을 다듬어온 경험을 바탕으로, 앞으로는 기획·디자인·기술을 연결해 해결안을 구현하고 검증하는 역량을 키워가겠습니다.</p>
           </header>
           <div class="project-hero-carousel" role="region" aria-roledescription="캐러셀" aria-label="대표 프로젝트">
-            <div class="project-hero-track" id="home-featured-grid" data-hero-projects="chak"></div>
-            <div class="project-hero-controls" hidden><button type="button" data-hero-previous aria-label="이전 대표 프로젝트">←</button><span data-hero-status aria-live="polite"></span><button type="button" data-hero-next aria-label="다음 대표 프로젝트">→</button></div>
+            <div class="project-hero-track" id="home-featured-grid" data-hero-projects="chak,bridge,lotte"></div>
+            <div class="project-hero-controls" hidden>
+              <div class="project-hero-pagination" aria-label="대표 프로젝트 선택" data-hero-pagination></div>
+              <div class="project-hero-navigation"><span data-hero-status></span><button type="button" data-hero-previous aria-label="이전 대표 프로젝트">←</button><button type="button" data-hero-next aria-label="다음 대표 프로젝트">→</button><button type="button" data-hero-pause aria-label="대표 프로젝트 자동 재생 멈추기" aria-pressed="false">Ⅱ</button></div>
+            </div>
           </div>
         </div>
       </section>

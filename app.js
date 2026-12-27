@@ -3181,7 +3181,7 @@ return {profileRecords, createProfileRecordController, initProfileRecords};
 
 // project-hero.js
 __modules["project-hero.js"] = (() => {
-// The first draft contains Chak; further project IDs can use the same carousel.
+// Keep the header transparent only while it overlaps the hero.
 function initHeroHeader(hero, home, header) {
   let observer;
   const refresh = () => {
@@ -3205,39 +3205,88 @@ function initHeroHeader(hero, home, header) {
 function initProjectHero(track, projects, context, ids) {
   const {escape, projectUrl} = context;
   const items = ids.map(id => projects.find(project => project.id === id)).filter(Boolean);
-  track.innerHTML = items.map((project, index) => `<article class="project-hero-slide" role="group" aria-roledescription="슬라이드" aria-label="${index + 1} / ${items.length}" data-hero-slide>
+  const copy = {
+    chak: {category:'서비스 기획 · MVP 검증',title:'착! (Chak!)',description:['착!(Chak!)은 현장 캠페인과 SNS, 앱을 통해 배려를 실천하고 경험과 감정을 기록하는 캠페인 서비스입니다.','한 번의 배려가 다음의 배려로 이어지는 일상을 만듭니다.']},
+    bridge: {category:'사용자 조사 · 정보 구조',title:'브릿지 (Bridge)',description:['시니어의 경험을 지원 직무에 맞는 커리어 프로필로 연결하는 서비스입니다.','대화로 경험을 정리하고 키워드를 확인·수정해 프로필을 완성하는 흐름을 기획했습니다.']},
+    lotte: {category:'UX/UI 기획 · 사용성 검증',title:'롯데시네마',description:['특별관의 차이를 이해하고 원하는 관람 조건으로 예매하도록 앱의 탐색·비교 흐름을 재설계했습니다.','사용자 테스트와 프로토타입 검증을 바탕으로 개선 방향을 다듬었습니다.']},
+  };
+  track.innerHTML = items.map((project, index) => `<article class="project-hero-slide${index === 0 ? ' is-active' : ''}" role="group" aria-roledescription="슬라이드" aria-label="${index + 1} / ${items.length}" aria-hidden="${index !== 0}" ${index ? 'inert' : ''} data-hero-slide>
     <a class="project-hero-image" href="${projectUrl(project.id)}" aria-label="${escape(project.title)} 프로젝트 상세 보기"><img src="${escape(project.cover)}" alt="${escape(project.title)} 대표 이미지" width="1920" height="1080" fetchpriority="${index === 0 ? 'high' : 'auto'}" decoding="async">${project.coverHover ? `<img class="project-hero-hover" src="${escape(project.coverHover)}" alt="" aria-hidden="true" width="1920" height="1080" decoding="async">` : ''}</a>
     <div class="project-hero-copy">
-      <p class="project-hero-category">서비스 기획 · MVP 검증</p>
-      <h2>${project.id === 'chak' ? '착! (Chak!)' : escape(project.title)}</h2>
+      <p class="project-hero-category">${escape(copy[project.id]?.category || project.type)}</p>
+      <h2>${escape(copy[project.id]?.title || project.title)}</h2>
       <p class="project-hero-definition">${escape(context.summaries[project.id] || project.subtitle)}</p>
-      <p class="project-hero-description">착!(Chak!)은 현장 캠페인과 SNS, 앱을 통해 배려를 실천하고 경험과 감정을 기록하는 캠페인 서비스입니다. 한 번의 배려가 다음의 배려로 이어지는 일상을 만듭니다.</p>
+      <p class="project-hero-description">${(copy[project.id]?.description || [project.lead]).map(text => `<span>${escape(text)}</span>`).join('')}</p>
       <a class="project-hero-link" href="${projectUrl(project.id)}">프로젝트 풀어보기 <span aria-hidden="true">↗</span></a>
     </div>
   </article>`).join('');
   const controls = track.parentElement.querySelector('.project-hero-controls');
   controls.hidden = items.length < 2;
   if (items.length < 2) return;
-  let current = 0;
+  const hero = track.closest('.project-hero');
+  const home = hero.closest('[data-page]');
+  const firstBackground = hero.querySelector('.project-hero-background');
+  firstBackground.classList.add('is-active');
+  firstBackground.setAttribute('data-hero-background', '');
+  firstBackground.insertAdjacentHTML('afterend', items.slice(1).map(project => `<img class="project-hero-background" data-hero-background src="${escape(project.cover)}" alt="" aria-hidden="true" width="1920" height="1080" decoding="async">`).join(''));
+  const backgrounds = [...hero.querySelectorAll('[data-hero-background]')];
+  const slides = [...track.querySelectorAll('[data-hero-slide]')];
+  const pagination = controls.querySelector('[data-hero-pagination]');
+  pagination.innerHTML = items.map((project, index) => `<button type="button" data-hero-go="${index}" aria-label="${escape(project.title)} 대표 프로젝트 보기" aria-current="${index === 0}">${String(index + 1).padStart(2,'0')}</button>`).join('');
+  const pages = [...pagination.querySelectorAll('[data-hero-go]')];
+  let current = 0, timer = 0, paused = false, visible = true, focused = false;
+  const delay = 6000;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const previous = controls.querySelector('[data-hero-previous]');
   const next = controls.querySelector('[data-hero-next]');
+  const pause = controls.querySelector('[data-hero-pause]');
   const status = controls.querySelector('[data-hero-status]');
-  const update = () => {
-    current = Math.round(track.scrollLeft / track.clientWidth);
-    previous.disabled = current === 0;
-    next.disabled = current >= items.length - 1;
-    status.textContent = `${current + 1} / ${items.length}`;
+  const schedule = () => {
+    clearTimeout(timer);
+    if (!paused && !focused && visible && !home.hidden && !document.hidden && !motion.matches) timer = setTimeout(() => show(current + 1), delay);
   };
-  const move = delta => track.scrollTo({left: Math.max(0, Math.min(items.length - 1, current + delta)) * track.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
-  previous.addEventListener('click', () => move(-1));
-  next.addEventListener('click', () => move(1));
-  track.addEventListener('scroll', update, {passive:true});
+  const show = index => {
+    current = (index + items.length) % items.length;
+    slides.forEach((slide, i) => {
+      slide.classList.toggle('is-active', i === current);
+      slide.setAttribute('aria-hidden', String(i !== current));
+      slide.inert = i !== current;
+      backgrounds[i]?.classList.toggle('is-active', i === current);
+      pages[i].setAttribute('aria-current', String(i === current));
+    });
+    status.textContent = `${String(current + 1).padStart(2,'0')} / ${String(items.length).padStart(2,'0')}`;
+    schedule();
+  };
+  previous.addEventListener('click', () => show(current - 1));
+  next.addEventListener('click', () => show(current + 1));
+  pagination.addEventListener('click', event => {
+    const button = event.target.closest('[data-hero-go]');
+    if (button) show(Number(button.dataset.heroGo));
+  });
+  pause.addEventListener('click', () => {
+    paused = !paused;
+    pause.setAttribute('aria-pressed', String(paused));
+    pause.setAttribute('aria-label', paused ? '대표 프로젝트 자동 재생 시작하기' : '대표 프로젝트 자동 재생 멈추기');
+    pause.textContent = paused ? '▷' : 'Ⅱ';
+    schedule();
+  });
   track.addEventListener('keydown', event => {
     if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
     event.preventDefault();
-    move(event.key === 'ArrowRight' ? 1 : -1);
+    controls.querySelector(event.key === 'ArrowRight' ? '[data-hero-next]' : '[data-hero-previous]').focus();
+    show(current + (event.key === 'ArrowRight' ? 1 : -1));
   });
-  update();
+  track.addEventListener('focusin', () => {focused = true; schedule();});
+  track.addEventListener('focusout', event => {if (!track.contains(event.relatedTarget)) {focused = false; schedule();}});
+  hero.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'touch') return;
+    const start = event.clientX, startY = event.clientY;
+    hero.addEventListener('pointerup', end => {if (Math.abs(end.clientX - start) > Math.max(60, Math.abs(end.clientY - startY))) show(current + (end.clientX < start ? 1 : -1));}, {once:true});
+  });
+  if (window.IntersectionObserver) new IntersectionObserver(entries => {visible = entries[0].isIntersecting; schedule();}, {threshold:.15}).observe(hero);
+  document.addEventListener('visibilitychange', schedule);
+  motion.addEventListener('change', schedule);
+  show(0);
 }
 
 return {initHeroHeader, initProjectHero};
