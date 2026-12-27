@@ -12,6 +12,7 @@
 .document-links .document-menu .document-button::after {
   content:'↗'; color:inherit; font-size:inherit; transform:none;
 }
+.document-links .document-menu .document-button:is(:hover,:focus-visible){background:transparent;color:inherit;}
 .document-menu-toggle {
   display:grid; place-items:center; flex:0 0 32px; width:32px; padding:0;
   border:0; border-radius:0 7px 7px 0; background:transparent; color:inherit; cursor:pointer;
@@ -53,3 +54,10 @@
 .document-download-menu > a > span { display:grid; place-items:center; width:var(--document-action-width); font-size:18px; line-height:1; }
 @media(max-width:800px) { .document-links .document-menu { --document-action-width:40px; } }
 #content .document-links .document-download-menu > a { padding-right:0; }
+
+/* Keep the footer documents in the same preview/download menu as the profile. */
+.site-footer .footer-documents{display:flex;flex-wrap:wrap;flex-direction:row;align-items:flex-start;gap:12px;margin-top:24px;max-width:none;}
+.site-footer .footer-documents .document-button{display:flex;min-height:44px;margin:0;padding:10px 16px;font-size:14px;line-height:1.5;white-space:nowrap;}
+.site-footer .footer-documents .document-download-menu > a{display:grid;min-height:44px;margin:0;padding:10px 0 10px 16px;font-size:14px;line-height:1.5;}
+.site-footer .footer-documents a:is(:hover,:focus-visible){text-decoration:none;}
+@media(max-width:680px){.site-footer .footer-documents{gap:10px;}.site-footer .footer-documents .document-button{font-size:13px;}}

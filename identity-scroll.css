@@ -27,8 +27,8 @@
 
 .home-editorial .thread-artwork .identity-knot-stroke { display:block; width:100%; height:auto; aspect-ratio:3/1; overflow:visible; }
 .identity-knot-stroke path { fill:none; stroke-linecap:round; stroke-linejoin:round; }
-.identity-knot-stroke .knot-stroke-guide { stroke:var(--accent,#ff8b1e); stroke-width:28; opacity:.14; }
-.identity-knot-stroke .knot-stroke-live { stroke:var(--accent,#ff8b1e); stroke-width:30; }
+.identity-knot-stroke .knot-stroke-guide { stroke:var(--accent,#303030); stroke-width:28; opacity:.14; }
+.identity-knot-stroke .knot-stroke-live { stroke:var(--accent,#303030); stroke-width:30; }
 .identity-knot-stroke .knot-stroke-gap { stroke:#fff; stroke-width:48; stroke-linecap:butt; }
 
 .home-editorial .thread-artwork .identity-knot-stroke[hidden] { display:none; }

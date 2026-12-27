@@ -1,5 +1,5 @@
 /* Chak: readable decisions, observed operations, then screen-led final design. */
-.chak-case-story { --story-unit:var(--desktop-unit,1px); --chak-panel:#fffaf5; --chak-muted:#666; }
+.chak-case-story { --story-unit:var(--desktop-unit,1px); --chak-panel:#fbfbfb; --chak-muted:#666; }
 .project-detail .chak-case-story .bridge-section + .bridge-section { margin-top:calc(80 * var(--story-unit)); padding-top:0; border-top:0; }
 .chak-case-story .chak-icon { flex:none; width:calc(22 * var(--story-unit)); height:calc(22 * var(--story-unit)); color:var(--accent); }
 .project-detail .chak-case-story .bridge-section > h2 { margin-bottom:calc(28 * var(--story-unit)); font-size:calc(28 * var(--story-unit)); line-height:1.45; letter-spacing:-.035em; text-wrap:balance; }
@@ -16,7 +16,7 @@
 .chak-case-story .chak-awards { display:grid; gap:calc(10 * var(--story-unit)); list-style:none; padding:0; margin:calc(28 * var(--story-unit)) 0 0; }
 .project-detail .chak-case-story .chak-awards li { display:flex; align-items:flex-start; gap:calc(12 * var(--story-unit)); margin:0; color:var(--accent); font-size:calc(15 * var(--story-unit)); line-height:1.65; }
 .chak-case-story .chak-awards .project-award-trophy { flex:0 0 calc(24 * var(--story-unit)); text-align:center; }
-.chak-case-story .chak-story-map { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:calc(24 * var(--story-unit)); padding:calc(28 * var(--story-unit)); margin-top:calc(32 * var(--story-unit)); background:linear-gradient(135deg,#fff9f3,#fff 35%); border-radius:12px; }
+.chak-case-story .chak-story-map { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:calc(24 * var(--story-unit)); padding:calc(28 * var(--story-unit)); margin-top:calc(32 * var(--story-unit)); background:linear-gradient(135deg,#fafafa,#fff 35%); border-radius:12px; }
 .chak-case-story .chak-story-map > div { display:grid; grid-template-columns:calc(22 * var(--story-unit)) 1fr; gap:0 calc(12 * var(--story-unit)); align-content:start; }
 .chak-case-story .chak-story-map span { color:#222; font-size:calc(15 * var(--story-unit)); font-weight:600; line-height:1.6; }
 .project-detail .chak-case-story .chak-story-map p { grid-column:2; margin:calc(8 * var(--story-unit)) 0 0; font-size:calc(14 * var(--story-unit)); line-height:1.7; }
@@ -48,7 +48,7 @@
 .chak-case-story .chak-subheading { margin-top:calc(48 * var(--story-unit)); }
 .project-detail .chak-case-story .chak-subheading h3 { margin:0 0 calc(16 * var(--story-unit)); color:#222; font-size:calc(20 * var(--story-unit)); font-weight:600; }
 .project-detail .chak-case-story .chak-subheading > p { margin:0 0 calc(28 * var(--story-unit)); }
-.chak-case-story .chak-improvements article { display:flex; flex-direction:column; align-items:flex-start; min-width:0; padding:calc(28 * var(--story-unit)); border:1px solid #f1e3d5; border-radius:12px; background:var(--chak-panel); }
+.chak-case-story .chak-improvements article { display:flex; flex-direction:column; align-items:flex-start; min-width:0; padding:calc(28 * var(--story-unit)); border:1px solid #e5e5e5; border-radius:12px; background:var(--chak-panel); }
 .chak-case-story .chak-improvements h4 { margin:0; color:#222; font-size:calc(18 * var(--story-unit)); font-weight:600; line-height:1.6; }
 .project-detail .chak-case-story .chak-improvements p { margin:calc(14 * var(--story-unit)) 0 calc(22 * var(--story-unit)); padding:0; border:0; color:#555; font-size:calc(16 * var(--story-unit)); line-height:1.8; }
 .chak-case-story .chak-improvements .chak-icon { margin-top:auto; transform:rotate(90deg); width:calc(19 * var(--story-unit)); height:calc(19 * var(--story-unit)); }

@@ -3210,7 +3210,7 @@ function initProjectHero(track, projects, context, ids) {
     bridge: {category:'사용자 조사 · 정보 구조',title:'브릿지 (Bridge)',description:['시니어의 경험을 지원 직무에 맞는 커리어 프로필로 연결하는 서비스입니다.','대화로 경험을 정리하고 키워드를 확인·수정해 프로필을 완성하는 흐름을 기획했습니다.']},
     lotte: {category:'UX/UI 기획 · 사용성 검증',title:'롯데시네마',description:['특별관의 차이를 이해하고 원하는 관람 조건으로 예매하도록 앱의 탐색·비교 흐름을 재설계했습니다.','사용자 테스트와 프로토타입 검증을 바탕으로 개선 방향을 다듬었습니다.']},
   };
-  track.innerHTML = items.map((project, index) => `<article class="project-hero-slide${index === 0 ? ' is-active' : ''}" role="group" aria-roledescription="슬라이드" aria-label="${index + 1} / ${items.length}" aria-hidden="${index !== 0}" ${index ? 'inert' : ''} data-hero-slide>
+  track.innerHTML = items.map((project, index) => `<article class="project-hero-slide${index === 0 ? ' is-active' : ''}" role="group" aria-roledescription="슬라이드" aria-label="${index + 1} / ${items.length}" aria-hidden="${index !== 0}" ${index ? 'inert' : ''} data-hero-slide data-hero-project="${escape(project.id)}">
     <a class="project-hero-image" href="${projectUrl(project.id)}" aria-label="${escape(project.title)} 프로젝트 상세 보기"><img src="${escape(project.cover)}" alt="${escape(project.title)} 대표 이미지" width="1920" height="1080" fetchpriority="${index === 0 ? 'high' : 'auto'}" decoding="async">${project.coverHover ? `<img class="project-hero-hover" src="${escape(project.coverHover)}" alt="" aria-hidden="true" width="1920" height="1080" decoding="async">` : ''}</a>
     <div class="project-hero-copy">
       <p class="project-hero-category">${escape(copy[project.id]?.category || project.type)}</p>
@@ -3326,7 +3326,7 @@ function homeProjectEntry(project, context, {featured = false, index = 0, catalo
   const image = project.coverThumb || project.cover;
   const hover = project.coverHover ? `<img class="home-entry-hover" src="${escape(project.coverHover)}" alt="" aria-hidden="true" width="1920" height="1080" loading="${loading}" decoding="async">` : '';
   const animationStyle = Number.isInteger(filterOrder) ? ` style="--filter-delay:${24 + filterOrder * 28}ms"` : '';
-  return `<article class="home-project-entry${catalogue ? ' project-card' : ''}"${animationStyle}${featured ? ` id="case-${escape(project.id)}"` : ''}>
+  return `<article class="home-project-entry${catalogue ? ' project-card' : ''}" data-project-id="${escape(project.id)}"${animationStyle}${featured ? ` id="case-${escape(project.id)}"` : ''}>
     <a href="${projectUrl(project.id)}">
       <div class="home-entry-image"><img src="${escape(image)}" alt="${escape(project.title)} 프로젝트 표지" width="1920" height="1080" loading="${loading}" decoding="async" fetchpriority="${featured && index === 0 ? 'high' : priority}">${hover}</div>
       <div class="home-entry-text"><p class="home-entry-kicker">${escape(kicker)}</p><h3${featured ? ` id="case-title-${escape(project.id)}" tabindex="-1"` : ''}>${escape(title)}</h3><p class="home-entry-description">${escape(description)}</p></div>

@@ -29,7 +29,7 @@ export function homeProjectEntry(project, context, {featured = false, index = 0,
   const image = project.coverThumb || project.cover;
   const hover = project.coverHover ? `<img class="home-entry-hover" src="${escape(project.coverHover)}" alt="" aria-hidden="true" width="1920" height="1080" loading="${loading}" decoding="async">` : '';
   const animationStyle = Number.isInteger(filterOrder) ? ` style="--filter-delay:${24 + filterOrder * 28}ms"` : '';
-  return `<article class="home-project-entry${catalogue ? ' project-card' : ''}"${animationStyle}${featured ? ` id="case-${escape(project.id)}"` : ''}>
+  return `<article class="home-project-entry${catalogue ? ' project-card' : ''}" data-project-id="${escape(project.id)}"${animationStyle}${featured ? ` id="case-${escape(project.id)}"` : ''}>
     <a href="${projectUrl(project.id)}">
       <div class="home-entry-image"><img src="${escape(image)}" alt="${escape(project.title)} 프로젝트 표지" width="1920" height="1080" loading="${loading}" decoding="async" fetchpriority="${featured && index === 0 ? 'high' : priority}">${hover}</div>
       <div class="home-entry-text"><p class="home-entry-kicker">${escape(kicker)}</p><h3${featured ? ` id="case-title-${escape(project.id)}" tabindex="-1"` : ''}>${escape(title)}</h3><p class="home-entry-description">${escape(description)}</p></div>

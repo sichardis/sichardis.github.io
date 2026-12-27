@@ -1,4 +1,4 @@
-.moments-page { --moment-orange:var(--accent,#f98d22); padding-bottom:clamp(80px,8vw,150px); }
+.moments-page { --moment-orange:var(--accent,#303030); padding-bottom:clamp(80px,8vw,150px); }
 .moments-intro { padding-top:60px; }
 .moments-page .moments-intro .page-heading { margin:0; }
 .moments-gallery { position:relative; margin-top:clamp(40px,4.5vw,80px); }

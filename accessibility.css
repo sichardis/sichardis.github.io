@@ -1,4 +1,4 @@
-/* Accent text uses the same orange as the site's brand color. */
+/* Accent text follows the shared neutral interface palette. */
 :root { --accent-ink: var(--accent); }
 .project-card-tags > span,
 .project-card--panel .project-card-description,
@@ -21,7 +21,7 @@
 .moments-story-body h3,
 .moments-toolbar button:hover { color: var(--accent-ink); }
 
-/* Solid orange controls use white labels, including nested text and icons. */
+/* Solid controls use white labels, including nested text and icons. */
 .document-button:is(:hover, :focus-visible),
 .document-button:is(:hover, :focus-visible)::after,
 .home-editorial .featured-index [role="tab"]:is(:hover, :focus-visible),
@@ -41,7 +41,7 @@
     .solid-link):is(:hover, :focus-visible) :is(span, strong, small, em, svg) { color: #fff !important; }
 .contact-form :is(input, textarea):focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
 
-.experience-copy .experience-scope { padding: 16px; border-left: 2px solid var(--accent); background: #fff8f1; font-size: 15px; }
+.experience-copy .experience-scope { padding: 16px; border-left: 2px solid var(--accent); background: #f9f9f9; font-size: 15px; }
 .experience-scope strong { display: block; margin-bottom: 6px; color: #333; }
 .experience-scenario { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 24px; padding-inline-start: 22px; color: #444; font-size: 14px; line-height: 1.7; }
 .experience-scenario li { padding-inline-start: 2px; }

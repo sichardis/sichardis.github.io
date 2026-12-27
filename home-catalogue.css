@@ -50,3 +50,5 @@
 @media(max-width:680px){.home-catalogue :is(#home-all-projects-grid,#work-grid){grid-template-columns:1fr;gap:36px;}.home-catalogue :is(#home-all-projects-grid,#work-grid) .home-entry-text{padding-top:18px;}}
 /* Project images share the same corners on the home and catalogue pages. */
 .home-catalogue .home-project-entry .home-entry-image{border-radius:8px;overflow:hidden;}
+.home-catalogue [data-project-id="bridge"] .home-entry-kicker{color:#085CF0;}
+.home-catalogue [data-project-id="lotte"] .home-entry-kicker{color:#EB192A;}

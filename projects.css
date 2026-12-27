@@ -4,7 +4,7 @@
 .process-card:is(:hover, :focus-visible),
 .process-card:is(:hover, :focus-visible) .case-process-placeholder {
   background-color: var(--accent);
-  color: #000;
+  color: #fff;
 }
 .process-card:has(> img) {
   display: grid;
