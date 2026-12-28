@@ -3411,7 +3411,7 @@ body.is-over-project-hero > .site-header{background:transparent;}
 /* case-study-design.css */
 /* Case-study reading system. Keep this scoped to project details. */
 #content .project-detail:has(.chak-editorial){max-width:1280px;}
-#content .chak-editorial{--case-surface:rgba(255,90,31,.07);--chak-panel:rgba(255,90,31,.07);--case-line:#e8e8ea;--case-copy:#4e5055;--story-unit:1px;--detail-unit:1px;}
+#content .chak-editorial{--case-surface:rgba(255,90,31,.03);--chak-panel:rgba(255,90,31,.03);--case-line:#e8e8ea;--case-copy:#4e5055;--story-unit:1px;--detail-unit:1px;}
 #content .chak-editorial .detail-meta-row{margin:0 0 30px;}
 #content .chak-editorial .detail-meta-row .eyebrow{margin:0;color:#72747a;font-size:16px;line-height:1.6;letter-spacing:-.01em;}
 #content .chak-editorial .detail-intro{display:grid;grid-template-columns:1.1fr 1fr;gap:64px;align-items:end;}

@@ -26,7 +26,7 @@ test('counts start only when visible, reach their exact targets quickly and run 
   for(const counter of s.counters)s.intersect(counter);
   assert.deepEqual(s.counters.map(c=>c.textContent),['0','0']);
   s.flush(0);s.flush(410);
-  assert.deepEqual(s.counters.map(c=>c.textContent),['28','47']);
+  assert.deepEqual(s.counters.map(c=>c.textContent),['4','7']);
   s.flush(820);assert.deepEqual(s.counters.map(c=>c.textContent),['32','54']);assert.equal(s.frames.size,0);
   s.intersect(s.counters[0]);assert.equal(s.frames.size,0);
 });
@@ -60,4 +60,15 @@ test('visible statistics settle gently and route cleanup cancels the visual moti
   s.flush(0);let previous=0;
   for(let time=82;time<820;time+=82){s.flush(time);const current=Number(s.counters[0].textContent);assert(current>=previous&&current<=32);previous=current;}
   s.controller.reset();assert.equal(effects[0].cancelled,true);assert.equal(s.counters[0].textContent,'32');assert.equal(s.frames.size,0);
+});
+
+
+test('counting starts slowly and gains speed after the middle',()=>{
+  const s=surface();s.controller.refresh();s.intersect(s.counters[1]);
+  s.flush(0);s.flush(205);const early=Number(s.counters[1].textContent);
+  s.flush(410);const middle=Number(s.counters[1].textContent);
+  s.flush(615);const late=Number(s.counters[1].textContent);
+  assert(early<middle&&middle<late);
+  assert(late-middle>middle-early);
+  s.flush(820);assert.equal(s.counters[1].textContent,'54');assert.equal(s.frames.size,0);
 });
