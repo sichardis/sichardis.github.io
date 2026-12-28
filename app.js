@@ -1918,7 +1918,7 @@ return {caseStudies};
 
 // chak-detail.js
 __modules["chak-detail.js"] = (() => {
-const { processCardsMarkup, pdfDownloadMarkup, teamPhotosMarkup, detailEditorialMarkup, detailStageHeading, caseEvidenceMarkup } = __modules["case-study.js"];
+const { processCardsMarkup, pdfDownloadMarkup, teamPhotosMarkup, detailEditorialMarkup, detailStageHeading, caseEvidenceMarkup, summaryMarkup } = __modules["case-study.js"];
 // Focus the project story on service planning, campaign participation and observed MVP operations.
 function chakDetailMarkup(project, hero, escape) {
   const nav = [['summary','한눈에 보기'],['background','실마리 찾기'],['mvp','실 엮기'],['result','매듭 짓기'],['process','전체 과정']];
@@ -1928,7 +1928,6 @@ function chakDetailMarkup(project, hero, escape) {
   };
   const icon = name => `<svg class="chak-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
   const details = (title, body) => `<details class="chak-details"><summary>${title}${icon('plus')}</summary><div class="chak-details-body">${body}</div></details>`;
-  const awards = project.award ? [project.award.title, ...(project.award.additionalTitles || [])] : [];
   const observations = [
     ['쌓인 기록을 돌아보기','다시 기록할 계기와 내 기록을 모아볼 공간이 부족했습니다.','캘린더 · 월간 리포트'],
     ['함께하는 사람의 반응','공감 참여가 일부에게 집중됐습니다.','그룹 스티커판 · 채팅'],
@@ -1938,8 +1937,7 @@ function chakDetailMarkup(project, hero, escape) {
   const article = `
       <section id="chak-summary" class="bridge-section" tabindex="-1">
         <h2>한눈에 보기</h2>
-        <div class="chak-role-grid"><div><h3>직접 담당</h3><p>서비스 기획 총괄 · 발표 PPT 제작</p></div><div><h3>팀원과 공동 진행</h3><p>아이디어 제안 · 사용성 검증</p></div></div>
-        <ul class="chak-awards">${awards.map(title=>`<li><span class="project-award-trophy" aria-hidden="true">🏆</span><span>${escape(title)}</span></li>`).join('')}</ul>
+        ${summaryMarkup({...project,tasks:'서비스 기획 총괄, 발표 PPT 제작, 아이디어 제안 (공동), 사용성 검증 (공동)'},escape,{includeFacts:false})}
 
       </section>
 

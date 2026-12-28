@@ -28,9 +28,9 @@ for (const id of Object.keys(pdfDocuments)) {
     assert.equal((html.match(/>PDF 다운로드</g) || []).length, 1);
     assert.doesNotMatch(html, /data-pdf-file-view|data-pdf-view/);
     assert(html.includes(p.pdfFilename));
-    assert(html.includes(id === 'chak' ? '직접 담당' : '역할'));
+    assert(html.includes('역할'));
     assert(html.includes('팀 구성'));
-    assert(html.includes(id === 'chak' ? 'class="chak-role-grid"' : 'class="task-list"'));
+    assert(html.includes('class="task-list"'));
   });
 }
 
@@ -96,6 +96,16 @@ test('Chak explains service planning and observed MVP operations', () => {
   assert(html.includes('아직 검증하지'));
   assert(html.includes('착! 체험하기'));
   assert.doesNotMatch(html, /id="chak-design"|data-section="chak-design"|data-chak-screen|화면설계서|최종 프로토타입 설계/);
+});
+
+test('Chak overview shares the award-first and task-list structure used by Bridge',()=>{
+  const html=chakDetailMarkup(project('chak'),'hero',escape);
+  const summary=html.slice(html.indexOf('id="chak-summary"'),html.indexOf('id="chak-background"'));
+  assert.equal((summary.match(/class="summary-award"/g)||[]).length,2);
+  assert(summary.indexOf('class="detail-overview"')<summary.indexOf('class="detail-task-block"'));
+  assert.match(summary,/주요 수행 과업/);
+  for(const task of ['서비스 기획 총괄','발표 PPT 제작','아이디어 제안 (공동)','사용성 검증 (공동)']) assert(summary.includes(task),task);
+  assert.doesNotMatch(summary,/chak-role-grid|직접 담당|팀원과 공동 진행/);
 });
 
 test('Chak planning excludes duplicate screen designs while the standalone storyboard stays complete', () => {
