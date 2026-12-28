@@ -8,6 +8,7 @@
 
 #content :is([data-page="home"],[data-page="projects"]) .home-project-toolbar{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:28px;}
 #content :is([data-page="home"],[data-page="projects"]) .home-project-toolbar>.work-toolbar{flex:1;min-width:0;margin:0;padding-bottom:0;}
+#content [data-page="projects"] .home-view-switch{margin-left:auto;}
 #content :is([data-page="home"],[data-page="projects"]) .home-view-switch{display:inline-flex;flex:none;border:1px solid #dedede;border-radius:8px;overflow:hidden;}
 #content :is([data-page="home"],[data-page="projects"]) .home-view-switch button{display:inline-flex;align-items:center;justify-content:center;gap:0;width:40px;min-height:40px;padding:10px;background:#fff;color:#7b7d82;font-size:14px;line-height:1.5;transform:none;translate:none;scale:1;transition:background-color 220ms ease,color 220ms ease;}
 #content :is([data-page="home"],[data-page="projects"]) .home-view-switch button+button{border-left:1px solid #dedede;}

@@ -93,6 +93,7 @@ function renderProjects({animate = false, focusFilter = false} = {}) {
   const viewport = $('#project-viewport');
   projectRowMotion ??= initProjectRow(viewport,workGrid,{home:$('[data-page="projects"]')});
   viewport.dataset.view = projectView;
+  $('[data-page="projects"] .home-project-toolbar>.work-toolbar').hidden = projectView === 'row';
   const entries = visible.map((project,index)=>homeProjectEntry(project,{caseStudies,summaries,escape,projectUrl},{catalogue:true,priority:index===0?'high':'auto',filterOrder:index}));
   workGrid.innerHTML = projectView === 'row' ? projectRowMarkup(entries) : entries.join('');
   document.querySelectorAll('[data-project-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.projectView===projectView)));
@@ -322,6 +323,7 @@ $('[data-page="projects"] .filters').addEventListener('click', event => {
 document.querySelectorAll('[data-project-view]').forEach(button=>button.addEventListener('click',()=>{
   if(button.dataset.projectView===projectView)return;
   projectView=button.dataset.projectView;
+  if (projectView === 'row') activeFilter='all';
   pageReveals.pauseProjects();
   renderProjects({animate:true});
 }));

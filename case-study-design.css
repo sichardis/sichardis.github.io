@@ -1,5 +1,5 @@
 /* Case-study reading system. Keep this scoped to project details. */
-#content .project-detail:has(.chak-editorial){max-width:1280px;}
+#content .project-detail:has(.chak-editorial){max-width:1440px;}
 #content .chak-editorial{--case-surface:rgba(255,90,31,.03);--chak-panel:rgba(255,90,31,.03);--case-line:#e8e8ea;--case-copy:#4e5055;--story-unit:1px;--detail-unit:1px;}
 #content .chak-editorial .detail-meta-row{margin:0 0 30px;}
 #content .chak-editorial .detail-meta-row .eyebrow{margin:0;color:#72747a;font-size:16px;line-height:1.6;letter-spacing:-.01em;}
@@ -15,9 +15,9 @@
 #content .chak-editorial .detail-cover{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;object-position:center;border:0;border-radius:8px;background:var(--case-surface);}
 
 /* A quiet reading rail, with a wider article and a deliberate section rhythm. */
-#content .chak-editorial .chak-editorial-body{grid-template-columns:152px minmax(0,1fr);gap:64px;margin-top:80px;}
+#content .chak-editorial .chak-editorial-body{grid-template-columns:160px minmax(0,1fr);gap:48px;margin-top:80px;}
 #content .chak-editorial .section-index{gap:6px;top:calc(var(--header-height) + 32px);padding:0;}
-#content .chak-editorial .section-index button{padding:10px 0 10px 16px;min-height:40px;font-size:14px;color:#85878c;}
+#content .chak-editorial .section-index button{padding:10px 0 10px 16px;min-height:44px;font-size:16px;color:#85878c;}
 #content .chak-editorial .section-index button::before{width:4px;height:4px;top:calc(50% - 2px);background:#d6d6d9;}
 #content .chak-editorial .section-index button[aria-current="location"]{color:#ff5a1f;font-weight:600;}
 #content .chak-editorial .section-index button[aria-current="location"]::before{background:#ff5a1f;}
