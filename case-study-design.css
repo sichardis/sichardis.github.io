@@ -35,7 +35,7 @@
 #content .chak-editorial .chak-role-grid>div{padding:24px;background:var(--case-surface);border-radius:8px;}
 #content .chak-editorial .chak-role-grid h3{font-size:16px;}
 #content .chak-editorial .chak-role-grid p{font-size:16px;line-height:1.8;margin-top:10px;}
-#content .chak-editorial :is(.summary-award,.chak-awards li){font-size:15px;line-height:1.7;color:#44464b;}
+#content .chak-editorial :is(.summary-award,.chak-awards li){font-size:17px;line-height:1.7;color:#44464b;}
 #content .chak-editorial .chak-awards{gap:12px;margin:24px 0 0;}
 #content .chak-editorial .detail-overview{margin-bottom:24px;}
 #content .chak-editorial .summary-award{margin:0 0 12px;padding:0;border:0;}

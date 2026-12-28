@@ -14,6 +14,7 @@ export const projects = [
     "filter": "service",
     "coverThumb": "./assets/optimized/cards/bridge-20261118.jpg",
     "coverHover": "./assets/optimized/cards/bridge-hover-20261205.webp",
+    "coverHoverSharp": "./assets/hover-originals/bridge.svg",
     "cover": "./assets/optimized/covers/bridge-20261118.jpg",
     "detail": "./assets/bridge-detail.jpg",
     "pdf": "./assets/bridge.pdf",
@@ -33,6 +34,7 @@ export const projects = [
     "filter": "service",
     "coverThumb": "./assets/optimized/cards/bluedog-20261205.webp",
     "coverHover": "./assets/optimized/cards/bluedog-hover-20261205.webp",
+    "coverHoverSharp": "./assets/hover-originals/bluedog.svg",
     "cover": "./assets/optimized/covers/bluedog-20261205.webp",
     "detail": "./assets/bluedog-detail.jpg",
     "pdf": "./assets/bluedog.pdf",
@@ -52,6 +54,7 @@ export const projects = [
     "filter": "ux",
     "coverThumb": "./assets/optimized/cards/korail-20261205.webp",
     "coverHover": "./assets/optimized/cards/korail-hover-20261205.webp",
+    "coverHoverSharp": "./assets/hover-originals/korail.svg",
     "cover": "./assets/optimized/covers/korail-20261205.webp",
     "detailCover": "./assets/korail-detail-20261210.svg",
     "detail": "./assets/korail-detail.jpg",
@@ -82,6 +85,7 @@ export const projects = [
     "outcome": "기록·재방문·공감 데이터를 검토해 그룹 스티커판과 캘린더, 월간 리포트를 반영한 최종 프로토타입을 설계했습니다. 이 프로젝트는 제33회 계원예술대학교 조형예술제에서 학과 우수작으로 선정됐습니다.",
     "coverThumb": "./assets/optimized/cards/chak-20261202.jpg",
     "coverHover": "./assets/optimized/cards/chak-hover-20261205.webp",
+    "coverHoverSharp": "./assets/hover-originals/chak.svg",
     "cover": "./assets/optimized/covers/chak-20261202.jpg"
   },
   {

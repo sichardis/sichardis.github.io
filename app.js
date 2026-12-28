@@ -20,6 +20,7 @@ const projects = [
     "filter": "service",
     "coverThumb": "./assets/optimized/cards/bridge-20261118.jpg",
     "coverHover": "./assets/optimized/cards/bridge-hover-20261205.webp",
+    "coverHoverSharp": "./assets/hover-originals/bridge.svg",
     "cover": "./assets/optimized/covers/bridge-20261118.jpg",
     "detail": "./assets/bridge-detail.jpg",
     "pdf": "./assets/bridge.pdf",
@@ -39,6 +40,7 @@ const projects = [
     "filter": "service",
     "coverThumb": "./assets/optimized/cards/bluedog-20261205.webp",
     "coverHover": "./assets/optimized/cards/bluedog-hover-20261205.webp",
+    "coverHoverSharp": "./assets/hover-originals/bluedog.svg",
     "cover": "./assets/optimized/covers/bluedog-20261205.webp",
     "detail": "./assets/bluedog-detail.jpg",
     "pdf": "./assets/bluedog.pdf",
@@ -58,6 +60,7 @@ const projects = [
     "filter": "ux",
     "coverThumb": "./assets/optimized/cards/korail-20261205.webp",
     "coverHover": "./assets/optimized/cards/korail-hover-20261205.webp",
+    "coverHoverSharp": "./assets/hover-originals/korail.svg",
     "cover": "./assets/optimized/covers/korail-20261205.webp",
     "detailCover": "./assets/korail-detail-20261210.svg",
     "detail": "./assets/korail-detail.jpg",
@@ -88,6 +91,7 @@ const projects = [
     "outcome": "기록·재방문·공감 데이터를 검토해 그룹 스티커판과 캘린더, 월간 리포트를 반영한 최종 프로토타입을 설계했습니다. 이 프로젝트는 제33회 계원예술대학교 조형예술제에서 학과 우수작으로 선정됐습니다.",
     "coverThumb": "./assets/optimized/cards/chak-20261202.jpg",
     "coverHover": "./assets/optimized/cards/chak-hover-20261205.webp",
+    "coverHoverSharp": "./assets/hover-originals/chak.svg",
     "cover": "./assets/optimized/covers/chak-20261202.jpg"
   },
   {
@@ -2843,7 +2847,7 @@ function initProjectHero(track, projects, context, ids) {
     lotte: {category:'UX/UI 기획 · 사용성 검증',title:'롯데시네마 UX/UI 리뉴얼 기획서',description:['특별관의 차이를 이해하고 원하는 관람 조건으로 예매하도록 앱의 탐색·비교 흐름을 재설계했습니다.','사용자 테스트와 프로토타입 검증을 바탕으로 개선 방향을 다듬었습니다.']},
   };
   track.innerHTML = items.map((project, index) => `<article class="project-hero-slide${index === 0 ? ' is-active' : ''}" role="group" aria-roledescription="슬라이드" aria-label="${index + 1} / ${items.length}" aria-hidden="${index !== 0}" ${index ? 'inert' : ''} data-hero-slide data-hero-project="${escape(project.id)}">
-    <a class="project-hero-image" href="${projectUrl(project.id)}" aria-label="${escape(project.title)} 프로젝트 상세 보기"><img src="${escape(project.cover)}" alt="${escape(project.title)} 대표 이미지" width="1920" height="1080" fetchpriority="${index === 0 ? 'high' : 'auto'}" decoding="async">${project.coverHover ? `<img class="project-hero-hover" src="${escape(project.coverHover)}" alt="" aria-hidden="true" width="1920" height="1080" decoding="async">` : ''}</a>
+    <a class="project-hero-image" href="${projectUrl(project.id)}" aria-label="${escape(project.title)} 프로젝트 상세 보기"><img src="${escape(project.cover)}" alt="${escape(project.title)} 대표 이미지" width="1920" height="1080" fetchpriority="${index === 0 ? 'high' : 'auto'}" decoding="async">${project.coverHover ? `<img class="project-hero-hover" src="${escape(project.coverHover)}"${project.coverHoverSharp ? ` data-sharp-src="${escape(project.coverHoverSharp)}"` : ''} alt="" aria-hidden="true" width="1920" height="1080" decoding="async">` : ''}</a>
     <div class="project-hero-copy">
       <p class="project-hero-category">${escape(copy[project.id]?.category || project.type)}</p>
       <h3>${escape(copy[project.id]?.title || project.title)}</h3>
@@ -2993,8 +2997,8 @@ function homeProjectEntry(project, context, {featured = false, index = 0, catalo
   const {escape, projectUrl} = context;
   const {title, description, kicker} = homeProjectDetails(project, context);
   const loading = featured ? 'eager' : 'lazy';
-  const image = project.coverThumb || project.cover;
-  const hover = project.coverHover ? `<img class="home-entry-hover" src="${escape(project.coverHover)}" alt="" aria-hidden="true" width="1920" height="1080" loading="${loading}" decoding="async">` : '';
+  const image = project.cover || project.coverThumb;
+  const hover = project.coverHover ? `<img class="home-entry-hover" src="${escape(project.coverHover)}"${project.coverHoverSharp ? ` data-sharp-src="${escape(project.coverHoverSharp)}"` : ''} alt="" aria-hidden="true" width="1920" height="1080" loading="${loading}" decoding="async">` : '';
   const animationStyle = Number.isInteger(filterOrder) ? ` style="--filter-delay:${24 + filterOrder * 28}ms"` : '';
   return `<article class="home-project-entry${catalogue ? ' project-card' : ''}" data-project-id="${escape(project.id)}"${animationStyle}${featured ? ` id="case-${escape(project.id)}"` : ''}>
     <a href="${projectUrl(project.id)}">
@@ -3002,6 +3006,35 @@ function homeProjectEntry(project, context, {featured = false, index = 0, catalo
       <div class="home-entry-text"><p class="home-entry-kicker">${escape(kicker)}</p><h3${featured ? ` id="case-title-${escape(project.id)}" tabindex="-1"` : ''}>${escape(title)}</h3><p class="home-entry-description">${escape(description)}</p></div>
     </a>
   </article>`;
+}
+
+// Keep the lightweight hover visible until the original SVG is ready.
+// Large original artwork is requested only when a visitor previews that project.
+function initSharpPreviews(root) {
+  const cache = new Map();
+  const upgrade = event => {
+    const link = event.target.closest('a');
+    if (!link || !root.contains(link)) return;
+    const image = link.querySelector('img[data-sharp-src]');
+    if (!image) return;
+    const src = image.dataset.sharpSrc;
+    if (!cache.has(src)) {
+      cache.set(src,new Promise(resolve => {
+        const original = new root.ownerDocument.defaultView.Image();
+        original.decoding = 'async';
+        original.onload = () => resolve(src);
+        original.onerror = () => resolve(null);
+        original.src = src;
+      }));
+    }
+    cache.get(src).then(loaded => {
+      if (!loaded || !image.isConnected) return;
+      image.src = loaded;
+      image.removeAttribute('data-sharp-src');
+    });
+  };
+  root.addEventListener('pointerover',upgrade,{passive:true});
+  root.addEventListener('focusin',upgrade);
 }
 
 function initHomeCatalogue(home, context) {
@@ -3034,7 +3067,7 @@ function initHomeCatalogue(home, context) {
   });
 }
 
-return {homeProjectDetails, homeProjectEntry, initHomeCatalogue};
+return {homeProjectDetails, homeProjectEntry, initSharpPreviews, initHomeCatalogue};
 })();
 
 // reading-progress.js
@@ -3158,7 +3191,7 @@ const { initHomeReveals } = __modules["home-reveal.js"];
 const { initPageReveals } = __modules["page-reveal.js"];
 const { initDocumentMenus } = __modules["document-menus.js"];
 const { initProfileRecords } = __modules["profile-records.js"];
-const { initHomeCatalogue, homeProjectEntry } = __modules["home-catalogue.js"];
+const { initHomeCatalogue, homeProjectEntry, initSharpPreviews } = __modules["home-catalogue.js"];
 const { initHeroHeader } = __modules["project-hero.js"];
 const { initReadingProgress } = __modules["reading-progress.js"];
 const { initDetailInteractions } = __modules["detail-interactions.js"];
@@ -3179,7 +3212,7 @@ for (const id of ['chak','lotte','bluedog','rocketfresh','kaywon']) {
   const original = allProjects.find(p => p.id === id);
   const storyboardId = id + '-storyboard';
   const storyboard = caseStudies[storyboardId];
-  allProjects.push({...original, coverHover:undefined, pdf:null, detail:null, question:'', approach:'', outcome:'', ...storyboard, id:storyboardId, title:storyboard?.title || `[${original.title}] 화면설계서`, documentType:'storyboard', award:null, pending:!storyboard?.pdf && !storyboard?.pdfParts});
+  allProjects.push({...original, coverHover:undefined, coverHoverSharp:undefined, pdf:null, detail:null, question:'', approach:'', outcome:'', ...storyboard, id:storyboardId, title:storyboard?.title || `[${original.title}] 화면설계서`, documentType:'storyboard', award:null, pending:!storyboard?.pdf && !storyboard?.pdfParts});
 }
 allProjects.push({
   id: 'portfolio-storyboard',
@@ -3637,6 +3670,7 @@ initHomeCatalogue($('[data-page="home"]'), {projects, featuredIds, caseStudies, 
 const heroHeader = initHeroHeader($('.project-hero'), $('[data-page="home"]'), $('.site-header'));
 const readingProgress = initReadingProgress($('[data-reading-progress]'));
 const detailInteractions = initDetailInteractions($('#detail-content'));
+initSharpPreviews($('#content'));
 const homeReveals = initHomeReveals($('[data-page="home"]'), $('#contact-section'));
 const pageReveals = initPageReveals($('[data-page="about"]'), $('[data-page="projects"]'), $('#contact-section'));
 let routeTransition;

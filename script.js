@@ -13,7 +13,7 @@ import { initHomeReveals } from './home-reveal.js';
 import { initPageReveals } from './page-reveal.js';
 import { initDocumentMenus } from './document-menus.js';
 import { initProfileRecords } from './profile-records.js';
-import { initHomeCatalogue, homeProjectEntry } from './home-catalogue.js';
+import { initHomeCatalogue, homeProjectEntry, initSharpPreviews } from './home-catalogue.js';
 import { initHeroHeader } from './project-hero.js';
 import { initReadingProgress } from './reading-progress.js';
 import { initDetailInteractions } from './detail-interactions.js';
@@ -35,7 +35,7 @@ for (const id of ['chak','lotte','bluedog','rocketfresh','kaywon']) {
   const original = allProjects.find(p => p.id === id);
   const storyboardId = id + '-storyboard';
   const storyboard = caseStudies[storyboardId];
-  allProjects.push({...original, coverHover:undefined, pdf:null, detail:null, question:'', approach:'', outcome:'', ...storyboard, id:storyboardId, title:storyboard?.title || `[${original.title}] 화면설계서`, documentType:'storyboard', award:null, pending:!storyboard?.pdf && !storyboard?.pdfParts});
+  allProjects.push({...original, coverHover:undefined, coverHoverSharp:undefined, pdf:null, detail:null, question:'', approach:'', outcome:'', ...storyboard, id:storyboardId, title:storyboard?.title || `[${original.title}] 화면설계서`, documentType:'storyboard', award:null, pending:!storyboard?.pdf && !storyboard?.pdfParts});
 }
 allProjects.push({
   id: 'portfolio-storyboard',
@@ -493,6 +493,7 @@ initHomeCatalogue($('[data-page="home"]'), {projects, featuredIds, caseStudies, 
 const heroHeader = initHeroHeader($('.project-hero'), $('[data-page="home"]'), $('.site-header'));
 const readingProgress = initReadingProgress($('[data-reading-progress]'));
 const detailInteractions = initDetailInteractions($('#detail-content'));
+initSharpPreviews($('#content'));
 const homeReveals = initHomeReveals($('[data-page="home"]'), $('#contact-section'));
 const pageReveals = initPageReveals($('[data-page="about"]'), $('[data-page="projects"]'), $('#contact-section'));
 let routeTransition;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {homeProjectDetails, homeProjectEntry, initHomeCatalogue} from '../home-catalogue.js';
+import {homeProjectDetails, homeProjectEntry, initHomeCatalogue, initSharpPreviews} from '../home-catalogue.js';
 
 const escape = value => String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const context = {escape, projectUrl:id => '#/project/' + encodeURIComponent(id),
@@ -55,4 +55,31 @@ test('home filtering changes only its all-project list and excludes hidden work'
   bar.click({target:{closest:()=>buttons[0]}});
   assert.equal(count.textContent,'전체 4개');
   assert.match(all.innerHTML,/#\/project\/bridge/);
+});
+
+test('large catalogue images use the existing full-resolution cover and defer original hover artwork',()=>{
+  const html=homeProjectEntry({id:'chak',title:'착!',cover:'full-1920.jpg',coverThumb:'small-768.jpg',coverHover:'hover-1200.webp',coverHoverSharp:'hover-original.svg'},context);
+  assert.match(html,/src="full-1920.jpg"/);assert.doesNotMatch(html,/src="small-768.jpg"/);
+  assert.match(html,/src="hover-1200.webp" data-sharp-src="hover-original.svg"/);
+});
+
+test('original hover artwork loads on preview, preserves the fallback until ready and is cached',async()=>{
+  const handlers={},loads=[];
+  class Image {constructor(){loads.push(this);}}
+  const root={ownerDocument:{defaultView:{Image}},contains:()=>true,addEventListener:(type,fn)=>handlers[type]=fn};
+  const makeImage=()=>({dataset:{sharpSrc:'original.svg'},src:'fallback.webp',isConnected:true,removeAttribute(){delete this.dataset.sharpSrc;}});
+  const image=makeImage(),event={target:{closest:()=>({querySelector:()=>image})}};
+  initSharpPreviews(root);assert.equal(loads.length,0);
+  handlers.pointerover(event);assert.equal(loads.length,1);assert.equal(image.src,'fallback.webp');
+  loads[0].onload();await Promise.resolve();assert.equal(image.src,'original.svg');
+  const second=makeImage();handlers.focusin({target:{closest:()=>({querySelector:()=>second})}});
+  await Promise.resolve();assert.equal(loads.length,1);assert.equal(second.src,'original.svg');
+});
+
+test('a failed original preview keeps the lightweight image visible',async()=>{
+  const handlers={},loads=[];
+  const image={dataset:{sharpSrc:'missing.svg'},src:'fallback.webp',isConnected:true};
+  const root={ownerDocument:{defaultView:{Image:class{constructor(){loads.push(this);}}}},contains:()=>true,addEventListener:(type,fn)=>handlers[type]=fn};
+  initSharpPreviews(root);handlers.pointerover({target:{closest:()=>({querySelector:()=>image})}});
+  loads[0].onerror();await Promise.resolve();assert.equal(image.src,'fallback.webp');
 });

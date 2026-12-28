@@ -3,7 +3,7 @@
 .site-header{transition:background-color 240ms ease;}
 body.is-over-project-hero > .site-header{background:transparent;}
 .project-hero{position:relative;isolation:isolate;overflow:hidden;background:#e9e2e9;}
-.project-hero-background{position:absolute;z-index:-2;inset:-28px;width:calc(100% + 56px);height:calc(100% + 56px);object-fit:cover;object-position:center;filter:blur(14px) saturate(.85);pointer-events:none;}
+.project-hero-background{position:absolute;z-index:-2;inset:-28px;width:calc(100% + 56px);height:calc(100% + 56px);object-fit:cover;object-position:center;filter:blur(12.6px) saturate(.85);pointer-events:none;}
 .project-hero::before{content:'';position:absolute;z-index:-1;inset:-32px;background:linear-gradient(110deg,rgba(255,255,255,.87),rgba(255,255,255,.78));pointer-events:none;}
 .project-hero-inner{min-height:calc(100svh - 160px);display:flex;flex-direction:column;justify-content:space-between;padding-top:calc(var(--header-height) + var(--page-heading-top));padding-bottom:40px;gap:clamp(24px,2vw,32px);}
 @media(min-width:1101px){.project-hero-inner{gap:calc(clamp(24px,2vw,32px) + 32px);}}
