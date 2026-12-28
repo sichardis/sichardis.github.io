@@ -52,7 +52,5 @@
 .home-catalogue .home-project-entry .home-entry-image{border-radius:8px;overflow:hidden;}
 .home-catalogue :is([data-project-id="portfolio-storyboard"],[data-project-id="chak-storyboard"],[data-project-id="bluedog-storyboard"]) .home-entry-image{background:#fdfdfd;}
 .home-catalogue :is([data-project-id="portfolio-storyboard"],[data-project-id="chak-storyboard"],[data-project-id="bluedog-storyboard"]) .home-entry-image::after{content:'';position:absolute;inset:0;z-index:1;border:1px solid #dedede;border-radius:inherit;pointer-events:none;}
-/* Remove the WebP hover's slight tint and match the portfolio's #525252 gray. */
-.home-catalogue :is([data-project-id="chak-storyboard"],[data-project-id="bluedog-storyboard"]) .home-entry-hover{filter:grayscale(1) brightness(1.009);}
 .home-catalogue [data-project-id="bridge"] .home-entry-kicker{color:#085CF0;}
 .home-catalogue [data-project-id="lotte"] .home-entry-kicker{color:#EB192A;}
