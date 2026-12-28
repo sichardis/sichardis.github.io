@@ -17,6 +17,7 @@ import { initHomeCatalogue, homeProjectEntry, initSharpPreviews } from './home-c
 import { initHeroHeader } from './project-hero.js';
 import { initReadingProgress } from './reading-progress.js';
 import { initDetailInteractions } from './detail-interactions.js';
+import { initProjectFilters } from './project-filters.js';
 
 initSmoothScrolling({getSectionStops:detailSectionStops});
 
@@ -47,8 +48,8 @@ allProjects.push({
 const projects = allProjects.filter(project => !project.hidden);
 const documentOrder = ['chak','bridge','lotte','korail','bluedog','rocketfresh','kaywon','chak-storyboard','lotte-storyboard','bluedog-storyboard','rocketfresh-storyboard','kaywon-storyboard','portfolio-storyboard'];
 projects.sort((a,b)=>documentOrder.indexOf(a.id)-documentOrder.indexOf(b.id));
-const filters = [['all','전체'],['featured','대표'],['plan','기획서'],['report','보고서'],['proposal','제안서'],['storyboard','화면설계서']]
-  .filter(([id]) => id === 'all' || (id === 'featured' ? projects.some(project => featuredIds.includes(project.id)) : projects.some(project => project.documentType === id)));
+const filters = [['all','전체'],['plan','기획서'],['report','보고서'],['storyboard','화면설계서']]
+  .filter(([id]) => id === 'all' || projects.some(project => project.documentType === id));
 let listScroll = 0;
 let previousPage = '';
 let processIndex = 0;
@@ -58,6 +59,7 @@ const $ = (selector) => document.querySelector(selector);
 const escape = (value = '') => String(value).replace(/[&<>"']/g, (character) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
 const projectUrl = (id) => `#/project/${encodeURIComponent(id)}`;
 let activeFilter = 'all';
+let projectFilterBar;
 
 const summaries = {
   chak: '일상 속 선행을 발견하는 선행 캠페인 서비스',
@@ -79,7 +81,10 @@ const summaries = {
 function renderProjects({animate = false, focusFilter = false} = {}) {
   clearTimeout(filterUpdateTimer);
   const visible = projects.filter(p => activeFilter === 'all' || (activeFilter === 'featured' ? featuredIds.includes(p.id) : p.documentType === activeFilter));
-  $('[data-page="projects"] .filters').innerHTML = filters.map(([id,label])=>`<button type="button" data-filter="${id}" aria-pressed="${id===activeFilter}">${label} ${projects.filter(p=>id==='all'||(id==='featured'?featuredIds.includes(p.id):p.documentType===id)).length}</button>`).join('');
+  projectFilterBar ??= initProjectFilters($('[data-page="projects"] .filters'),{
+    filters,escape,counts:Object.fromEntries(filters.map(([id])=>[id,projects.filter(p=>id==='all'||p.documentType===id).length])),
+  });
+  projectFilterBar.select(activeFilter);
   const workGrid = $('#work-grid');
   workGrid.classList.remove('is-filtering', 'is-filter-prepared', 'is-filter-entering');
   workGrid.innerHTML = visible.map((project, index) => homeProjectEntry(project, {caseStudies, summaries, escape, projectUrl}, {catalogue:true, priority: index === 0 ? 'high' : 'auto', filterOrder: index})).join('');
@@ -97,7 +102,7 @@ function renderProjects({animate = false, focusFilter = false} = {}) {
 function setProjectFilter(filter) {
   if (filter === activeFilter) return;
   activeFilter = filter;
-  document.querySelectorAll('[data-filter]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.filter === activeFilter)));
+  projectFilterBar.select(activeFilter);
   const workGrid = $('#work-grid');
   clearTimeout(filterUpdateTimer);
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {

@@ -3174,6 +3174,50 @@ function initDetailInteractions(root, win = window) {
 return {initDetailInteractions};
 })();
 
+// project-filters.js
+__modules["project-filters.js"] = (() => {
+function projectFilterMarkup(filters, counts, escape) {
+  return '<span class="project-filter-indicator" aria-hidden="true"></span>' + filters.map(([id,label]) => {
+    const count = counts[id] || 0;
+    return `<button type="button" data-filter="${escape(id)}" aria-pressed="${id === 'all'}" aria-label="${escape(label)} ${count}개"><span class="project-filter-label">${escape(label)}</span><span class="project-filter-count" aria-hidden="true">${count}</span></button>`;
+  }).join('');
+}
+
+function initProjectFilters(bar, {filters, counts, escape, win = window}) {
+  bar.id = 'project-filters';
+  bar.classList.add('project-filter-bar');
+  bar.innerHTML = projectFilterMarkup(filters,counts,escape);
+  const buttons = [...bar.querySelectorAll('[data-filter]')];
+  const indicator = bar.querySelector('.project-filter-indicator');
+  let frame = 0, ready = false;
+  const measure = () => {
+    const active = buttons.find(button => button.getAttribute('aria-pressed') === 'true');
+    if (!active || !active.offsetWidth) return;
+    indicator.style.width = `${active.offsetWidth}px`;
+    indicator.style.transform = `translate3d(${active.offsetLeft}px,0,0)`;
+    if (!ready) {
+      ready = true;
+      win.requestAnimationFrame(() => {bar.dataset.ready = 'true';});
+    }
+  };
+  const queue = () => {
+    if (frame) return;
+    frame = win.requestAnimationFrame(() => {frame = 0;measure();});
+  };
+  const observer = win.ResizeObserver ? new win.ResizeObserver(queue) : null;
+  observer?.observe(bar);
+  win.addEventListener('resize',queue,{passive:true});
+  return {
+    select(id) {
+      buttons.forEach(button => button.setAttribute('aria-pressed',String(button.dataset.filter === id)));
+      measure();
+    },
+  };
+}
+
+return {projectFilterMarkup, initProjectFilters};
+})();
+
 // script.js
 __modules["script.js"] = (() => {
 const { projects: sourceProjects, featuredIds } = __modules["data.js"];
@@ -3195,6 +3239,7 @@ const { initHomeCatalogue, homeProjectEntry, initSharpPreviews } = __modules["ho
 const { initHeroHeader } = __modules["project-hero.js"];
 const { initReadingProgress } = __modules["reading-progress.js"];
 const { initDetailInteractions } = __modules["detail-interactions.js"];
+const { initProjectFilters } = __modules["project-filters.js"];
 initSmoothScrolling({getSectionStops:detailSectionStops});
 
 const pdfProjectNames = {
@@ -3224,8 +3269,8 @@ allProjects.push({
 const projects = allProjects.filter(project => !project.hidden);
 const documentOrder = ['chak','bridge','lotte','korail','bluedog','rocketfresh','kaywon','chak-storyboard','lotte-storyboard','bluedog-storyboard','rocketfresh-storyboard','kaywon-storyboard','portfolio-storyboard'];
 projects.sort((a,b)=>documentOrder.indexOf(a.id)-documentOrder.indexOf(b.id));
-const filters = [['all','전체'],['featured','대표'],['plan','기획서'],['report','보고서'],['proposal','제안서'],['storyboard','화면설계서']]
-  .filter(([id]) => id === 'all' || (id === 'featured' ? projects.some(project => featuredIds.includes(project.id)) : projects.some(project => project.documentType === id)));
+const filters = [['all','전체'],['plan','기획서'],['report','보고서'],['storyboard','화면설계서']]
+  .filter(([id]) => id === 'all' || projects.some(project => project.documentType === id));
 let listScroll = 0;
 let previousPage = '';
 let processIndex = 0;
@@ -3235,6 +3280,7 @@ const $ = (selector) => document.querySelector(selector);
 const escape = (value = '') => String(value).replace(/[&<>"']/g, (character) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
 const projectUrl = (id) => `#/project/${encodeURIComponent(id)}`;
 let activeFilter = 'all';
+let projectFilterBar;
 
 const summaries = {
   chak: '일상 속 선행을 발견하는 선행 캠페인 서비스',
@@ -3256,7 +3302,10 @@ const summaries = {
 function renderProjects({animate = false, focusFilter = false} = {}) {
   clearTimeout(filterUpdateTimer);
   const visible = projects.filter(p => activeFilter === 'all' || (activeFilter === 'featured' ? featuredIds.includes(p.id) : p.documentType === activeFilter));
-  $('[data-page="projects"] .filters').innerHTML = filters.map(([id,label])=>`<button type="button" data-filter="${id}" aria-pressed="${id===activeFilter}">${label} ${projects.filter(p=>id==='all'||(id==='featured'?featuredIds.includes(p.id):p.documentType===id)).length}</button>`).join('');
+  projectFilterBar ??= initProjectFilters($('[data-page="projects"] .filters'),{
+    filters,escape,counts:Object.fromEntries(filters.map(([id])=>[id,projects.filter(p=>id==='all'||p.documentType===id).length])),
+  });
+  projectFilterBar.select(activeFilter);
   const workGrid = $('#work-grid');
   workGrid.classList.remove('is-filtering', 'is-filter-prepared', 'is-filter-entering');
   workGrid.innerHTML = visible.map((project, index) => homeProjectEntry(project, {caseStudies, summaries, escape, projectUrl}, {catalogue:true, priority: index === 0 ? 'high' : 'auto', filterOrder: index})).join('');
@@ -3274,7 +3323,7 @@ function renderProjects({animate = false, focusFilter = false} = {}) {
 function setProjectFilter(filter) {
   if (filter === activeFilter) return;
   activeFilter = filter;
-  document.querySelectorAll('[data-filter]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.filter === activeFilter)));
+  projectFilterBar.select(activeFilter);
   const workGrid = $('#work-grid');
   clearTimeout(filterUpdateTimer);
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
