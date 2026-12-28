@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {projects} from '../data.js';
 import {caseStudies} from '../case-studies.js';
 import {pdfDocuments} from '../pdf-documents.js';
-import {caseStudyMarkup, pdfDownloadMarkup, nextProjectId, pdfPreviewMarkup, nextProjectPreviewMarkup} from '../case-study.js';
+import {caseStudyMarkup, pdfDownloadMarkup, nextProjectId, pdfPreviewMarkup, nextProjectPreviewMarkup, caseEvidenceMarkup} from '../case-study.js';
 import {bridgeMarkup, steps as bridgeSteps} from '../bridge.js';
 import {chakDetailMarkup} from '../chak-detail.js';
 import {readFile} from 'node:fs/promises';
@@ -241,4 +241,19 @@ test('planning stories use the profile icons once per stage, without per-box dec
     assert.match(html, /<summary>[\s\S]*?(?:>\+<|M12 5v14M5 12h14)/, `${id}: disclosure control`);
     if (id === 'chak') assert.match(html, /project-award-trophy[^>]*>🏆/);
   }
+});
+
+
+test('in-page evidence opens the same original source as its process card', () => {
+  for (const id of ['chak','bridge','lotte','korail','bluedog']) {
+    const p = id === 'bridge' ? {...project(id),steps:bridgeSteps} : project(id);
+    for (const i of [2,3,4,5]) {
+      const step = p.steps[i];
+      const html = caseEvidenceMarkup(p,i,escape);
+      assert(html.includes(`data-process="${i}"`), id);
+      assert(html.includes(escape(step.imageSrc || `./assets/case-studies/${step.image}`)), id);
+      assert(html.includes(`<figcaption>${escape(step.title)}</figcaption>`), id);
+    }
+  }
+  assert.equal(caseEvidenceMarkup({steps:[]},0,escape),'');
 });

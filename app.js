@@ -298,6 +298,14 @@ function detailStageHeading(stage, title) {
   return `<h2 class="detail-stage-heading"><svg class="detail-stage-icon" data-stage="${stage}" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[stage]}</svg><span>${title}</span></h2>`;
 }
 
+// In-page evidence and the process reader use the same, unaltered PDF export.
+function caseEvidenceMarkup(project, index, escape) {
+  const step = project.steps[index];
+  if (!step || (!step.imageSrc && !step.image)) return '';
+  const source = step.imageSrc || `./assets/case-studies/${step.image}`;
+  return `<figure class="case-evidence"><button class="planning-evidence" type="button" data-process="${index}" aria-label="${escape(step.title)} 원본 PDF 자료 보기"><img src="${escape(source)}" alt="${escape(step.title)} 원본 PDF 페이지" width="1600" height="900" loading="lazy" decoding="async"></button><figcaption>${escape(step.title)}</figcaption></figure>`;
+}
+
 // The planning projects share Chak's narrative and spacing. Document pages keep their own reading order.
 function planningStoryMarkup(project, hero, escape) {
   const id = project.id;
@@ -327,15 +335,14 @@ function planningStoryMarkup(project, hero, escape) {
     kaywon:['정보를 찾는 서로 다른 목적','설문에서 확인한 요구','정보 구조와 콘텐츠 재배치'],
   }[id];
   const evidenceIndex = project.id === 'lotte' ? 2 : Math.min(3, project.steps.length-1);
-  const evidence = project.steps[evidenceIndex];
-  const source = evidence.imageSrc || `./assets/case-studies/${evidence.image}`;
+  const resultEvidenceIndex = id === 'lotte' ? 3 : 5;
   const resultText = project.results.map(text=>`<p>${escape(text)}</p>`).join('');
   const navigation = labels.map(([key,label])=>`<button type="button" data-section="${id}-${key}">${label}</button>`).join('');
   const article = `
       <section id="${id}-summary" class="bridge-section" tabindex="-1"><h2>프로젝트 한눈에</h2>${summaryMarkup(project,escape,{includeFacts:false})}</section>
       <section id="${id}-background" class="bridge-section" tabindex="-1">${detailStageHeading('research', escape(headings[0]))}<p class="chak-section-lead">${escape(project.goal)}</p><div class="chak-problems" style="--story-columns:${Math.min(project.background.length,3)}">${project.background.map((text,i)=>`<article><h3>${escape(backgroundLabels[i] || '기획 방향')}</h3><p>${escape(text)}</p></article>`).join('')}</div></section>
-      <section id="${id}-approach" class="bridge-section" tabindex="-1">${detailStageHeading('iteration', escape(headings[1]))}<div class="chak-touchpoints">${decisions.map(([title,text])=>`<article><h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join('')}</div><button class="planning-evidence" type="button" data-process="${evidenceIndex}" aria-label="${escape(evidence.title)} 원본 PDF 자료 보기"><img src="${escape(source)}" alt="${escape(evidence.title)} 원본 PDF 페이지" width="1600" height="900" loading="lazy" decoding="async"></button><details class="chak-details"><summary>담당한 일 자세히 보기<span aria-hidden="true">+</span></summary><div class="chak-details-body"><ul>${project.contributions.map(text=>`<li>${escape(text)}</li>`).join('')}</ul></div></details></section>
-      <section id="${id}-result" class="bridge-section planning-result" tabindex="-1">${detailStageHeading('outcome', escape(headings[2]))}${resultText}${project.resultNote ? `<details class="chak-details"><summary>평가 결과의 해석 기준<span aria-hidden="true">+</span></summary><div class="chak-details-body"><p>${escape(project.resultNote)}</p></div></details>` : ''}${project.prototype ? `<a class="chak-evidence-link" href="${escape(project.prototype)}" target="_blank" rel="noopener noreferrer">프로토타입 풀어보기 ↗</a>` : ''}${projectVideoMarkup(project,escape)}${projectExperienceMarkup(project,escape)}</section>
+      <section id="${id}-approach" class="bridge-section" tabindex="-1">${detailStageHeading('iteration', escape(headings[1]))}<div class="chak-touchpoints">${decisions.map(([title,text])=>`<article><h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join('')}</div>${caseEvidenceMarkup(project,evidenceIndex,escape)}<details class="chak-details"><summary>담당한 일 자세히 보기<span aria-hidden="true">+</span></summary><div class="chak-details-body"><ul>${project.contributions.map(text=>`<li>${escape(text)}</li>`).join('')}</ul></div></details></section>
+      <section id="${id}-result" class="bridge-section planning-result" tabindex="-1">${detailStageHeading('outcome', escape(headings[2]))}<div class="case-result-copy">${resultText}</div>${caseEvidenceMarkup(project,resultEvidenceIndex,escape)}${project.resultNote ? `<details class="chak-details"><summary>평가 결과의 해석 기준<span aria-hidden="true">+</span></summary><div class="chak-details-body"><p>${escape(project.resultNote)}</p></div></details>` : ''}${project.prototype ? `<a class="chak-evidence-link" href="${escape(project.prototype)}" target="_blank" rel="noopener noreferrer">프로토타입 풀어보기 ↗</a>` : ''}${projectVideoMarkup(project,escape)}${projectExperienceMarkup(project,escape)}</section>
       <section id="${id}-process" class="bridge-section chak-resources" tabindex="-1"><h2>전체 과정</h2><div class="process-grid">${processCardsMarkup(project,escape)}</div>${pdfDownloadMarkup(project,escape)}</section>
       ${!['bridge','korail'].includes(id) ? teamPhotosMarkup(id,project.teamPhotos,escape) : ''}
   `;
@@ -389,7 +396,7 @@ function caseProcessMarkup(project, steps, index, escape) {
     ${canZoom ? `<button class="process-zoom" type="button" data-process-zoom aria-label="${escape(step.title)} 원본 PDF 페이지 확대">${media}<span>자료 확대</span></button>` : media}`;
 }
 
-return {nextProjectId, pdfPreviewMarkup, nextProjectPreviewMarkup, detailIndexButtons, awardMarkup, summaryMarkup, detailFactsMarkup, detailEditorialMarkup, pdfDownloadMarkup, teamPhotosMarkup, projectExperienceMarkup, projectVideoMarkup, processCardsMarkup, detailStageHeading, caseStudyMarkup, caseProcessMarkup};
+return {nextProjectId, pdfPreviewMarkup, nextProjectPreviewMarkup, detailIndexButtons, awardMarkup, summaryMarkup, detailFactsMarkup, detailEditorialMarkup, pdfDownloadMarkup, teamPhotosMarkup, projectExperienceMarkup, projectVideoMarkup, processCardsMarkup, detailStageHeading, caseEvidenceMarkup, caseStudyMarkup, caseProcessMarkup};
 })();
 
 // bridge.js
@@ -1908,7 +1915,7 @@ return {caseStudies};
 
 // chak-detail.js
 __modules["chak-detail.js"] = (() => {
-const { processCardsMarkup, pdfDownloadMarkup, teamPhotosMarkup, detailEditorialMarkup, detailStageHeading } = __modules["case-study.js"];
+const { processCardsMarkup, pdfDownloadMarkup, teamPhotosMarkup, detailEditorialMarkup, detailStageHeading, caseEvidenceMarkup } = __modules["case-study.js"];
 // Focus the project story on service planning, campaign participation and observed MVP operations.
 function chakDetailMarkup(project, hero, escape) {
   const nav = [['summary','프로젝트 한눈에'],['background','실마리 찾기'],['mvp','실 엮기'],['result','매듭 짓기'],['process','전체 과정']];
@@ -1939,7 +1946,7 @@ function chakDetailMarkup(project, hero, escape) {
         <div class="chak-problems">${[['시작의 망설임','무엇을 할지 막막하고, 상대에게 부담이 될까 걱정합니다.'],['기록의 부담','잠깐의 배려를 따로 기록하는 일이 번거롭게 느껴집니다.'],['보이지 않는 실천','서로의 배려를 발견하고 응원하거나, 쌓인 실천을 확인할 기회가 부족합니다.']].map(([title,copy])=>`<article><h3>${title}</h3><p>${copy}</p></article>`).join('')}</div>
         ${details('사용자 정의와 조사 자료 보기', `<div class="chak-user-grid"><article><span>주 사용자 · 의미 지속형</span><h3>이미 한 배려를 이어가고 싶은 사람</h3><p>짧은 기록과 감정 회고, 가까운 사람의 공감과 응원에 주목했습니다.</p></article><article><span>부 사용자 · 실천 계기형</span><h3>마음은 있지만 시작이 막막한 사람</h3><p>지금 해볼 수 있는 작은 행동을 제안하고, 참여 여부를 스스로 선택하게 했습니다.</p></article></div><button type="button" class="chak-evidence-link" data-process="0">사용자 조사와 문제 정의 자료 보기 ${icon('arrow')}</button>`)}
         <div id="chak-approach" class="chak-approach-summary"><h3>캠페인·앱·SNS를 하나의 참여 경험으로</h3><div class="chak-touchpoints"><article><h3>현장 캠페인</h3><p>미션 쪽지를 고르고 작은 선행을 실천합니다.</p></article><article><h3>앱 서비스</h3><p>경험과 감정을 기록하고, 다른 기록에 공감합니다.</p></article><article><h3>SNS</h3><p>선행 사례와 캠페인 소식, 현장 참여 기록을 나눕니다.</p></article></div></div>
-        ${details('한강 현장 캠페인 기록 보기', `<figure class="chak-campaign"><img src="./assets/optimized/moments/chak-hangang-flowers.webp" alt="한강 현장 나눔 캠페인에 사용할 꽃을 준비한 모습" width="1600" height="900" loading="lazy" decoding="async"><figcaption><strong>한강 현장 캠페인</strong><p>뚝섬 한강공원에서 미션 쪽지를 고르고 실천한 참여자와 하이파이브하고, 감사의 뜻으로 꽃을 건넸습니다.</p><button type="button" class="chak-evidence-link" data-process="2">현장 참여 과정 보기 ${icon('arrow')}</button></figcaption></figure>`)}
+        <figure class="chak-campaign"><img src="./assets/optimized/moments/chak-hangang-flowers.webp" alt="한강 현장 나눔 캠페인에 사용할 꽃을 준비한 모습" width="1600" height="900" loading="lazy" decoding="async"><figcaption><strong>한강 현장 캠페인</strong><p>뚝섬 한강공원에서 미션 쪽지를 고르고 실천한 참여자와 하이파이브하고, 감사의 뜻으로 꽃을 건넸습니다.</p><button type="button" class="chak-evidence-link" data-process="2">현장 참여 과정 보기 ${icon('arrow')}</button></figcaption></figure>
 
       </section>
 
@@ -1947,6 +1954,7 @@ function chakDetailMarkup(project, hero, escape) {
       <section id="chak-mvp" class="bridge-section" tabindex="-1">
         ${detailStageHeading('iteration', '두 차례 시험 운영으로 참여 과정을 확인했습니다')}
         <div class="chak-mvp-grid"><article><span class="chak-status">1차 MVP</span><h3>미션·기록·공감 흐름 확인</h3><dl><div><dt>기록 입력</dt><dd>감정 선택 · 글·사진은 선택</dd></div><div><dt>완료 후</dt><dd>미션·감정·날짜·메모 요약</dd></div></dl><p class="chak-record-count"><strong>32<small>건</small></strong><span>저장된 선행 기록<br>2026.09.29–10.04</span></p></article><article><span class="chak-status">2차 MVP</span><h3>기록 입력과 완료 화면 수정</h3><dl><div><dt>기록 입력</dt><dd>감정 선택 · 글은 필수, 사진은 선택</dd></div><div><dt>완료 후</dt><dd>캐릭터와 하이파이브 · 기록 카드 저장</dd></div></dl><p class="chak-record-count"><strong>54<small>건</small></strong><span>저장된 선행 기록<br>2026.10.05–10.11</span></p></article></div>
+        ${caseEvidenceMarkup(project,4,escape)}
         <div class="chak-planning-decision"><h3>글은 필수로, 사진은 선택으로</h3><p>글과 사진을 모두 선택으로 두면 기록의 의미가 옅어질 수 있다고 판단했습니다. 선행 당시의 감정을 돌아보며 기록하도록, 2차 MVP에서는 글 작성을 필수로 바꿨습니다.</p></div>
         ${details('운영 조건과 집계 기준 보기', `<p>운영 기간과 입력 조건이 다른 기록 건수입니다. 특정 기능의 개선 효과를 뜻하지 않습니다.</p><p>1차는 미션·인증·공감의 기본 흐름, 2차는 기록 입력 단계와 완료 후 경험을 살폈습니다. 현장 캠페인의 참여 경험은 웹앱 지표와 구분했습니다.</p><p>2차 기록 참여 ID는 쿠키 ID를 중복 제거해 45개로 집계했습니다. 브라우저 식별 기준이며 실제 개인 수와는 다를 수 있습니다.</p><button type="button" class="chak-evidence-link" data-process="4">시험 운영 자료 보기 ${icon('arrow')}</button>`)}
       </section>
@@ -3159,8 +3167,8 @@ function detailHero(project, {beforeCover = ''} = {}) {
   const isStoryboard = project.documentType === 'storyboard';
   const detailType = project.course || (isStoryboard ? '화면설계' : project.id === 'chak' ? project.type.replace(' · 진행 중', '') : project.type);
   return `
-    <div class="detail-heading"><div class="detail-meta-row"><p class="eyebrow">${[project.year,detailType].filter(Boolean).map(escape).join(' <span class="detail-meta-divider">|</span> ')}</p>${pdfPreviewMarkup(project, escape)}</div><h1 id="detail-title">${escape(project.title)}</h1><p class="detail-subtitle">${escape(project.subtitle)}</p></div>
-    <p class="detail-lead">${escape(project.lead)}</p>
+    <div class="detail-meta-row"><p class="eyebrow">${[project.year,detailType].filter(Boolean).map(escape).join(' <span class="detail-meta-divider">|</span> ')}</p>${pdfPreviewMarkup(project, escape)}</div>
+    <div class="detail-intro"><div class="detail-heading"><h1 id="detail-title">${escape(project.title)}</h1><p class="detail-subtitle">${escape(project.subtitle)}</p></div><p class="detail-lead">${escape(project.lead)}</p></div>
     ${beforeCover}
     ${cover ? `<img class="${coverClass}" src="${escape(cover)}" alt="${escape(project.title)} 프로젝트 표지" width="1920" height="1080" fetchpriority="high" decoding="async">` : ''}`;
 }
