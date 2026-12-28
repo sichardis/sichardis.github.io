@@ -3,12 +3,23 @@ body:has([data-page="home"]:not([hidden])){--home-point:#ff5a1f;--home-point-sof
 #content [data-page="home"] :is(.section-title-icon,.project-hero-category,.home-entry-kicker){color:#ff5a1f;}
 #content [data-page="home"] .project-hero-indicator{background:#ff5a1f;}
 
-#content #home-project-filters button[aria-pressed="true"]{background:#ff5a1f;border-color:#ff5a1f;color:#fff;}
-#content #home-project-filters button[aria-pressed="false"]:is(:hover,:focus-visible){background:#ffad8f;border-color:#ffad8f;color:var(--ink);}
+#content :is(#home-project-filters,[data-page="projects"] .filters) button[aria-pressed="true"]{background:#ff5a1f;border-color:#ff5a1f;color:#fff;}
+#content :is(#home-project-filters,[data-page="projects"] .filters) button[aria-pressed="false"]:is(:hover,:focus-visible){background:#ffad8f;border-color:#ffad8f;color:var(--ink);}
 
 body:has([data-page="home"]:not([hidden])) #contact-title .section-title-icon{color:var(--home-point);}
-body:has([data-page="home"]:not([hidden])) .site-footer .footer-documents .document-menu{background:var(--home-point);border-color:var(--home-point);color:#fff;}
-body:has([data-page="home"]:not([hidden])) .site-footer .footer-documents .document-menu[data-open="true"]{background:var(--home-point);border-color:var(--home-point);border-bottom-color:#ffffff59;color:#fff;}
-body:has([data-page="home"]:not([hidden])) .site-footer .footer-documents :is(.document-button,.document-menu-toggle){background:transparent;color:inherit;}
-body:has([data-page="home"]:not([hidden])) .site-footer .footer-documents .document-download-menu{background:var(--home-point);border-color:var(--home-point);color:#fff;}
-body:has([data-page="home"]:not([hidden])) .site-footer .footer-documents .document-download-menu>a:is(:hover,:focus-visible){background:var(--home-point);border-color:var(--home-point);color:#fff;}
+
+/* Project listing uses the same selected/hover palette as the home filters. */
+#content [data-page="projects"] #projects-title .section-title-icon{color:#ff5a1f;}
+
+/* The shared footer has a white resting state, a soft hover, and a solid press. */
+.site-footer .footer-documents .document-menu,
+.site-footer .footer-documents .document-menu[data-open="true"]{background:#fff;border-color:#dcdcdc;color:var(--ink);}
+.site-footer .footer-documents .document-menu[data-open="true"]{border-bottom-color:#e8e8e8;}
+.site-footer .footer-documents .document-menu:is(:hover,:focus-within){background:#ffad8f;border-color:#ffad8f;color:var(--ink);}
+.site-footer .footer-documents .document-menu:active{background:#ff5a1f;border-color:#ff5a1f;color:#fff;}
+.site-footer .footer-documents :is(.document-button,.document-menu-toggle){background:transparent;color:inherit;}
+.site-footer .footer-documents .document-download-menu{background:#fff;border-color:#dcdcdc;color:var(--ink);}
+.site-footer .footer-documents .document-download-menu>a:is(:hover,:focus-visible){background:#ffad8f;color:var(--ink);}
+.site-footer .footer-documents .document-download-menu>a:active{background:#ff5a1f;color:#fff;}
+/* Override the legacy white-label rule for solid document controls in this outlined footer. */
+.site-footer .footer-documents .document-button:is(:hover,:focus-visible){color:inherit!important;}

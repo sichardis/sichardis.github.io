@@ -33,10 +33,10 @@ body.is-over-project-hero > .site-header{background:transparent;}
 .project-hero-link:is(:hover,:focus-visible){text-decoration:none;}
 .project-hero-link:is(:hover,:focus-visible)::after{transform:scaleX(1);}
 .project-hero-carousel{padding-bottom:32px;}
-.project-hero-controls:not([hidden]){position:absolute;z-index:2;left:0;right:0;bottom:0;height:8px;}
-.project-hero-pagination{--hero-index:0;position:relative;display:flex;width:100%;height:8px;background:rgba(197,197,197,.55);}
-.project-hero-indicator{position:absolute;left:0;bottom:0;width:calc(100% / var(--hero-count));height:8px;background:rgba(255,255,255,.74);transform:translateX(calc(var(--hero-index) * 100%));transition:transform 820ms cubic-bezier(.18,.9,.24,1);pointer-events:none;}
-.project-hero-pagination button{position:relative;flex:1;min-width:0;height:24px;margin-top:-16px;padding:0;border:0;border-radius:0;background:transparent;}
+.project-hero-controls:not([hidden]){position:absolute;z-index:2;left:0;right:0;bottom:0;height:4px;}
+.project-hero-pagination{--hero-index:0;position:relative;display:flex;width:100%;height:4px;background:rgba(197,197,197,.55);}
+.project-hero-indicator{position:absolute;left:0;bottom:0;width:calc(100% / var(--hero-count));height:4px;background:rgba(255,255,255,.74);transform:translateX(calc(var(--hero-index) * 100%));transition:transform 820ms cubic-bezier(.18,.9,.24,1);pointer-events:none;}
+.project-hero-pagination button{position:relative;flex:1;min-width:0;height:24px;margin-top:-20px;padding:0;border:0;border-radius:0;background:transparent;}
 .project-hero-navigation:focus-within{position:absolute;width:auto;height:auto;clip:auto;clip-path:none;overflow:visible;right:24px;bottom:24px;display:flex;align-items:center;gap:12px;padding:8px 12px;background:#fff;border-radius:8px;}
 .project-hero-controls .project-hero-navigation button{width:40px;height:40px;border:1px solid #3a2c3a30;border-radius:50%;background:transparent;color:#2c252c;}
 .project-hero-controls button:disabled{opacity:.35;}
