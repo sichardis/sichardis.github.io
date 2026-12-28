@@ -1427,7 +1427,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .contact-form-status[data-state="error"] { color: #c62828; border-color: #edd0ca; background: #fff7f5; }
 .contact-form-status[data-state="sending"], .contact-form-status[data-state="pending"] { color: #666; background: #fafafa; }
 .contact-form-status:focus { outline: none; }
-#contact-section .contact-form { background: #fffaf9; }
+#contact-section .contact-form { background: #fffaf9; border: 0; }
 @keyframes contact-sending { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .contact-form[aria-busy="true"] .contact-submit::before { animation: none; } }
 
@@ -3714,6 +3714,13 @@ body:has([data-page="home"]:not([hidden])) #contact-title .section-title-icon{co
 }
 
 /* profile-layout.css */
+/* Restore the profile accents without changing the shared neutral palette. */
+#content [data-page="about"]{--accent:#ff5a1f;--accent-ink:#ff5a1f;--accent-soft:rgba(255,90,31,.07);--accent-line:rgba(255,90,31,.22);}
+#content [data-page="about"] :is(.section-title-icon,.tool-icon){color:var(--accent);}
+#content [data-page="about"] .attitude-rows article>span{color:var(--accent);}
+#content [data-page="about"] .profile-record-toggle:is(:hover,:focus-visible)>span,
+#content [data-page="about"] [data-record-open="true"] .profile-record-toggle>span{box-shadow:0 0 0 6px rgba(255,90,31,.1);}
+body:has([data-page="about"]:not([hidden])) #contact-title .section-title-icon{color:#ff5a1f;}
 /* The full-width slogan and introduction keep their original page-heading type. */
 #content [data-page="about"]>.profile-intro{padding-top:var(--page-heading-top,56px);}
 /* A compact identity rail stays beside the profile's reading column. */

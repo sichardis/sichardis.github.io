@@ -1,3 +1,10 @@
+/* Restore the profile accents without changing the shared neutral palette. */
+#content [data-page="about"]{--accent:#ff5a1f;--accent-ink:#ff5a1f;--accent-soft:rgba(255,90,31,.07);--accent-line:rgba(255,90,31,.22);}
+#content [data-page="about"] :is(.section-title-icon,.tool-icon){color:var(--accent);}
+#content [data-page="about"] .attitude-rows article>span{color:var(--accent);}
+#content [data-page="about"] .profile-record-toggle:is(:hover,:focus-visible)>span,
+#content [data-page="about"] [data-record-open="true"] .profile-record-toggle>span{box-shadow:0 0 0 6px rgba(255,90,31,.1);}
+body:has([data-page="about"]:not([hidden])) #contact-title .section-title-icon{color:#ff5a1f;}
 /* The full-width slogan and introduction keep their original page-heading type. */
 #content [data-page="about"]>.profile-intro{padding-top:var(--page-heading-top,56px);}
 /* A compact identity rail stays beside the profile's reading column. */

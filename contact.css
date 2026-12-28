@@ -7,6 +7,6 @@
 .contact-form-status[data-state="error"] { color: #c62828; border-color: #edd0ca; background: #fff7f5; }
 .contact-form-status[data-state="sending"], .contact-form-status[data-state="pending"] { color: #666; background: #fafafa; }
 .contact-form-status:focus { outline: none; }
-#contact-section .contact-form { background: #fffaf9; }
+#contact-section .contact-form { background: #fffaf9; border: 0; }
 @keyframes contact-sending { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .contact-form[aria-busy="true"] .contact-submit::before { animation: none; } }
