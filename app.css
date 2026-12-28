@@ -3123,6 +3123,26 @@ h1, h2, h3, h4,
   .project-detail .chak-experience-callout > .experience-link { align-self: flex-start; }
 }
 
+/* Result notes and prototype actions share the compact outlined control. */
+#content .project-detail .chak-editorial .planning-result>.chak-details {
+  margin:24px 0 0; padding:0; border:0; background:transparent; overflow:visible;
+}
+#content .project-detail .chak-editorial .planning-result>.chak-details>summary,
+#content .project-detail .chak-editorial .planning-result>.chak-evidence-link {
+  display:flex; width:fit-content; max-width:100%; align-items:center; justify-content:center; gap:12px;
+  min-height:36px; padding:7px 12px; border:1px solid var(--control-line); border-radius:var(--control-radius);
+  background:#fff; color:var(--ink); font-size:13px; font-weight:400; line-height:1.5; text-decoration:none;
+}
+#content .project-detail .chak-editorial .planning-result>.chak-evidence-link { margin:20px 0 0; }
+#content .project-detail .chak-editorial .planning-result>.chak-details>.chak-details-body {
+  margin-top:12px; padding:20px; border:1px solid var(--control-line); border-radius:var(--control-radius); background:#fff;
+}
+#content .project-detail .chak-editorial .planning-result>.chak-details:is([open],:hover)>summary,
+#content .project-detail .chak-editorial .planning-result>.chak-details>summary:focus-visible,
+#content .project-detail .chak-editorial .planning-result>.chak-evidence-link:is(:hover,:focus-visible) {
+  background:var(--accent); border-color:var(--accent); color:#fff;
+}
+
 /* home-catalogue.css */
 /* Home and full project catalogues share an unboxed two-column presentation. */
 .home-catalogue{padding-block:52px 80px;}
