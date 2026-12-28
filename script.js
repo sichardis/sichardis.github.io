@@ -15,6 +15,7 @@ import { initDocumentMenus } from './document-menus.js';
 import { initProfileRecords } from './profile-records.js';
 import { initHomeCatalogue, homeProjectEntry } from './home-catalogue.js';
 import { initHeroHeader } from './project-hero.js';
+import { initReadingProgress } from './reading-progress.js';
 
 initSmoothScrolling();
 
@@ -275,6 +276,7 @@ function renderRoute({ focus = false } = {}) {
   homeReveals.setActive(page === 'home');
   pageReveals.setRoute(page);
   heroHeader.refresh();
+  readingProgress.setActive(page === 'detail' && Boolean(detailProject));
 }
 
 $('[data-page="projects"] .filters').addEventListener('click', event => {
@@ -476,6 +478,7 @@ $('[data-image-size]').addEventListener('click', event => {
 });
 initHomeCatalogue($('[data-page="home"]'), {projects, featuredIds, caseStudies, summaries, escape, projectUrl});
 const heroHeader = initHeroHeader($('.project-hero'), $('[data-page="home"]'), $('.site-header'));
+const readingProgress = initReadingProgress($('[data-reading-progress]'));
 const homeReveals = initHomeReveals($('[data-page="home"]'), $('#contact-section'));
 const pageReveals = initPageReveals($('[data-page="about"]'), $('[data-page="projects"]'), $('#contact-section'));
 let routeTransition;

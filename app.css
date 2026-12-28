@@ -3347,6 +3347,16 @@ body.is-over-project-hero > .site-header{background:transparent;}
 @keyframes route-fade-in{from{opacity:0;}to{opacity:1;}}
 @media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none;}}
 
+/* reading-progress.css */
+/* A thin reading indicator sits at the viewport's top edge on project details. */
+.detail-reading-progress{position:absolute;top:0;left:0;right:0;height:2px;overflow:hidden;pointer-events:none;}
+.detail-reading-progress>span{display:block;width:100%;height:100%;background:#3b3b3b;transform:scaleX(0);transform-origin:left center;}
+@keyframes detail-reading-fill{from{transform:scaleX(0);}to{transform:scaleX(1);}}
+@supports(animation-timeline:scroll(root block)){
+  /* Reading position stays proportional, including with reduced motion enabled. */
+  .detail-reading-progress>span{animation:detail-reading-fill 1ms linear both!important;animation-timeline:scroll(root block)!important;}
+}
+
 /* desktop-text.css */
 /* Header links keep their normal text color and have no hover wash. */
 .site-header :is(.brand,nav a),

@@ -3003,6 +3003,46 @@ function initHomeCatalogue(home, context) {
 return {homeProjectDetails, homeProjectEntry, initHomeCatalogue};
 })();
 
+// reading-progress.js
+__modules["reading-progress.js"] = (() => {
+// Native scroll timelines avoid JavaScript work on each scroll in current browsers.
+function initReadingProgress(bar, {window:win=window, document:doc=document}={}) {
+  if (!bar) return {setActive() {}};
+  const fill = bar.querySelector('span');
+  if (win.CSS?.supports('animation-timeline', 'scroll(root block)')) {
+    return {setActive(active) {bar.hidden = !active;}};
+  }
+
+  let active = false, frame = 0, maximum = 0;
+  const paint = () => {
+    frame = 0;
+    if (!active) return;
+    const progress = maximum > 0 ? Math.min(1, Math.max(0, win.scrollY / maximum)) : 0;
+    fill.style.transform = `scaleX(${progress})`;
+  };
+  const queue = () => {if (active && !frame) frame = win.requestAnimationFrame(paint);};
+  const measure = () => {
+    if (!active) return;
+    maximum = Math.max(0, doc.documentElement.scrollHeight - win.innerHeight);
+    queue();
+  };
+  const observer = win.ResizeObserver ? new win.ResizeObserver(measure) : null;
+  win.addEventListener('scroll', queue, {passive:true});
+  win.addEventListener('resize', measure, {passive:true});
+  return {setActive(value) {
+    active = Boolean(value);
+    bar.hidden = !active;
+    if (frame) win.cancelAnimationFrame(frame);
+    frame = 0;
+    observer?.disconnect();
+    fill.style.transform = 'scaleX(0)';
+    if (active) {observer?.observe(doc.body); measure();}
+  }};
+}
+
+return {initReadingProgress};
+})();
+
 // script.js
 __modules["script.js"] = (() => {
 const { projects: sourceProjects, featuredIds } = __modules["data.js"];
@@ -3022,6 +3062,7 @@ const { initDocumentMenus } = __modules["document-menus.js"];
 const { initProfileRecords } = __modules["profile-records.js"];
 const { initHomeCatalogue, homeProjectEntry } = __modules["home-catalogue.js"];
 const { initHeroHeader } = __modules["project-hero.js"];
+const { initReadingProgress } = __modules["reading-progress.js"];
 initSmoothScrolling();
 
 const pdfProjectNames = {
@@ -3281,6 +3322,7 @@ function renderRoute({ focus = false } = {}) {
   homeReveals.setActive(page === 'home');
   pageReveals.setRoute(page);
   heroHeader.refresh();
+  readingProgress.setActive(page === 'detail' && Boolean(detailProject));
 }
 
 $('[data-page="projects"] .filters').addEventListener('click', event => {
@@ -3482,6 +3524,7 @@ $('[data-image-size]').addEventListener('click', event => {
 });
 initHomeCatalogue($('[data-page="home"]'), {projects, featuredIds, caseStudies, summaries, escape, projectUrl});
 const heroHeader = initHeroHeader($('.project-hero'), $('[data-page="home"]'), $('.site-header'));
+const readingProgress = initReadingProgress($('[data-reading-progress]'));
 const homeReveals = initHomeReveals($('[data-page="home"]'), $('#contact-section'));
 const pageReveals = initPageReveals($('[data-page="about"]'), $('[data-page="projects"]'), $('#contact-section'));
 let routeTransition;
