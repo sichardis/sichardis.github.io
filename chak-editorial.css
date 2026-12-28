@@ -6,10 +6,10 @@
 .project-detail .chak-editorial-hero .detail-subtitle{max-width:none;margin-top:16px;color:#333;font-size:clamp(20px,1.65vw,26px);line-height:1.6;}
 .project-detail .chak-editorial-hero>.detail-lead{max-width:64em;margin:18px 0 0;font-size:17px;line-height:1.85;color:#666;}
 .project-detail .chak-editorial-hero .chak-facts{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;min-height:110px;margin:32px 0 20px;padding:0;background:#fff;border-radius:0;}
-.project-detail .chak-editorial-hero .chak-facts>div{min-width:0;padding:20px 22px;background:#fff;border-left:1px solid #eee;}
-.project-detail .chak-editorial-hero .chak-facts>div:first-child{border-left:0;}
-.project-detail .chak-editorial-hero .chak-facts dt{font-size:12px;color:#888;}
-.project-detail .chak-editorial-hero .chak-facts dd{font-size:14px;font-weight:650;line-height:1.7;color:#222;}
+.project-detail .chak-editorial-hero .chak-facts>div{position:relative;display:grid;align-content:center;min-width:0;padding:16px 22px;background:#fff;border-left:0;}
+.project-detail .chak-editorial-hero .chak-facts>div+div::before{content:'';position:absolute;left:0;top:50%;width:1px;height:56px;background:#eee;transform:translateY(-50%);}
+.project-detail .chak-editorial-hero .chak-facts dt{font-size:14px;color:#888;}
+.project-detail .chak-editorial-hero .chak-facts dd{font-size:16px;font-weight:650;line-height:1.6;color:#222;}
 .project-detail .chak-editorial-hero .detail-cover{width:100%;height:auto;aspect-ratio:21/9;object-fit:cover;object-position:center;border:0;border-radius:12px;}
 .project-detail .chak-editorial .chak-editorial-body{grid-template-columns:190px minmax(0,826px);gap:56px;align-items:start;margin-top:72px;}
 .project-detail .chak-editorial .section-index{position:sticky;top:calc(var(--header-height) + 28px);gap:8px;padding:4px 0;background:transparent;}
@@ -82,7 +82,7 @@
 #content .project-detail .chak-editorial-hero .detail-pdf{background:#fff;border-color:#dedede;color:#222;}
 #content .project-detail .chak-editorial-hero .detail-pdf:is(:hover,:focus-visible){background:#222;border-color:#222;color:#fff;}
 @media(max-width:800px){
- .project-detail .chak-editorial-hero .chak-facts>div:nth-child(odd){border-left:0;}
+ .project-detail .chak-editorial-hero .chak-facts>div:nth-child(odd)::before{display:none;}
  .project-detail .chak-editorial-hero .chak-facts>div:nth-child(n+3){border-top:1px solid #eee;}
 }
 
