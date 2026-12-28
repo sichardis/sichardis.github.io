@@ -74,9 +74,10 @@ export function initPageReveals(about, projects, contact, options) {
     contact?.querySelectorAll('.contact-form').forEach(element => targets.set(element, 100));
     return targets;
   }, options);
-  const catalog = createPageReveal([projects], () => new Map(
-    [...(projects?.querySelectorAll('#work-grid > .project-card') || [])].map((element, i) => [element, (i % 2) * 120])
-  ), options);
+  const catalog = createPageReveal([projects], () => {
+    if (projects?.querySelector?.('#project-viewport')?.dataset.view === 'row') return new Map();
+    return new Map([...(projects?.querySelectorAll('#work-grid > .project-card') || [])].map((element,i)=>[element,(i % 2) * 120]));
+  }, options);
   return {
     setRoute(page) { profile.setActive(page === 'about'); catalog.setActive(page === 'projects'); },
     refreshProjects() { catalog.refresh(); },

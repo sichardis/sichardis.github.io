@@ -2475,6 +2475,8 @@ function initHomeReveals(home, contact, {window: win = window} = {}) {
   collect(home, '.profile-photo-link', 60);
   collect(home, '.profile-content', 140);
   collect(home, '.home-catalogue-heading');
+  collect(home, '.home-profile-main', 80);
+  collect(home, '.home-profile-facts', 120);
   collect(contact, '.contact-heading');
   collect(contact, '.contact-form', 100);
   const catalogueCards = new Set();
@@ -2630,9 +2632,10 @@ function initPageReveals(about, projects, contact, options) {
     contact?.querySelectorAll('.contact-form').forEach(element => targets.set(element, 100));
     return targets;
   }, options);
-  const catalog = createPageReveal([projects], () => new Map(
-    [...(projects?.querySelectorAll('#work-grid > .project-card') || [])].map((element, i) => [element, (i % 2) * 120])
-  ), options);
+  const catalog = createPageReveal([projects], () => {
+    if (projects?.querySelector?.('#project-viewport')?.dataset.view === 'row') return new Map();
+    return new Map([...(projects?.querySelectorAll('#work-grid > .project-card') || [])].map((element,i)=>[element,(i % 2) * 120]));
+  }, options);
   return {
     setRoute(page) { profile.setActive(page === 'about'); catalog.setActive(page === 'projects'); },
     refreshProjects() { catalog.refresh(); },
@@ -3167,7 +3170,7 @@ function initHomeCatalogue(home, context) {
   const filterControl = initProjectFilters(filterBar,{filters:kinds,escape,attribute:'home-filter',win,
     counts:Object.fromEntries(kinds.map(([id])=>[id,projects.filter(project=>id==='all'||project.documentType===id).length])),
   });
-  let active = 'all', view = viewport ? 'row' : 'list', filterAnimation;
+  let active = 'all', view = 'list', filterAnimation;
   const render = ({animate = false} = {}) => {
     const visible = projects.filter(project => active === 'all' || project.documentType === active);
     const entries = visible.map(project => homeProjectEntry(project, context));
@@ -3325,6 +3328,7 @@ const { initHeroHeader } = __modules["project-hero.js"];
 const { initReadingProgress } = __modules["reading-progress.js"];
 const { initDetailInteractions } = __modules["detail-interactions.js"];
 const { initProjectFilters } = __modules["project-filters.js"];
+const { initProjectRow, projectRowMarkup } = __modules["home-project-view.js"];
 initSmoothScrolling({getSectionStops:detailSectionStops});
 
 const pdfProjectNames = {
@@ -3366,6 +3370,7 @@ const escape = (value = '') => String(value).replace(/[&<>"']/g, (character) => 
 const projectUrl = (id) => `#/project/${encodeURIComponent(id)}`;
 let activeFilter = 'all';
 let projectFilterBar;
+let projectView = 'list', projectRowMotion, projectViewAnimation;
 
 const summaries = {
   chak: '일상 속 선행을 발견하는 선행 캠페인 서비스',
@@ -3392,10 +3397,19 @@ function renderProjects({animate = false, focusFilter = false} = {}) {
   });
   projectFilterBar.select(activeFilter);
   const workGrid = $('#work-grid');
+  projectViewAnimation?.cancel();
   workGrid.classList.remove('is-filtering', 'is-filter-prepared', 'is-filter-entering');
-  workGrid.innerHTML = visible.map((project, index) => homeProjectEntry(project, {caseStudies, summaries, escape, projectUrl}, {catalogue:true, priority: index === 0 ? 'high' : 'auto', filterOrder: index})).join('');
+  const viewport = $('#project-viewport');
+  projectRowMotion ??= initProjectRow(viewport,workGrid,{home:$('[data-page="projects"]')});
+  viewport.dataset.view = projectView;
+  const entries = visible.map((project,index)=>homeProjectEntry(project,{caseStudies,summaries,escape,projectUrl},{catalogue:true,priority:index===0?'high':'auto',filterOrder:index}));
+  workGrid.innerHTML = projectView === 'row' ? projectRowMarkup(entries) : entries.join('');
+  document.querySelectorAll('[data-project-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.projectView===projectView)));
+  projectRowMotion.refresh({row:projectView==='row',count:visible.length});
   pageReveals.refreshProjects();
-  if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches && projectView === 'row') {
+    projectViewAnimation = workGrid.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:420,easing:'cubic-bezier(.22,.61,.36,1)'});
+  } else if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     workGrid.classList.add('is-filter-prepared');
     void workGrid.offsetWidth;
     workGrid.classList.remove('is-filter-prepared');
@@ -3612,6 +3626,12 @@ $('[data-page="projects"] .filters').addEventListener('click', event => {
   if (!button) return;
   setProjectFilter(button.dataset.filter);
 });
+document.querySelectorAll('[data-project-view]').forEach(button=>button.addEventListener('click',()=>{
+  if(button.dataset.projectView===projectView)return;
+  projectView=button.dataset.projectView;
+  pageReveals.pauseProjects();
+  renderProjects({animate:true});
+}));
 const nextProjectWrap = $('[data-next-project-wrap]');
 nextProjectWrap.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;

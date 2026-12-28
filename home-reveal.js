@@ -14,6 +14,8 @@ export function initHomeReveals(home, contact, {window: win = window} = {}) {
   collect(home, '.profile-photo-link', 60);
   collect(home, '.profile-content', 140);
   collect(home, '.home-catalogue-heading');
+  collect(home, '.home-profile-main', 80);
+  collect(home, '.home-profile-facts', 120);
   collect(contact, '.contact-heading');
   collect(contact, '.contact-form', 100);
   const catalogueCards = new Set();

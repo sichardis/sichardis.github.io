@@ -88,7 +88,7 @@ export function initHomeCatalogue(home, context) {
   const filterControl = initProjectFilters(filterBar,{filters:kinds,escape,attribute:'home-filter',win,
     counts:Object.fromEntries(kinds.map(([id])=>[id,projects.filter(project=>id==='all'||project.documentType===id).length])),
   });
-  let active = 'all', view = viewport ? 'row' : 'list', filterAnimation;
+  let active = 'all', view = 'list', filterAnimation;
   const render = ({animate = false} = {}) => {
     const visible = projects.filter(project => active === 'all' || project.documentType === active);
     const entries = visible.map(project => homeProjectEntry(project, context));

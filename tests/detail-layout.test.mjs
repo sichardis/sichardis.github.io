@@ -237,7 +237,7 @@ test('all detail pages share a full-width hero above the index and body without 
 
 test('planning stories use the profile icons once per stage, without per-box decoration', async () => {
   const profile = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  const profilePaths = [...profile.matchAll(/class="attitude-marker"[\s\S]*?<svg[^>]*>([\s\S]*?)<\/svg>/g)].map(match => match[1]);
+  const profilePaths = [...profile.slice(profile.indexOf('<div data-page="about"')).matchAll(/class="attitude-marker"[\s\S]*?<svg[^>]*>([\s\S]*?)<\/svg>/g)].map(match => match[1]);
   assert.equal(profilePaths.length, 3);
   for (const id of ['chak','bridge','lotte','korail','bluedog']) {
     const p = project(id);
