@@ -2779,27 +2779,6 @@ return {profileRecords, createProfileRecordController, initProfileRecords};
 
 // project-hero.js
 __modules["project-hero.js"] = (() => {
-// Keep the header transparent only while it overlaps the hero.
-function initHeroHeader(hero, home, header) {
-  let observer;
-  const refresh = () => {
-    if (!hero || !home || !header) return;
-    document.body.classList.toggle('is-over-project-hero', !home.hidden && hero.getBoundingClientRect().bottom > header.getBoundingClientRect().height);
-  };
-  const observe = () => {
-    observer?.disconnect();
-    if (!hero || !window.IntersectionObserver) return;
-    observer = new IntersectionObserver(entries => {
-      document.body.classList.toggle('is-over-project-hero', !home.hidden && entries[0].isIntersecting);
-    }, {rootMargin:`-${header.getBoundingClientRect().height}px 0px 0px 0px`});
-    observer.observe(hero);
-    refresh();
-  };
-  window.addEventListener('resize', observe, {passive:true});
-  observe();
-  return {refresh};
-}
-
 function initProjectHero(track, projects, context, ids) {
   const {escape, projectUrl} = context;
   const items = ids.map(id => projects.find(project => project.id === id)).filter(Boolean);
@@ -2927,7 +2906,7 @@ function initProjectHero(track, projects, context, ids) {
   show(0);
 }
 
-return {initHeroHeader, initProjectHero};
+return {initProjectHero};
 })();
 
 // home-catalogue.js
@@ -3021,7 +3000,6 @@ const { initPageReveals } = __modules["page-reveal.js"];
 const { initDocumentMenus } = __modules["document-menus.js"];
 const { initProfileRecords } = __modules["profile-records.js"];
 const { initHomeCatalogue, homeProjectEntry } = __modules["home-catalogue.js"];
-const { initHeroHeader } = __modules["project-hero.js"];
 initSmoothScrolling();
 
 const pdfProjectNames = {
@@ -3280,7 +3258,6 @@ function renderRoute({ focus = false } = {}) {
   else if (!keepMomentPosition) { window.scrollTo({top:restoreList ? listScroll : 0,behavior:'instant'}); if (focus && !(page === 'moments' && route[1])) $('#content').focus({preventScroll:true}); }
   homeReveals.setActive(page === 'home');
   pageReveals.setRoute(page);
-  heroHeader.refresh();
 }
 
 $('[data-page="projects"] .filters').addEventListener('click', event => {
@@ -3481,7 +3458,6 @@ $('[data-image-size]').addEventListener('click', event => {
   event.currentTarget.textContent = original ? '화면에 맞추기' : '원본 크기';
 });
 initHomeCatalogue($('[data-page="home"]'), {projects, featuredIds, caseStudies, summaries, escape, projectUrl});
-const heroHeader = initHeroHeader($('.project-hero'), $('[data-page="home"]'), $('.site-header'));
 const homeReveals = initHomeReveals($('[data-page="home"]'), $('#contact-section'));
 const pageReveals = initPageReveals($('[data-page="about"]'), $('[data-page="projects"]'), $('#contact-section'));
 let routeTransition;
