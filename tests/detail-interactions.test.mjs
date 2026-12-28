@@ -52,14 +52,14 @@ test('clicked detail actions retain their selected state, while unavailable cont
 });
 
 
-test('visible statistics settle gently and route cleanup cancels the visual motion',()=>{
-  const s=surface();const effects=[];
-  s.counters[0].animate=(frames,options)=>{const effect={frames,options,cancelled:false,cancel(){this.cancelled=true;}};effects.push(effect);return effect;};
-  s.controller.refresh();assert.equal(effects.length,0);
-  s.intersect(s.counters[0]);assert.equal(effects.length,1);
+test('statistics change only their value without any position, scale or opacity animation',()=>{
+  const s=surface();
+  s.counters[0].animate=()=>assert.fail('The counter must not start a visual transform animation');
+  s.controller.refresh();
+  s.intersect(s.counters[0]);
   s.flush(0);let previous=0;
   for(let time=150;time<1500;time+=150){s.flush(time);const current=Number(s.counters[0].textContent);assert(current>=previous&&current<=32);previous=current;}
-  s.controller.reset();assert.equal(effects[0].cancelled,true);assert.equal(s.counters[0].textContent,'32');assert.equal(s.frames.size,0);
+  s.controller.reset();assert.equal(s.counters[0].textContent,'32');assert.equal(s.frames.size,0);
 });
 
 

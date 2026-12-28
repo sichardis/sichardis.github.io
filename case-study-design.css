@@ -205,7 +205,7 @@
 #content .project-detail .chak-editorial :is(.detail-stage-icon,.summary-award,.chak-awards li){color:#ff5a1f;}
 #content .project-detail .chak-editorial .chak-details-body .chak-user-grid article{background:transparent;}
 #content .project-detail .chak-editorial :is(.experience-visual,.project-video-card){background:var(--case-surface);}
-#content .project-detail .chak-editorial [data-count-to]{display:inline-block;min-width:2ch;font-variant-numeric:tabular-nums;text-align:right;}
+#content .project-detail .chak-editorial [data-count-to]{display:inline-block;min-width:2ch;font-variant-numeric:tabular-nums;text-align:left;}
 
 /* Compact detail actions use the solid accent on hover and keep it when selected. */
 #content .project-detail .chak-editorial :is(.detail-pdf,.bridge-download,.chak-evidence-link,.experience-link,.project-video-link):is(:hover,:focus-visible){background:#ff5a1f;border-color:#ff5a1f;color:#fff!important;}

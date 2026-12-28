@@ -2,14 +2,12 @@
 export function initDetailInteractions(root, win = window) {
   const motion = win.matchMedia('(prefers-reduced-motion: reduce)');
   const selectedActions = '.detail-pdf,.bridge-download,.chak-evidence-link,.experience-link,.project-video-link,[data-process-layout="list"] .process-card';
-  const animations = new Map(), settles = new Map();
+  const animations = new Map();
   let observer, seen = new WeakSet();
   const finish = element => {
     const frame = animations.get(element);
     if (frame !== undefined) win.cancelAnimationFrame(frame);
     animations.delete(element);
-    settles.get(element)?.cancel();
-    settles.delete(element);
     element.textContent = element.dataset.countTo;
   };
   const reset = () => {
@@ -28,16 +26,7 @@ export function initDetailInteractions(root, win = window) {
     element.textContent = '0';
     const duration = 1500;
     // A quiet start leads into a fast middle, then settles at the exact value.
-    // Transform and opacity animate independently of layout and scrolling.
-    if (element.animate) {
-      const settle = element.animate([
-        {transform:'translateY(4px) scale(.985)',opacity:.8},
-        {transform:'translateY(-1px) scale(1.01)',opacity:1,offset:.65},
-        {transform:'translateY(0) scale(1)',opacity:1},
-      ], {duration,easing:'cubic-bezier(.76,0,.24,1)'});
-      settles.set(element,settle);
-      settle.onfinish = () => settles.delete(element);
-    }
+    // Only the value changes: its position, scale and opacity remain fixed.
     const tick = timestamp => {
       if (motion.matches || !element.isConnected) {finish(element); return;}
       started ??= timestamp;
