@@ -3629,6 +3629,22 @@ body.is-over-project-hero > .site-header{background:transparent;}
 /* Awards share the same readable weight across Chak and the other project stories. */
 #content .project-detail .chak-editorial :is(.summary-award,.chak-awards li){font-weight:550;}
 
+/* Vertical dividers follow the text block, excluding the panel's outer padding. */
+#content .chak-editorial .chak-facts>div{align-self:center;}
+#content .chak-editorial .chak-facts>div+div::before{top:8px;bottom:8px;height:auto;transform:none;}
+#content .chak-editorial .chak-touchpoints>article{position:relative;align-self:start;}
+#content .chak-editorial .chak-touchpoints>article+article{border-left:0;}
+#content .chak-editorial .chak-touchpoints>article+article::before{content:'';position:absolute;left:0;top:28px;bottom:28px;width:1px;background:#e4e4e7;pointer-events:none;}
+@media(max-width:1200px){
+ #content .chak-editorial .chak-touchpoints>article+article::before{top:24px;bottom:24px;}
+}
+@media(max-width:1000px){
+ #content .chak-editorial .chak-touchpoints>article+article::before{display:none;}
+}
+@media(max-width:800px){
+ #content .chak-editorial .chak-facts>div+div::before{top:4px;bottom:4px;}
+}
+
 /* home-accent.css */
 /* The home palette applies only to the elements explicitly selected for it. */
 body:has([data-page="home"]:not([hidden])){--home-point:#ff5a1f;--home-point-soft:#ffad8f;}
