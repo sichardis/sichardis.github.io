@@ -1,5 +1,6 @@
 import { initProjectHero } from './project-hero.js';
 import { initProjectFilters } from './project-filters.js';
+import { initProjectRow, projectRowMarkup } from './home-project-view.js';
 
 const listingKinds = [['all', '전체'], ['plan', '기획서'], ['report', '보고서'], ['storyboard', '화면설계서']];
 const listingMethods = {
@@ -81,13 +82,20 @@ export function initHomeCatalogue(home, context) {
   else featuredGrid.innerHTML = featuredIds.map(id => projects.find(project => project.id === id)).filter(Boolean)
     .map((project, index) => homeProjectEntry(project, context, {featured:true, index})).join('');
   const win = context.win || home.ownerDocument.defaultView;
+  const viewport = home.querySelector('#home-project-viewport');
+  const viewButtons = home.querySelectorAll?.('[data-home-view]') || [];
+  const rowMotion = viewport ? initProjectRow(viewport,allGrid,{home,win,doc:home.ownerDocument}) : null;
   const filterControl = initProjectFilters(filterBar,{filters:kinds,escape,attribute:'home-filter',win,
     counts:Object.fromEntries(kinds.map(([id])=>[id,projects.filter(project=>id==='all'||project.documentType===id).length])),
   });
-  let active = 'all', filterAnimation;
+  let active = 'all', view = viewport ? 'row' : 'list', filterAnimation;
   const render = ({animate = false} = {}) => {
     const visible = projects.filter(project => active === 'all' || project.documentType === active);
-    allGrid.innerHTML = visible.map(project => homeProjectEntry(project, context)).join('');
+    const entries = visible.map(project => homeProjectEntry(project, context));
+    if (viewport) viewport.dataset.view=view;
+    allGrid.innerHTML = view === 'row' ? projectRowMarkup(entries) : entries.join('');
+    viewButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.homeView === view)));
+    rowMotion?.refresh({row:view==='row',count:visible.length});
     count.textContent = `${kinds.find(([id]) => id === active)[1]} ${visible.length}개`;
     filterControl.select(active);
     filterAnimation?.cancel();
@@ -102,4 +110,9 @@ export function initHomeCatalogue(home, context) {
     active = button.dataset.homeFilter;
     render({animate:true});
   });
+  viewButtons.forEach(button=>button.addEventListener('click',()=>{
+    if (button.dataset.homeView===view) return;
+    view=button.dataset.homeView;
+    render({animate:true});
+  }));
 }

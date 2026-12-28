@@ -2481,6 +2481,7 @@ function initHomeReveals(home, contact, {window: win = window} = {}) {
   const refreshCatalogue = () => {
     catalogueCards.forEach(element => targets.delete(element));
     catalogueCards.clear();
+    if (home.querySelector?.('#home-project-viewport')?.dataset.view === 'row') return;
     home.querySelectorAll('#home-all-projects-grid > .home-project-entry').forEach((element, index) => {
       catalogueCards.add(element);
       targets.set(element, (index % 2) * 40);
@@ -3011,10 +3012,75 @@ function initProjectFilters(bar, {filters, counts, escape, attribute = 'filter',
 return {projectFilterMarkup, initProjectFilters};
 })();
 
+// home-project-view.js
+__modules["home-project-view.js"] = (() => {
+// The repeated copies remain clickable, but appear only once in keyboard/SR order.
+function projectRowMarkup(entries) {
+  const copies = entries.length === 2 ? 4 : entries.length > 2 ? 3 : 1;
+  const original = entries.join('');
+  const duplicate = entries.map(html => html.replace('<article ', '<article data-home-clone aria-hidden="true" ').replace('<a ', '<a tabindex="-1" ')).join('');
+  return original + duplicate.repeat(copies - 1);
+}
+
+function initProjectRow(viewport, track, {home, win = window, doc = document}) {
+  const motion = win.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse)');
+  let enabled = false, visible = !win.IntersectionObserver, hovered = false, focused = false;
+  let count = 0, cycle = 0, frame = 0, previous = null, position = 0;
+  const canRun = () => enabled && count > 1 && cycle > 0 && visible && !hovered && !focused && !home.hidden && !doc.hidden && !motion.matches;
+  const stop = () => {
+    if (frame) win.cancelAnimationFrame(frame);
+    frame = 0;previous = null;
+  };
+  const tick = time => {
+    if (!canRun()) {stop();return;}
+    const elapsed = previous === null ? 0 : Math.min(50,time-previous);
+    previous = time;
+    position = (position + elapsed * .042) % cycle;
+    viewport.scrollLeft = position;
+    frame = win.requestAnimationFrame(tick);
+  };
+  const start = () => {
+    if (!frame && canRun()) {
+      position=viewport.scrollLeft % cycle;
+      frame = win.requestAnimationFrame(tick);
+    }
+  };
+  const sync = () => {if (canRun()) start();else stop();};
+  const measure = () => {
+    const first = track.children[0], repeat = track.children[count];
+    cycle = first && repeat ? repeat.offsetLeft-first.offsetLeft : 0;
+    sync();
+  };
+  const observer = win.IntersectionObserver ? new win.IntersectionObserver(entries => {
+    visible = entries[0].isIntersecting;sync();
+  },{threshold:.01}) : null;
+  observer?.observe(viewport);
+  const resize = win.ResizeObserver ? new win.ResizeObserver(measure) : null;
+  resize?.observe(viewport);resize?.observe(track);
+  viewport.addEventListener('pointerenter',()=>{hovered=true;stop();});
+  viewport.addEventListener('pointerleave',()=>{hovered=false;start();});
+  viewport.addEventListener('focusin',()=>{focused=true;stop();});
+  viewport.addEventListener('focusout',event=>{if (!viewport.contains(event.relatedTarget)) {focused=false;start();}});
+  win.addEventListener('resize',measure,{passive:true});
+  win.addEventListener('hashchange',stop);
+  doc.addEventListener('visibilitychange',sync);
+  motion.addEventListener('change',sync);
+  return {
+    refresh(options) {
+      stop();enabled=options.row;count=options.count;
+      viewport.scrollLeft=0;measure();
+    },
+  };
+}
+
+return {projectRowMarkup, initProjectRow};
+})();
+
 // home-catalogue.js
 __modules["home-catalogue.js"] = (() => {
 const { initProjectHero } = __modules["project-hero.js"];
 const { initProjectFilters } = __modules["project-filters.js"];
+const { initProjectRow, projectRowMarkup } = __modules["home-project-view.js"];
 const listingKinds = [['all', '전체'], ['plan', '기획서'], ['report', '보고서'], ['storyboard', '화면설계서']];
 const listingMethods = {
   chak: '서비스 기획 · MVP 검증',
@@ -3095,13 +3161,20 @@ function initHomeCatalogue(home, context) {
   else featuredGrid.innerHTML = featuredIds.map(id => projects.find(project => project.id === id)).filter(Boolean)
     .map((project, index) => homeProjectEntry(project, context, {featured:true, index})).join('');
   const win = context.win || home.ownerDocument.defaultView;
+  const viewport = home.querySelector('#home-project-viewport');
+  const viewButtons = home.querySelectorAll?.('[data-home-view]') || [];
+  const rowMotion = viewport ? initProjectRow(viewport,allGrid,{home,win,doc:home.ownerDocument}) : null;
   const filterControl = initProjectFilters(filterBar,{filters:kinds,escape,attribute:'home-filter',win,
     counts:Object.fromEntries(kinds.map(([id])=>[id,projects.filter(project=>id==='all'||project.documentType===id).length])),
   });
-  let active = 'all', filterAnimation;
+  let active = 'all', view = viewport ? 'row' : 'list', filterAnimation;
   const render = ({animate = false} = {}) => {
     const visible = projects.filter(project => active === 'all' || project.documentType === active);
-    allGrid.innerHTML = visible.map(project => homeProjectEntry(project, context)).join('');
+    const entries = visible.map(project => homeProjectEntry(project, context));
+    if (viewport) viewport.dataset.view=view;
+    allGrid.innerHTML = view === 'row' ? projectRowMarkup(entries) : entries.join('');
+    viewButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.homeView === view)));
+    rowMotion?.refresh({row:view==='row',count:visible.length});
     count.textContent = `${kinds.find(([id]) => id === active)[1]} ${visible.length}개`;
     filterControl.select(active);
     filterAnimation?.cancel();
@@ -3116,6 +3189,11 @@ function initHomeCatalogue(home, context) {
     active = button.dataset.homeFilter;
     render({animate:true});
   });
+  viewButtons.forEach(button=>button.addEventListener('click',()=>{
+    if (button.dataset.homeView===view) return;
+    view=button.dataset.homeView;
+    render({animate:true});
+  }));
 }
 
 return {homeProjectDetails, homeProjectEntry, initSharpPreviews, initHomeCatalogue};

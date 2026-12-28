@@ -20,6 +20,7 @@ export function initHomeReveals(home, contact, {window: win = window} = {}) {
   const refreshCatalogue = () => {
     catalogueCards.forEach(element => targets.delete(element));
     catalogueCards.clear();
+    if (home.querySelector?.('#home-project-viewport')?.dataset.view === 'row') return;
     home.querySelectorAll('#home-all-projects-grid > .home-project-entry').forEach((element, index) => {
       catalogueCards.add(element);
       targets.set(element, (index % 2) * 40);
