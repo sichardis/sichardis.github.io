@@ -1,6 +1,6 @@
 /* A thin reading indicator sits at the viewport's top edge on project details. */
 .detail-reading-progress{position:absolute;top:0;left:0;right:0;height:2px;overflow:hidden;pointer-events:none;}
-.detail-reading-progress>span{display:block;width:100%;height:100%;background:#3b3b3b;transform:scaleX(0);transform-origin:left center;}
+.detail-reading-progress>span{display:block;width:100%;height:100%;background:#ff5a1f;transform:scaleX(0);transform-origin:left center;}
 @keyframes detail-reading-fill{from{transform:scaleX(0);}to{transform:scaleX(1);}}
 @supports(animation-timeline:scroll(root block)){
   /* Reading position stays proportional, including with reduced motion enabled. */

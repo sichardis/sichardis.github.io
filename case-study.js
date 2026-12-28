@@ -20,7 +20,7 @@ export function nextProjectPreviewMarkup(project, definition, escape) {
 }
 
 const sectionLabels = [
-  ['summary', '프로젝트 한눈에'],
+  ['summary', '한눈에 보기'],
   ['background', '배경·목표'],
   ['process', '과정'],
   ['contribution', '기여'],
@@ -28,7 +28,7 @@ const sectionLabels = [
   ['team-photos', teamPhotosLabel],
 ];
 
-const storyboardLabels = {summary:'프로젝트 한눈에', background:'설계 기준', process:'화면 정의', contribution:'작성 내용', result:'문서 결과'};
+const storyboardLabels = {summary:'한눈에 보기', background:'설계 기준', process:'화면 정의', contribution:'작성 내용', result:'문서 결과'};
 
 export function detailIndexButtons(projectId, hasTeamPhotos = true, hasExperience = false, hasVideo = false) {
   const labels = (hasTeamPhotos ? sectionLabels : sectionLabels.slice(0, -1))
@@ -158,7 +158,7 @@ export function caseEvidenceMarkup(project, index, escape) {
 // The planning projects share Chak's narrative and spacing. Document pages keep their own reading order.
 function planningStoryMarkup(project, hero, escape) {
   const id = project.id;
-  const labels = [['summary','프로젝트 한눈에'],['background','실마리 찾기'],['approach','실 엮기'],['result','매듭 짓기'],['process','전체 과정']];
+  const labels = [['summary','한눈에 보기'],['background','실마리 찾기'],['approach','실 엮기'],['result','매듭 짓기'],['process','전체 과정']];
   const headings = {
     lotte:['특별관을 고르기 전에 차이를 알기 어려웠습니다','예매 흐름 안에서 특별관을 비교하도록 바꿨습니다','선택의 성공과 남은 검증 과제를 함께 확인했습니다'],
     bridge:['경험은 충분하지만, 경력을 표현하기 어렵습니다','대화에서 커리어 프로필까지 연결했습니다','경력을 전달하는 서비스 기획을 완성했습니다'],
@@ -188,7 +188,7 @@ function planningStoryMarkup(project, hero, escape) {
   const resultText = project.results.map(text=>`<p>${escape(text)}</p>`).join('');
   const navigation = labels.map(([key,label])=>`<button type="button" data-section="${id}-${key}">${label}</button>`).join('');
   const article = `
-      <section id="${id}-summary" class="bridge-section" tabindex="-1"><h2>프로젝트 한눈에</h2>${summaryMarkup(project,escape,{includeFacts:false})}</section>
+      <section id="${id}-summary" class="bridge-section" tabindex="-1"><h2>한눈에 보기</h2>${summaryMarkup(project,escape,{includeFacts:false})}</section>
       <section id="${id}-background" class="bridge-section" tabindex="-1">${detailStageHeading('research', escape(headings[0]))}<p class="chak-section-lead">${escape(project.goal)}</p><div class="chak-problems" style="--story-columns:${Math.min(project.background.length,3)}">${project.background.map((text,i)=>`<article><h3>${escape(backgroundLabels[i] || '기획 방향')}</h3><p>${escape(text)}</p></article>`).join('')}</div></section>
       <section id="${id}-approach" class="bridge-section" tabindex="-1">${detailStageHeading('iteration', escape(headings[1]))}<div class="chak-touchpoints">${decisions.map(([title,text])=>`<article><h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join('')}</div>${caseEvidenceMarkup(project,evidenceIndex,escape)}<details class="chak-details"><summary>담당한 일 자세히 보기<span aria-hidden="true">+</span></summary><div class="chak-details-body"><ul>${project.contributions.map(text=>`<li>${escape(text)}</li>`).join('')}</ul></div></details></section>
       <section id="${id}-result" class="bridge-section planning-result" tabindex="-1">${detailStageHeading('outcome', escape(headings[2]))}<div class="case-result-copy">${resultText}</div>${caseEvidenceMarkup(project,resultEvidenceIndex,escape)}${project.resultNote ? `<details class="chak-details"><summary>평가 결과의 해석 기준<span aria-hidden="true">+</span></summary><div class="chak-details-body"><p>${escape(project.resultNote)}</p></div></details>` : ''}${project.prototype ? `<a class="chak-evidence-link" href="${escape(project.prototype)}" target="_blank" rel="noopener noreferrer">프로토타입 풀어보기 ↗</a>` : ''}${projectVideoMarkup(project,escape)}${projectExperienceMarkup(project,escape)}</section>

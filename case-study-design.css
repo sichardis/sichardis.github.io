@@ -1,6 +1,6 @@
 /* Case-study reading system. Keep this scoped to project details. */
 #content .project-detail:has(.chak-editorial){max-width:1280px;}
-#content .chak-editorial{--case-surface:#f6f6f7;--case-line:#e8e8ea;--case-copy:#4e5055;--story-unit:1px;--detail-unit:1px;}
+#content .chak-editorial{--case-surface:rgba(255,90,31,.5);--chak-panel:rgba(255,90,31,.5);--case-line:#e8e8ea;--case-copy:#4e5055;--story-unit:1px;--detail-unit:1px;}
 #content .chak-editorial .detail-meta-row{margin:0 0 30px;}
 #content .chak-editorial .detail-meta-row .eyebrow{margin:0;color:#72747a;font-size:16px;line-height:1.6;letter-spacing:-.01em;}
 #content .chak-editorial .detail-intro{display:grid;grid-template-columns:1.1fr 1fr;gap:64px;align-items:end;}
@@ -200,3 +200,18 @@
  #content .project-detail .chak-editorial .process-grid[data-process-layout="list"]>.process-card{gap:16px;padding-inline:12px;}
  #content .project-detail .chak-editorial .process-grid[data-process-layout="list"]>.process-card>span{font-size:16px;}
 }
+
+/* The approved detail accents do not alter the colors inside original source images. */
+#content .project-detail .chak-editorial :is(.detail-stage-icon,.summary-award,.chak-awards li){color:#ff5a1f;}
+#content .project-detail .chak-editorial .chak-details-body .chak-user-grid article{background:transparent;}
+#content .project-detail .chak-editorial :is(.experience-visual,.project-video-card){background:var(--case-surface);}
+#content .project-detail .chak-editorial [data-count-to]{display:inline-block;min-width:2ch;font-variant-numeric:tabular-nums;text-align:right;}
+
+/* Hover matches the footer; open or explicitly chosen actions retain the solid accent. */
+#content .project-detail .chak-editorial :is(.detail-pdf,.bridge-download,.chak-evidence-link,.experience-link,.project-video-link):is(:hover,:focus-visible){background:#ffad8f;border-color:#ffad8f;color:var(--ink)!important;}
+#content .project-detail .chak-editorial :is(.detail-pdf,.bridge-download,.chak-evidence-link,.experience-link,.project-video-link)[data-control-selected="true"]{background:#ff5a1f;border-color:#ff5a1f;color:#fff!important;}
+#content .project-detail .chak-editorial .chak-details>summary:is(:hover,:focus-visible){background:#ffad8f;border-color:#ffad8f;color:var(--ink);}
+#content .project-detail .chak-editorial .chak-details[open]:not(.is-closing)>summary{background:#ff5a1f;border-color:#ff5a1f;color:#fff;}
+#content .project-detail .chak-editorial .process-grid[data-process-layout="list"]>.process-card:is(:hover,:focus-visible){background:#ffad8f;color:var(--ink);}
+#content .project-detail .chak-editorial .process-grid[data-process-layout="list"]>.process-card[data-control-selected="true"]{background:#ff5a1f;border-color:#ff5a1f;color:#fff;}
+#content .project-detail .chak-editorial .process-grid[data-process-layout="list"]>.process-card[data-control-selected="true"]::after{color:inherit;}

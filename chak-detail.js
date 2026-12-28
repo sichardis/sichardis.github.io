@@ -2,7 +2,7 @@ import { processCardsMarkup, pdfDownloadMarkup, teamPhotosMarkup, detailEditoria
 
 // Focus the project story on service planning, campaign participation and observed MVP operations.
 export function chakDetailMarkup(project, hero, escape) {
-  const nav = [['summary','프로젝트 한눈에'],['background','실마리 찾기'],['mvp','실 엮기'],['result','매듭 짓기'],['process','전체 과정']];
+  const nav = [['summary','한눈에 보기'],['background','실마리 찾기'],['mvp','실 엮기'],['result','매듭 짓기'],['process','전체 과정']];
   const paths = {
     arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
     plus:'<path d="M12 5v14M5 12h14"/>',
@@ -18,7 +18,7 @@ export function chakDetailMarkup(project, hero, escape) {
   const navigation = nav.map(([id,label])=>`<button type="button" data-section="chak-${id}">${label}</button>`).join('');
   const article = `
       <section id="chak-summary" class="bridge-section" tabindex="-1">
-        <h2>프로젝트 한눈에</h2>
+        <h2>한눈에 보기</h2>
         <div class="chak-role-grid"><div><h3>직접 담당</h3><p>서비스 기획 총괄 · 발표 PPT 제작</p></div><div><h3>팀원과 공동 진행</h3><p>아이디어 제안 · 사용성 검증</p></div></div>
         <ul class="chak-awards">${awards.map(title=>`<li><span class="project-award-trophy" aria-hidden="true">🏆</span><span>${escape(title)}</span></li>`).join('')}</ul>
 
@@ -37,7 +37,7 @@ export function chakDetailMarkup(project, hero, escape) {
 
       <section id="chak-mvp" class="bridge-section" tabindex="-1">
         ${detailStageHeading('iteration', '두 차례 시험 운영으로 참여 과정을 확인했습니다')}
-        <div class="chak-mvp-grid"><article><span class="chak-status">1차 MVP</span><h3>미션·기록·공감 흐름 확인</h3><dl><div><dt>기록 입력</dt><dd>감정 선택 · 글·사진은 선택</dd></div><div><dt>완료 후</dt><dd>미션·감정·날짜·메모 요약</dd></div></dl><p class="chak-record-count"><strong>32<small>건</small></strong><span>저장된 선행 기록<br>2026.09.29–10.04</span></p></article><article><span class="chak-status">2차 MVP</span><h3>기록 입력과 완료 화면 수정</h3><dl><div><dt>기록 입력</dt><dd>감정 선택 · 글은 필수, 사진은 선택</dd></div><div><dt>완료 후</dt><dd>캐릭터와 하이파이브 · 기록 카드 저장</dd></div></dl><p class="chak-record-count"><strong>54<small>건</small></strong><span>저장된 선행 기록<br>2026.10.05–10.11</span></p></article></div>
+        <div class="chak-mvp-grid"><article><span class="chak-status">1차 MVP</span><h3>미션·기록·공감 흐름 확인</h3><dl><div><dt>기록 입력</dt><dd>감정 선택 · 글·사진은 선택</dd></div><div><dt>완료 후</dt><dd>미션·감정·날짜·메모 요약</dd></div></dl><p class="chak-record-count"><strong><span data-count-to="32">32</span><small>건</small></strong><span>저장된 선행 기록<br>2026.09.29–10.04</span></p></article><article><span class="chak-status">2차 MVP</span><h3>기록 입력과 완료 화면 수정</h3><dl><div><dt>기록 입력</dt><dd>감정 선택 · 글은 필수, 사진은 선택</dd></div><div><dt>완료 후</dt><dd>캐릭터와 하이파이브 · 기록 카드 저장</dd></div></dl><p class="chak-record-count"><strong><span data-count-to="54">54</span><small>건</small></strong><span>저장된 선행 기록<br>2026.10.05–10.11</span></p></article></div>
         ${caseEvidenceMarkup(project,4,escape)}
         <div class="chak-planning-decision"><h3>글은 필수로, 사진은 선택으로</h3><p>글과 사진을 모두 선택으로 두면 기록의 의미가 옅어질 수 있다고 판단했습니다. 선행 당시의 감정을 돌아보며 기록하도록, 2차 MVP에서는 글 작성을 필수로 바꿨습니다.</p></div>
         ${details('운영 조건과 집계 기준 보기', `<p>운영 기간과 입력 조건이 다른 기록 건수입니다. 특정 기능의 개선 효과를 뜻하지 않습니다.</p><p>1차는 미션·인증·공감의 기본 흐름, 2차는 기록 입력 단계와 완료 후 경험을 살폈습니다. 현장 캠페인의 참여 경험은 웹앱 지표와 구분했습니다.</p><p>2차 기록 참여 ID는 쿠키 ID를 중복 제거해 45개로 집계했습니다. 브라우저 식별 기준이며 실제 개인 수와는 다를 수 있습니다.</p>`)}

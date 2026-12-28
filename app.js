@@ -171,7 +171,7 @@ function nextProjectPreviewMarkup(project, definition, escape) {
 }
 
 const sectionLabels = [
-  ['summary', '프로젝트 한눈에'],
+  ['summary', '한눈에 보기'],
   ['background', '배경·목표'],
   ['process', '과정'],
   ['contribution', '기여'],
@@ -179,7 +179,7 @@ const sectionLabels = [
   ['team-photos', teamPhotosLabel],
 ];
 
-const storyboardLabels = {summary:'프로젝트 한눈에', background:'설계 기준', process:'화면 정의', contribution:'작성 내용', result:'문서 결과'};
+const storyboardLabels = {summary:'한눈에 보기', background:'설계 기준', process:'화면 정의', contribution:'작성 내용', result:'문서 결과'};
 
 function detailIndexButtons(projectId, hasTeamPhotos = true, hasExperience = false, hasVideo = false) {
   const labels = (hasTeamPhotos ? sectionLabels : sectionLabels.slice(0, -1))
@@ -309,7 +309,7 @@ function caseEvidenceMarkup(project, index, escape) {
 // The planning projects share Chak's narrative and spacing. Document pages keep their own reading order.
 function planningStoryMarkup(project, hero, escape) {
   const id = project.id;
-  const labels = [['summary','프로젝트 한눈에'],['background','실마리 찾기'],['approach','실 엮기'],['result','매듭 짓기'],['process','전체 과정']];
+  const labels = [['summary','한눈에 보기'],['background','실마리 찾기'],['approach','실 엮기'],['result','매듭 짓기'],['process','전체 과정']];
   const headings = {
     lotte:['특별관을 고르기 전에 차이를 알기 어려웠습니다','예매 흐름 안에서 특별관을 비교하도록 바꿨습니다','선택의 성공과 남은 검증 과제를 함께 확인했습니다'],
     bridge:['경험은 충분하지만, 경력을 표현하기 어렵습니다','대화에서 커리어 프로필까지 연결했습니다','경력을 전달하는 서비스 기획을 완성했습니다'],
@@ -339,7 +339,7 @@ function planningStoryMarkup(project, hero, escape) {
   const resultText = project.results.map(text=>`<p>${escape(text)}</p>`).join('');
   const navigation = labels.map(([key,label])=>`<button type="button" data-section="${id}-${key}">${label}</button>`).join('');
   const article = `
-      <section id="${id}-summary" class="bridge-section" tabindex="-1"><h2>프로젝트 한눈에</h2>${summaryMarkup(project,escape,{includeFacts:false})}</section>
+      <section id="${id}-summary" class="bridge-section" tabindex="-1"><h2>한눈에 보기</h2>${summaryMarkup(project,escape,{includeFacts:false})}</section>
       <section id="${id}-background" class="bridge-section" tabindex="-1">${detailStageHeading('research', escape(headings[0]))}<p class="chak-section-lead">${escape(project.goal)}</p><div class="chak-problems" style="--story-columns:${Math.min(project.background.length,3)}">${project.background.map((text,i)=>`<article><h3>${escape(backgroundLabels[i] || '기획 방향')}</h3><p>${escape(text)}</p></article>`).join('')}</div></section>
       <section id="${id}-approach" class="bridge-section" tabindex="-1">${detailStageHeading('iteration', escape(headings[1]))}<div class="chak-touchpoints">${decisions.map(([title,text])=>`<article><h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join('')}</div>${caseEvidenceMarkup(project,evidenceIndex,escape)}<details class="chak-details"><summary>담당한 일 자세히 보기<span aria-hidden="true">+</span></summary><div class="chak-details-body"><ul>${project.contributions.map(text=>`<li>${escape(text)}</li>`).join('')}</ul></div></details></section>
       <section id="${id}-result" class="bridge-section planning-result" tabindex="-1">${detailStageHeading('outcome', escape(headings[2]))}<div class="case-result-copy">${resultText}</div>${caseEvidenceMarkup(project,resultEvidenceIndex,escape)}${project.resultNote ? `<details class="chak-details"><summary>평가 결과의 해석 기준<span aria-hidden="true">+</span></summary><div class="chak-details-body"><p>${escape(project.resultNote)}</p></div></details>` : ''}${project.prototype ? `<a class="chak-evidence-link" href="${escape(project.prototype)}" target="_blank" rel="noopener noreferrer">프로토타입 풀어보기 ↗</a>` : ''}${projectVideoMarkup(project,escape)}${projectExperienceMarkup(project,escape)}</section>
@@ -1918,7 +1918,7 @@ __modules["chak-detail.js"] = (() => {
 const { processCardsMarkup, pdfDownloadMarkup, teamPhotosMarkup, detailEditorialMarkup, detailStageHeading, caseEvidenceMarkup } = __modules["case-study.js"];
 // Focus the project story on service planning, campaign participation and observed MVP operations.
 function chakDetailMarkup(project, hero, escape) {
-  const nav = [['summary','프로젝트 한눈에'],['background','실마리 찾기'],['mvp','실 엮기'],['result','매듭 짓기'],['process','전체 과정']];
+  const nav = [['summary','한눈에 보기'],['background','실마리 찾기'],['mvp','실 엮기'],['result','매듭 짓기'],['process','전체 과정']];
   const paths = {
     arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
     plus:'<path d="M12 5v14M5 12h14"/>',
@@ -1934,7 +1934,7 @@ function chakDetailMarkup(project, hero, escape) {
   const navigation = nav.map(([id,label])=>`<button type="button" data-section="chak-${id}">${label}</button>`).join('');
   const article = `
       <section id="chak-summary" class="bridge-section" tabindex="-1">
-        <h2>프로젝트 한눈에</h2>
+        <h2>한눈에 보기</h2>
         <div class="chak-role-grid"><div><h3>직접 담당</h3><p>서비스 기획 총괄 · 발표 PPT 제작</p></div><div><h3>팀원과 공동 진행</h3><p>아이디어 제안 · 사용성 검증</p></div></div>
         <ul class="chak-awards">${awards.map(title=>`<li><span class="project-award-trophy" aria-hidden="true">🏆</span><span>${escape(title)}</span></li>`).join('')}</ul>
 
@@ -1953,7 +1953,7 @@ function chakDetailMarkup(project, hero, escape) {
 
       <section id="chak-mvp" class="bridge-section" tabindex="-1">
         ${detailStageHeading('iteration', '두 차례 시험 운영으로 참여 과정을 확인했습니다')}
-        <div class="chak-mvp-grid"><article><span class="chak-status">1차 MVP</span><h3>미션·기록·공감 흐름 확인</h3><dl><div><dt>기록 입력</dt><dd>감정 선택 · 글·사진은 선택</dd></div><div><dt>완료 후</dt><dd>미션·감정·날짜·메모 요약</dd></div></dl><p class="chak-record-count"><strong>32<small>건</small></strong><span>저장된 선행 기록<br>2026.09.29–10.04</span></p></article><article><span class="chak-status">2차 MVP</span><h3>기록 입력과 완료 화면 수정</h3><dl><div><dt>기록 입력</dt><dd>감정 선택 · 글은 필수, 사진은 선택</dd></div><div><dt>완료 후</dt><dd>캐릭터와 하이파이브 · 기록 카드 저장</dd></div></dl><p class="chak-record-count"><strong>54<small>건</small></strong><span>저장된 선행 기록<br>2026.10.05–10.11</span></p></article></div>
+        <div class="chak-mvp-grid"><article><span class="chak-status">1차 MVP</span><h3>미션·기록·공감 흐름 확인</h3><dl><div><dt>기록 입력</dt><dd>감정 선택 · 글·사진은 선택</dd></div><div><dt>완료 후</dt><dd>미션·감정·날짜·메모 요약</dd></div></dl><p class="chak-record-count"><strong><span data-count-to="32">32</span><small>건</small></strong><span>저장된 선행 기록<br>2026.09.29–10.04</span></p></article><article><span class="chak-status">2차 MVP</span><h3>기록 입력과 완료 화면 수정</h3><dl><div><dt>기록 입력</dt><dd>감정 선택 · 글은 필수, 사진은 선택</dd></div><div><dt>완료 후</dt><dd>캐릭터와 하이파이브 · 기록 카드 저장</dd></div></dl><p class="chak-record-count"><strong><span data-count-to="54">54</span><small>건</small></strong><span>저장된 선행 기록<br>2026.10.05–10.11</span></p></article></div>
         ${caseEvidenceMarkup(project,4,escape)}
         <div class="chak-planning-decision"><h3>글은 필수로, 사진은 선택으로</h3><p>글과 사진을 모두 선택으로 두면 기록의 의미가 옅어질 수 있다고 판단했습니다. 선행 당시의 감정을 돌아보며 기록하도록, 2차 MVP에서는 글 작성을 필수로 바꿨습니다.</p></div>
         ${details('운영 조건과 집계 기준 보기', `<p>운영 기간과 입력 조건이 다른 기록 건수입니다. 특정 기능의 개선 효과를 뜻하지 않습니다.</p><p>1차는 미션·인증·공감의 기본 흐름, 2차는 기록 입력 단계와 완료 후 경험을 살폈습니다. 현장 캠페인의 참여 경험은 웹앱 지표와 구분했습니다.</p><p>2차 기록 참여 ID는 쿠키 ID를 중복 제거해 45개로 집계했습니다. 브라우저 식별 기준이며 실제 개인 수와는 다를 수 있습니다.</p>`)}
@@ -3049,6 +3049,66 @@ function initReadingProgress(bar, {window:win=window, document:doc=document}={})
 return {initReadingProgress};
 })();
 
+// detail-interactions.js
+__modules["detail-interactions.js"] = (() => {
+// One visibility-triggered count-up per statistic; no work runs during ordinary scrolling.
+function initDetailInteractions(root, win = window) {
+  const motion = win.matchMedia('(prefers-reduced-motion: reduce)');
+  const selectedActions = '.detail-pdf,.bridge-download,.chak-evidence-link,.experience-link,.project-video-link,[data-process-layout="list"] .process-card';
+  const animations = new Map();
+  let observer, seen = new WeakSet();
+  const finish = element => {
+    const frame = animations.get(element);
+    if (frame !== undefined) win.cancelAnimationFrame(frame);
+    animations.delete(element);
+    element.textContent = element.dataset.countTo;
+  };
+  const reset = () => {
+    observer?.disconnect();
+    observer = undefined;
+    [...animations.keys()].forEach(finish);
+    seen = new WeakSet();
+  };
+  const animate = element => {
+    if (seen.has(element)) return;
+    seen.add(element);
+    observer?.unobserve(element);
+    const target = Number(element.dataset.countTo);
+    if (!Number.isFinite(target) || motion.matches) return;
+    let started;
+    element.textContent = '0';
+    const tick = timestamp => {
+      if (motion.matches || !element.isConnected) {finish(element); return;}
+      started ??= timestamp;
+      const progress = Math.min(1, (timestamp - started) / 560);
+      element.textContent = String(Math.round(target * (1 - (1 - progress) ** 3)));
+      if (progress < 1) animations.set(element, win.requestAnimationFrame(tick));
+      else finish(element);
+    };
+    animations.set(element, win.requestAnimationFrame(tick));
+  };
+  const refresh = () => {
+    reset();
+    if (motion.matches || !win.IntersectionObserver) return;
+    const elements = [...root.querySelectorAll('[data-count-to]')];
+    if (!elements.length) return;
+    observer = new win.IntersectionObserver(entries => {
+      entries.forEach(entry => {if (entry.isIntersecting) animate(entry.target);});
+    }, {threshold:.5, rootMargin:'0px 0px -20px 0px'});
+    elements.forEach(element => observer.observe(element));
+  };
+  root.addEventListener('click', event => {
+    const control = event.target.closest(selectedActions);
+    if (!control || !root.contains(control) || control.disabled || control.getAttribute('aria-disabled') === 'true') return;
+    control.setAttribute('data-control-selected', 'true');
+  });
+  motion.addEventListener('change', () => {if (motion.matches) reset();});
+  return {refresh, reset};
+}
+
+return {initDetailInteractions};
+})();
+
 // script.js
 __modules["script.js"] = (() => {
 const { projects: sourceProjects, featuredIds } = __modules["data.js"];
@@ -3069,6 +3129,7 @@ const { initProfileRecords } = __modules["profile-records.js"];
 const { initHomeCatalogue, homeProjectEntry } = __modules["home-catalogue.js"];
 const { initHeroHeader } = __modules["project-hero.js"];
 const { initReadingProgress } = __modules["reading-progress.js"];
+const { initDetailInteractions } = __modules["detail-interactions.js"];
 initSmoothScrolling();
 
 const pdfProjectNames = {
@@ -3203,15 +3264,18 @@ function renderDetail(id) {
   if (id === 'bridge') {
     $('#detail-content').innerHTML = bridgeMarkup(facts => detailHero(project, {beforeCover:facts}), project, escape);
     initChakDetails($('#detail-content'));
+    detailInteractions.refresh();
     return project.title;
   }
   if (id === 'chak') {
     $('#detail-content').innerHTML = chakDetailMarkup(project, facts => detailHero(project, {beforeCover:facts}), escape);
     initChakDetails($('#detail-content'));
+    detailInteractions.refresh();
     return project.title;
   }
   $('#detail-content').innerHTML = caseStudyMarkup(project, facts => detailHero(project, {beforeCover:facts}), escape);
   initChakDetails($('#detail-content'));
+  detailInteractions.refresh();
   return project.title;
 }
 
@@ -3304,6 +3368,7 @@ function renderRoute({ focus = false } = {}) {
   const page = detail ? 'detail' : ['projects','about','moments'].includes(route[0]) ? route[0] : 'home';
   document.querySelectorAll('[data-page]').forEach((element) => { element.hidden = element.dataset.page !== page; });
   $('#contact-section').hidden = !['home', 'about'].includes(page);
+  if (page !== 'detail') detailInteractions.reset();
   document.querySelectorAll('[data-nav]').forEach((link) => {
     if (link.dataset.nav === page || (detail && link.dataset.nav === 'projects')) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
@@ -3531,6 +3596,7 @@ $('[data-image-size]').addEventListener('click', event => {
 initHomeCatalogue($('[data-page="home"]'), {projects, featuredIds, caseStudies, summaries, escape, projectUrl});
 const heroHeader = initHeroHeader($('.project-hero'), $('[data-page="home"]'), $('.site-header'));
 const readingProgress = initReadingProgress($('[data-reading-progress]'));
+const detailInteractions = initDetailInteractions($('#detail-content'));
 const homeReveals = initHomeReveals($('[data-page="home"]'), $('#contact-section'));
 const pageReveals = initPageReveals($('[data-page="about"]'), $('[data-page="projects"]'), $('#contact-section'));
 let routeTransition;

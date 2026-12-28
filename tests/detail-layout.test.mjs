@@ -215,7 +215,7 @@ test('all detail pages share a full-width hero above the index and body without 
     assert(headerEnd > 0 && headerEnd < bodyStart, id);
     assert(html.indexOf('class="chak-facts"') < html.indexOf('class="detail-cover"'), id);
     assert(html.indexOf('<nav ') < html.indexOf('<article class="bridge-article">'), id);
-    assert.equal((html.match(/<h2>프로젝트 한눈에<\/h2>/g) || []).length, 1, id);
+    assert.equal((html.match(/<h2>한눈에 보기<\/h2>/g) || []).length, 1, id);
     assert.doesNotMatch(html, /프로젝트 요약|class="summary-facts"/, id);
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
     assert.equal(new Set(ids).size, ids.length, id);

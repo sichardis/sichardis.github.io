@@ -16,6 +16,7 @@ import { initProfileRecords } from './profile-records.js';
 import { initHomeCatalogue, homeProjectEntry } from './home-catalogue.js';
 import { initHeroHeader } from './project-hero.js';
 import { initReadingProgress } from './reading-progress.js';
+import { initDetailInteractions } from './detail-interactions.js';
 
 initSmoothScrolling();
 
@@ -151,15 +152,18 @@ function renderDetail(id) {
   if (id === 'bridge') {
     $('#detail-content').innerHTML = bridgeMarkup(facts => detailHero(project, {beforeCover:facts}), project, escape);
     initChakDetails($('#detail-content'));
+    detailInteractions.refresh();
     return project.title;
   }
   if (id === 'chak') {
     $('#detail-content').innerHTML = chakDetailMarkup(project, facts => detailHero(project, {beforeCover:facts}), escape);
     initChakDetails($('#detail-content'));
+    detailInteractions.refresh();
     return project.title;
   }
   $('#detail-content').innerHTML = caseStudyMarkup(project, facts => detailHero(project, {beforeCover:facts}), escape);
   initChakDetails($('#detail-content'));
+  detailInteractions.refresh();
   return project.title;
 }
 
@@ -252,6 +256,7 @@ function renderRoute({ focus = false } = {}) {
   const page = detail ? 'detail' : ['projects','about','moments'].includes(route[0]) ? route[0] : 'home';
   document.querySelectorAll('[data-page]').forEach((element) => { element.hidden = element.dataset.page !== page; });
   $('#contact-section').hidden = !['home', 'about'].includes(page);
+  if (page !== 'detail') detailInteractions.reset();
   document.querySelectorAll('[data-nav]').forEach((link) => {
     if (link.dataset.nav === page || (detail && link.dataset.nav === 'projects')) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
@@ -479,6 +484,7 @@ $('[data-image-size]').addEventListener('click', event => {
 initHomeCatalogue($('[data-page="home"]'), {projects, featuredIds, caseStudies, summaries, escape, projectUrl});
 const heroHeader = initHeroHeader($('.project-hero'), $('[data-page="home"]'), $('.site-header'));
 const readingProgress = initReadingProgress($('[data-reading-progress]'));
+const detailInteractions = initDetailInteractions($('#detail-content'));
 const homeReveals = initHomeReveals($('[data-page="home"]'), $('#contact-section'));
 const pageReveals = initPageReveals($('[data-page="about"]'), $('[data-page="projects"]'), $('#contact-section'));
 let routeTransition;
