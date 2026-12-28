@@ -2871,6 +2871,7 @@ h1, h2, h3, h4,
 .document-links .document-menu .document-button::after {
   content:'↗'; color:inherit; font-size:inherit; transform:none;
 }
+.about-profile .document-links .document-menu .document-button::after { content:none; display:none; }
 .document-links .document-menu .document-button:is(:hover,:focus-visible){background:transparent;color:inherit;}
 .document-menu-toggle {
   display:grid; place-items:center; flex:0 0 32px; width:32px; padding:0;
