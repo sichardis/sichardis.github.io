@@ -240,7 +240,6 @@ export function caseStudyMarkup(project, hero, escape) {
 export function caseProcessMarkup(project, steps, index, escape) {
   const step = steps[index];
   const media = processMedia(step, escape, {placeholder:project.processImagePlaceholder});
-  const canZoom = (step.image || step.imageSrc) && !project.processImagePlaceholder;
   return `<h2 id="process-title">${escape(step.title)}</h2>
-    ${canZoom ? `<button class="process-zoom" type="button" data-process-zoom aria-label="${escape(step.title)} 원본 PDF 페이지 확대">${media}<span>자료 확대</span></button>` : media}`;
+    ${media}`;
 }

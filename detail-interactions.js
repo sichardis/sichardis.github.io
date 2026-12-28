@@ -1,7 +1,7 @@
 // One visibility-triggered count-up per statistic; no work runs during ordinary scrolling.
 export function initDetailInteractions(root, win = window) {
   const motion = win.matchMedia('(prefers-reduced-motion: reduce)');
-  const selectedActions = '.detail-pdf,.bridge-download,.chak-evidence-link,.experience-link,.project-video-link,[data-process-layout="list"] .process-card';
+  const selectedActions = '.detail-pdf,.bridge-download,.chak-evidence-link,.experience-link,.project-video-link';
   const animations = new Map();
   let observer, seen = new WeakSet();
   const finish = element => {

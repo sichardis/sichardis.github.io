@@ -471,10 +471,6 @@ processDialog.addEventListener('close', () => processOpener?.isConnected && proc
 processDialog.addEventListener('click',event=>{
   const selected = event.target.closest('[data-process-select]');
   if (selected) openProcess(Number(selected.dataset.processSelect));
-  const zoom = event.target.closest('[data-process-zoom]');
-  if (zoom) {
-    openEvidenceImage(zoom.querySelector('img'), (detailProject.steps ?? bridgeSteps)[processIndex].title, zoom);
-  }
   if (event.target === processDialog) {
     const b=processDialog.getBoundingClientRect();
     if(event.clientX<b.left||event.clientX>b.right||event.clientY<b.top||event.clientY>b.bottom) processDialog.close();

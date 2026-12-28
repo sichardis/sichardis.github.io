@@ -212,9 +212,8 @@
 #content .project-detail .chak-editorial :is(.detail-pdf,.bridge-download,.chak-evidence-link,.experience-link,.project-video-link)[data-control-selected="true"]{background:#ff5a1f;border-color:#ff5a1f;color:#fff!important;}
 #content .project-detail .chak-editorial .chak-details>summary:is(:hover,:focus-visible){background:#ff5a1f;border-color:#ff5a1f;color:#fff;}
 #content .project-detail .chak-editorial .chak-details[open]:not(.is-closing)>summary{background:#ff5a1f;border-color:#ff5a1f;color:#fff;}
-#content .project-detail .chak-editorial .process-grid[data-process-layout="list"]>.process-card:is(:hover,:focus-visible){background:#ffad8f;color:var(--ink);}
-#content .project-detail .chak-editorial .process-grid[data-process-layout="list"]>.process-card[data-control-selected="true"]{background:#ff5a1f;border-color:#ff5a1f;color:#fff;}
-#content .project-detail .chak-editorial .process-grid[data-process-layout="list"]>.process-card[data-control-selected="true"]::after{color:inherit;}
+#content .project-detail .chak-editorial .process-grid[data-process-layout="list"]>.process-card:hover{background:#ff5a1f;color:#fff;}
+#content .project-detail .chak-editorial .process-grid[data-process-layout="list"]>.process-card:hover::after{color:inherit;}
 /* Awards share the same readable weight across Chak and the other project stories. */
 #content .project-detail .chak-editorial :is(.summary-award,.chak-awards li){font-weight:550;}
 
@@ -232,4 +231,17 @@
 }
 @media(max-width:800px){
  #content .chak-editorial .chak-facts>div+div::before{top:4px;bottom:4px;}
+}
+
+/* The reader keeps one current step, with quiet controls and space above the PDF. */
+#process-dialog #process-content #process-title{font-size:20px;font-weight:550;line-height:1.45;letter-spacing:-.02em;min-height:0;margin:0 0 20px;}
+#process-dialog #process-content>.case-process-media{height:auto;aspect-ratio:auto;border:1px solid #e8e8eb;border-radius:8px;background:#fff;}
+#process-dialog #process-navigation button[aria-current="step"]{background:#ff5a1f;border-color:#ff5a1f;color:#fff;}
+#process-dialog #process-navigation button:not([aria-current="step"]):is(:hover,:focus-visible){background:rgba(255,90,31,.07);border-color:#e5e5e7;color:#222;}
+#process-dialog .process-dialog-toolbar button.process-close{width:32px;height:32px;min-height:32px;flex-basis:32px;padding:0;border:0;border-radius:0;background:transparent;color:#666;box-shadow:none;}
+#process-dialog .process-dialog-toolbar button.process-close:is(:hover,:focus-visible){background:transparent;color:#ff5a1f;}
+#content .process-card:hover{border-color:#ff5a1f;}
+#content .process-card:hover>span{background:#ff5a1f;color:#fff;}
+@media(max-width:800px){
+ #process-dialog #process-content #process-title{font-size:18px;margin-bottom:16px;}
 }

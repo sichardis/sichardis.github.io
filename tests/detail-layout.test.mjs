@@ -258,6 +258,17 @@ test('in-page evidence opens the same original source as its process card', () =
   assert.equal(caseEvidenceMarkup({steps:[]},0,escape),'');
 });
 
+test('process readers display the original PDF image without an enlargement control',()=>{
+  for(const id of ['chak','bridge','lotte','korail','bluedog','chak-storyboard','lotte-storyboard']){
+    const p=project(id), steps=id==='bridge'?bridgeSteps:p.steps;
+    for(let i=0;i<steps.length;i++){
+      const html=caseProcessMarkup(p,steps,i,escape);
+      assert(html.includes(steps[i].imageSrc || `./assets/case-studies/${steps[i].image}`),id);
+      assert.doesNotMatch(html,/data-process-zoom|process-zoom|자료 확대|<button/,id);
+    }
+  }
+});
+
 
 test('planning details show each image once and keep all six original process pages accessible', () => {
   for (const id of ['chak','bridge','lotte','korail','bluedog']) {

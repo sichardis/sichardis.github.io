@@ -391,9 +391,8 @@ function caseStudyMarkup(project, hero, escape) {
 function caseProcessMarkup(project, steps, index, escape) {
   const step = steps[index];
   const media = processMedia(step, escape, {placeholder:project.processImagePlaceholder});
-  const canZoom = (step.image || step.imageSrc) && !project.processImagePlaceholder;
   return `<h2 id="process-title">${escape(step.title)}</h2>
-    ${canZoom ? `<button class="process-zoom" type="button" data-process-zoom aria-label="${escape(step.title)} 원본 PDF 페이지 확대">${media}<span>자료 확대</span></button>` : media}`;
+    ${media}`;
 }
 
 return {nextProjectId, pdfPreviewMarkup, nextProjectPreviewMarkup, detailIndexButtons, awardMarkup, summaryMarkup, detailFactsMarkup, detailEditorialMarkup, pdfDownloadMarkup, teamPhotosMarkup, projectExperienceMarkup, projectVideoMarkup, processCardsMarkup, detailStageHeading, caseEvidenceMarkup, caseStudyMarkup, caseProcessMarkup};
@@ -2357,7 +2356,7 @@ function initSmoothScrolling({window: win = window, document: doc = document, ge
     const current = win.scrollY;
     // Browsers may quantize scroll offsets at zoomed/device pixel boundaries.
     const settled = Math.abs(distance) < 2;
-    lastWritten = settled ? target : win.scrollY + distance * (1 - Math.exp(-elapsed / (wheelKind === 'precision' ? 60 : 120)));
+    lastWritten = settled ? target : win.scrollY + distance * (1 - Math.exp(-elapsed / (wheelKind === 'precision' ? 80 : 150)));
     win.scrollTo({top: lastWritten, behavior: 'instant'});
     if (!settled && win.scrollY === current) {
       lastWritten = target;
@@ -3083,7 +3082,7 @@ __modules["detail-interactions.js"] = (() => {
 // One visibility-triggered count-up per statistic; no work runs during ordinary scrolling.
 function initDetailInteractions(root, win = window) {
   const motion = win.matchMedia('(prefers-reduced-motion: reduce)');
-  const selectedActions = '.detail-pdf,.bridge-download,.chak-evidence-link,.experience-link,.project-video-link,[data-process-layout="list"] .process-card';
+  const selectedActions = '.detail-pdf,.bridge-download,.chak-evidence-link,.experience-link,.project-video-link';
   const animations = new Map();
   let observer, seen = new WeakSet();
   const finish = element => {
@@ -3616,10 +3615,6 @@ processDialog.addEventListener('close', () => processOpener?.isConnected && proc
 processDialog.addEventListener('click',event=>{
   const selected = event.target.closest('[data-process-select]');
   if (selected) openProcess(Number(selected.dataset.processSelect));
-  const zoom = event.target.closest('[data-process-zoom]');
-  if (zoom) {
-    openEvidenceImage(zoom.querySelector('img'), (detailProject.steps ?? bridgeSteps)[processIndex].title, zoom);
-  }
   if (event.target === processDialog) {
     const b=processDialog.getBoundingClientRect();
     if(event.clientX<b.left||event.clientX>b.right||event.clientY<b.top||event.clientY>b.bottom) processDialog.close();

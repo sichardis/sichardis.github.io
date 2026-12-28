@@ -51,6 +51,13 @@ test('clicked detail actions retain their selected state, while unavailable cont
   s.handlers.get('click')({target:{closest:()=>control}});assert.equal(attributes['data-control-selected'],undefined);
 });
 
+test('process cards do not retain a selected color after opening the reader',()=>{
+  const s=surface();const attributes={};
+  const control={setAttribute:(name,value)=>attributes[name]=value};
+  s.handlers.get('click')({target:{closest:selector=>selector.includes('.process-card')?control:null}});
+  assert.equal(attributes['data-control-selected'],undefined);
+});
+
 
 test('statistics change only their value without any position, scale or opacity animation',()=>{
   const s=surface();

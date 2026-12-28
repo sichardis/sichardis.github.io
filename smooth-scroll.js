@@ -40,7 +40,7 @@ export function initSmoothScrolling({window: win = window, document: doc = docum
     const current = win.scrollY;
     // Browsers may quantize scroll offsets at zoomed/device pixel boundaries.
     const settled = Math.abs(distance) < 2;
-    lastWritten = settled ? target : win.scrollY + distance * (1 - Math.exp(-elapsed / (wheelKind === 'precision' ? 60 : 120)));
+    lastWritten = settled ? target : win.scrollY + distance * (1 - Math.exp(-elapsed / (wheelKind === 'precision' ? 80 : 150)));
     win.scrollTo({top: lastWritten, behavior: 'instant'});
     if (!settled && win.scrollY === current) {
       lastWritten = target;
