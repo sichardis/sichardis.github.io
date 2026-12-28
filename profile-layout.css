@@ -1,12 +1,9 @@
+/* The full-width slogan and introduction keep their original page-heading type. */
+#content [data-page="about"]>.profile-intro{padding-top:var(--page-heading-top,56px);}
 /* A compact identity rail stays beside the profile's reading column. */
-#content [data-page="about"] .profile-layout{display:grid;grid-template-columns:352px minmax(0,1fr);align-items:start;gap:64px;padding-top:var(--page-heading-top,56px);padding-bottom:88px;}
+#content [data-page="about"] .profile-layout{display:grid;grid-template-columns:352px minmax(0,1fr);align-items:start;gap:64px;padding-top:40px;padding-bottom:88px;}
 #content [data-page="about"] .profile-rail{position:sticky;top:calc(var(--header-height) + 24px);align-self:start;padding:0;min-width:0;max-height:calc(100svh - var(--header-height) - 48px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#dedede transparent;}
-#content [data-page="about"] .profile-rail .page-heading{margin:0;padding:0;}
-#content [data-page="about"] .profile-rail #about-title{align-items:flex-start;gap:9px;font-size:22px;font-weight:550;line-height:1.45;letter-spacing:-.035em;}
-#content [data-page="about"] .profile-rail #about-title .section-title-icon{flex:0 0 19px;width:19px;height:19px;margin-top:6px;}
-#content [data-page="about"] .profile-rail .page-lead{margin-top:12px;font-size:13px;line-height:1.75;color:#62646a;letter-spacing:-.015em;}
-#content [data-page="about"] .profile-rail .page-lead>span{display:block;white-space:normal;}
-#content [data-page="about"] .profile-rail .about-profile-grid{display:flex;flex-direction:column;align-items:flex-start;gap:0;margin-top:20px;}
+#content [data-page="about"] .profile-rail .about-profile-grid{display:flex;flex-direction:column;align-items:flex-start;gap:0;margin-top:0;}
 #content [data-page="about"] .profile-rail .about-portraits{display:block;width:clamp(150px,20vh,190px);max-width:100%;margin:0;}
 #content [data-page="about"] .profile-rail .about-portraits img{width:100%;height:auto;aspect-ratio:600/751;object-fit:cover;border-radius:8px;}
 #content [data-page="about"] .profile-rail .about-facts{display:grid;width:100%;grid-template-columns:1fr 1.45fr;gap:14px 18px;margin:20px 0 0;padding:0;}
@@ -53,8 +50,6 @@
 @media(max-width:1100px){
  #content [data-page="about"] .profile-layout{grid-template-columns:minmax(0,1fr);gap:52px;padding-top:40px;}
  #content [data-page="about"] .profile-rail{position:static;max-height:none;overflow:visible;}
- #content [data-page="about"] .profile-rail #about-title{font-size:26px;}
- #content [data-page="about"] .profile-rail .page-lead{font-size:14px;max-width:720px;}
  #content [data-page="about"] .profile-rail .about-profile-grid{display:grid;grid-template-columns:180px minmax(0,1fr);gap:28px;align-items:start;}
  #content [data-page="about"] .profile-rail .about-portraits{width:180px;}
  #content [data-page="about"] .profile-rail .about-facts{margin-top:0;}
