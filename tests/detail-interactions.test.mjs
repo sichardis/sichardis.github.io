@@ -25,9 +25,9 @@ test('counts start only when visible, reach their exact targets quickly and run 
   s.intersect(s.counters[0],false);assert.equal(s.frames.size,0);
   for(const counter of s.counters)s.intersect(counter);
   assert.deepEqual(s.counters.map(c=>c.textContent),['0','0']);
-  s.flush(0);s.flush(280);
+  s.flush(0);s.flush(410);
   assert.deepEqual(s.counters.map(c=>c.textContent),['28','47']);
-  s.flush(560);assert.deepEqual(s.counters.map(c=>c.textContent),['32','54']);assert.equal(s.frames.size,0);
+  s.flush(820);assert.deepEqual(s.counters.map(c=>c.textContent),['32','54']);assert.equal(s.frames.size,0);
   s.intersect(s.counters[0]);assert.equal(s.frames.size,0);
 });
 
@@ -49,4 +49,15 @@ test('clicked detail actions retain their selected state, while unavailable cont
   s.handlers.get('click')({target:{closest:()=>control}});assert.equal(attributes['data-control-selected'],'true');
   delete attributes['data-control-selected'];control.disabled=true;
   s.handlers.get('click')({target:{closest:()=>control}});assert.equal(attributes['data-control-selected'],undefined);
+});
+
+
+test('visible statistics settle gently and route cleanup cancels the visual motion',()=>{
+  const s=surface();const effects=[];
+  s.counters[0].animate=(frames,options)=>{const effect={frames,options,cancelled:false,cancel(){this.cancelled=true;}};effects.push(effect);return effect;};
+  s.controller.refresh();assert.equal(effects.length,0);
+  s.intersect(s.counters[0]);assert.equal(effects.length,1);
+  s.flush(0);let previous=0;
+  for(let time=82;time<820;time+=82){s.flush(time);const current=Number(s.counters[0].textContent);assert(current>=previous&&current<=32);previous=current;}
+  s.controller.reset();assert.equal(effects[0].cancelled,true);assert.equal(s.counters[0].textContent,'32');assert.equal(s.frames.size,0);
 });

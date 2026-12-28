@@ -3055,12 +3055,14 @@ __modules["detail-interactions.js"] = (() => {
 function initDetailInteractions(root, win = window) {
   const motion = win.matchMedia('(prefers-reduced-motion: reduce)');
   const selectedActions = '.detail-pdf,.bridge-download,.chak-evidence-link,.experience-link,.project-video-link,[data-process-layout="list"] .process-card';
-  const animations = new Map();
+  const animations = new Map(), settles = new Map();
   let observer, seen = new WeakSet();
   const finish = element => {
     const frame = animations.get(element);
     if (frame !== undefined) win.cancelAnimationFrame(frame);
     animations.delete(element);
+    settles.get(element)?.cancel();
+    settles.delete(element);
     element.textContent = element.dataset.countTo;
   };
   const reset = () => {
@@ -3077,10 +3079,21 @@ function initDetailInteractions(root, win = window) {
     if (!Number.isFinite(target) || motion.matches) return;
     let started;
     element.textContent = '0';
+    // A small lift settles into the baseline while the values ease toward their target.
+    // Transform and opacity animate independently of layout and scrolling.
+    if (element.animate) {
+      const settle = element.animate([
+        {transform:'translateY(4px) scale(.985)',opacity:.8},
+        {transform:'translateY(-1px) scale(1.01)',opacity:1,offset:.65},
+        {transform:'translateY(0) scale(1)',opacity:1},
+      ], {duration:820,easing:'cubic-bezier(.16,1,.3,1)'});
+      settles.set(element,settle);
+      settle.onfinish = () => settles.delete(element);
+    }
     const tick = timestamp => {
       if (motion.matches || !element.isConnected) {finish(element); return;}
       started ??= timestamp;
-      const progress = Math.min(1, (timestamp - started) / 560);
+      const progress = Math.min(1, (timestamp - started) / 820);
       element.textContent = String(Math.round(target * (1 - (1 - progress) ** 3)));
       if (progress < 1) animations.set(element, win.requestAnimationFrame(tick));
       else finish(element);
