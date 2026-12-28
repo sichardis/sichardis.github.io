@@ -3430,8 +3430,8 @@ body.is-over-project-hero > .site-header{background:transparent;}
 #content .chak-editorial .section-index{gap:6px;top:calc(var(--header-height) + 32px);padding:0;}
 #content .chak-editorial .section-index button{padding:10px 0 10px 16px;min-height:40px;font-size:14px;color:#85878c;}
 #content .chak-editorial .section-index button::before{width:4px;height:4px;top:calc(50% - 2px);background:#d6d6d9;}
-#content .chak-editorial .section-index button[aria-current="location"]{color:#202126;font-weight:600;}
-#content .chak-editorial .section-index button[aria-current="location"]::before{background:#202126;}
+#content .chak-editorial .section-index button[aria-current="location"]{color:#ff5a1f;font-weight:600;}
+#content .chak-editorial .section-index button[aria-current="location"]::before{background:#ff5a1f;}
 #content .chak-editorial .bridge-article{width:100%;min-width:0;}
 #content .chak-editorial .bridge-article>.bridge-section{margin:0;padding:0;border:0;scroll-margin-top:24px;}
 #content .chak-editorial .bridge-article>.bridge-section+.bridge-section{margin-top:104px;}

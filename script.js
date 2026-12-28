@@ -18,7 +18,7 @@ import { initHeroHeader } from './project-hero.js';
 import { initReadingProgress } from './reading-progress.js';
 import { initDetailInteractions } from './detail-interactions.js';
 
-initSmoothScrolling();
+initSmoothScrolling({getSectionStops:detailSectionStops});
 
 const pdfProjectNames = {
   chak: '착!(Chak!)',
@@ -169,6 +169,22 @@ function renderDetail(id) {
 
 // Keep the section index in sync with both click navigation and manual scrolling.
 let detailIndexFrame = 0;
+function detailSectionTargets() {
+  return [...document.querySelectorAll('.section-index [data-section]')]
+    .map(button => document.getElementById(button.dataset.section)).filter(Boolean);
+}
+function detailSectionOffset(section) {
+  const header = document.querySelector('.site-header')?.getBoundingClientRect().bottom || 0;
+  const index = document.querySelector('.section-index');
+  const mobileIndex = matchMedia('(max-width:800px)').matches ? index?.getBoundingClientRect().height || 0 : 0;
+  const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  const margin = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+  return Math.max(header + mobileIndex + 12, padding + margin);
+}
+function detailSectionStops() {
+  if (!document.getElementById('content')?.classList.contains('case-study-page')) return [];
+  return detailSectionTargets().map(section => Math.max(0, window.scrollY + section.getBoundingClientRect().top - detailSectionOffset(section)));
+}
 function setDetailSection(id) {
   // Do not rewrite the same navigation attributes on every scroll frame.
   const existing = $('.section-index [aria-current="location"]');
@@ -189,14 +205,10 @@ function queueDetailIndexUpdate() {
   detailIndexFrame = requestAnimationFrame(() => {
     detailIndexFrame = 0;
     if (!$('#content').classList.contains('case-study-page')) return;
-    const sections = [...document.querySelectorAll('.bridge-section')];
+    const sections = detailSectionTargets();
     if (!sections.length) return;
     const header = $('.site-header').getBoundingClientRect().bottom;
-    const index = $('.section-index');
-    const mobile = matchMedia('(max-width:800px)').matches;
-    const scrollPadding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-    const sectionMargin = parseFloat(getComputedStyle(sections[0]).scrollMarginTop) || 0;
-    const threshold = Math.max(header + (mobile ? index.getBoundingClientRect().height : 0) + 12, scrollPadding + sectionMargin + 4);
+    const threshold = detailSectionOffset(sections[0]) + 4;
     let current = sections[0];
     for (const section of sections) {
       if (section.getBoundingClientRect().top <= threshold) current = section;
@@ -450,7 +462,7 @@ $('#detail-content').addEventListener('click', event => {
   if (jump) {
     const target = document.getElementById(jump.dataset.section);
     target.focus({preventScroll:true});
-    target.scrollIntoView({behavior:motion()});
+    window.scrollTo({top:window.scrollY + target.getBoundingClientRect().top - detailSectionOffset(target),behavior:motion()});
     queueDetailIndexUpdate();
   }
 });

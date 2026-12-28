@@ -2317,7 +2317,7 @@ return {isMobileContactDevice, initFooterContacts};
 __modules["smooth-scroll.js"] = (() => {
 /* A short easing tail for precision input, with a longer tail for mouse notches.
    One frame loop, cached page bounds, and native control inside scrollable UI. */
-function initSmoothScrolling({window: win = window, document: doc = document} = {}) {
+function initSmoothScrolling({window: win = window, document: doc = document, getSectionStops = () => []} = {}) {
   const nativeMotion = win.matchMedia('(prefers-reduced-motion: reduce), (hover: none), (pointer: coarse)');
   let frame = 0;
   let target = win.scrollY;
@@ -2325,14 +2325,19 @@ function initSmoothScrolling({window: win = window, document: doc = document} = 
   let previousTime = 0;
   let wheelKind = 'unknown', lastWheelAt = -Infinity;
   let pageMaximum = 0, regionTarget = null, regionBlocked = false;
+  let sectionStops = [], boundary = null;
   const maximum = () => Math.max(0, doc.documentElement.scrollHeight - win.innerHeight);
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
-  const measure = () => { pageMaximum = maximum(); };
+  const measure = () => {
+    pageMaximum = maximum();
+    sectionStops = getSectionStops().filter(top => Number.isFinite(top) && top >= 0 && top < pageMaximum).sort((a,b) => a-b);
+  };
   measure();
 
   function cancel() {
     if (frame) win.cancelAnimationFrame(frame);
     frame = 0;
+    boundary = null;
     target = lastWritten = win.scrollY;
   }
 
@@ -2349,9 +2354,17 @@ function initSmoothScrolling({window: win = window, document: doc = document} = 
     const elapsed = clamp(time - previousTime, 1, 32);
     previousTime = time;
     const distance = target - win.scrollY;
-    const settled = Math.abs(distance) < 0.6;
+    const current = win.scrollY;
+    // Browsers may quantize scroll offsets at zoomed/device pixel boundaries.
+    const settled = Math.abs(distance) < 2;
     lastWritten = settled ? target : win.scrollY + distance * (1 - Math.exp(-elapsed / (wheelKind === 'precision' ? 60 : 120)));
     win.scrollTo({top: lastWritten, behavior: 'instant'});
+    if (!settled && win.scrollY === current) {
+      lastWritten = target;
+      win.scrollTo({top:target,behavior:'instant'});
+      frame = 0;
+      return;
+    }
     frame = settled ? 0 : win.requestAnimationFrame(tick);
   }
 
@@ -2382,10 +2395,26 @@ function initSmoothScrolling({window: win = window, document: doc = document} = 
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? win.innerHeight : 1;
     const delta = event.deltaY * unit * (wheelKind === 'precision' ? 1 : 0.76);
     const current = win.scrollY;
+    // A boundary consumes only this gesture's remaining momentum. A fresh
+    // gesture, a reverse gesture, or a settled mouse notch can continue freely.
+    if (boundary) {
+      if (newGesture || Math.sign(delta) !== boundary.direction || (wheelKind === 'mouse' && !frame)) boundary = null;
+      else { event.preventDefault(); return; }
+    }
     // Change direction immediately; do not spend time finishing the old target.
     if (!frame || Math.sign(delta) !== Math.sign(target - current)) target = current;
     const lead = wheelKind === 'precision' ? Math.min(180, Math.max(96, win.innerHeight * 0.18)) : Math.min(600, Math.max(240, win.innerHeight * 0.6));
-    const next = clamp(clamp(target + delta, current - lead, current + lead), 0, pageMaximum);
+    let next = clamp(clamp(target + delta, current - lead, current + lead), 0, pageMaximum);
+    let stop;
+    if (delta > 0) stop = sectionStops.find(top => top > current + 2 && top <= next);
+    else {
+      const atStart = sectionStops.findIndex(top => Math.abs(top-current) <= 2);
+      stop = atStart > 0 ? sectionStops[atStart-1] : sectionStops.findLast(top => top < current-2 && top >= next);
+    }
+    if (stop !== undefined) {
+      next = stop;
+      boundary = {direction:Math.sign(delta)};
+    }
     if (next === current && !frame) return;
     event.preventDefault();
     target = next;
@@ -3134,7 +3163,7 @@ const { initHomeCatalogue, homeProjectEntry } = __modules["home-catalogue.js"];
 const { initHeroHeader } = __modules["project-hero.js"];
 const { initReadingProgress } = __modules["reading-progress.js"];
 const { initDetailInteractions } = __modules["detail-interactions.js"];
-initSmoothScrolling();
+initSmoothScrolling({getSectionStops:detailSectionStops});
 
 const pdfProjectNames = {
   chak: '착!(Chak!)',
@@ -3285,6 +3314,22 @@ function renderDetail(id) {
 
 // Keep the section index in sync with both click navigation and manual scrolling.
 let detailIndexFrame = 0;
+function detailSectionTargets() {
+  return [...document.querySelectorAll('.section-index [data-section]')]
+    .map(button => document.getElementById(button.dataset.section)).filter(Boolean);
+}
+function detailSectionOffset(section) {
+  const header = document.querySelector('.site-header')?.getBoundingClientRect().bottom || 0;
+  const index = document.querySelector('.section-index');
+  const mobileIndex = matchMedia('(max-width:800px)').matches ? index?.getBoundingClientRect().height || 0 : 0;
+  const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  const margin = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+  return Math.max(header + mobileIndex + 12, padding + margin);
+}
+function detailSectionStops() {
+  if (!document.getElementById('content')?.classList.contains('case-study-page')) return [];
+  return detailSectionTargets().map(section => Math.max(0, window.scrollY + section.getBoundingClientRect().top - detailSectionOffset(section)));
+}
 function setDetailSection(id) {
   // Do not rewrite the same navigation attributes on every scroll frame.
   const existing = $('.section-index [aria-current="location"]');
@@ -3305,14 +3350,10 @@ function queueDetailIndexUpdate() {
   detailIndexFrame = requestAnimationFrame(() => {
     detailIndexFrame = 0;
     if (!$('#content').classList.contains('case-study-page')) return;
-    const sections = [...document.querySelectorAll('.bridge-section')];
+    const sections = detailSectionTargets();
     if (!sections.length) return;
     const header = $('.site-header').getBoundingClientRect().bottom;
-    const index = $('.section-index');
-    const mobile = matchMedia('(max-width:800px)').matches;
-    const scrollPadding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-    const sectionMargin = parseFloat(getComputedStyle(sections[0]).scrollMarginTop) || 0;
-    const threshold = Math.max(header + (mobile ? index.getBoundingClientRect().height : 0) + 12, scrollPadding + sectionMargin + 4);
+    const threshold = detailSectionOffset(sections[0]) + 4;
     let current = sections[0];
     for (const section of sections) {
       if (section.getBoundingClientRect().top <= threshold) current = section;
@@ -3566,7 +3607,7 @@ $('#detail-content').addEventListener('click', event => {
   if (jump) {
     const target = document.getElementById(jump.dataset.section);
     target.focus({preventScroll:true});
-    target.scrollIntoView({behavior:motion()});
+    window.scrollTo({top:window.scrollY + target.getBoundingClientRect().top - detailSectionOffset(target),behavior:motion()});
     queueDetailIndexUpdate();
   }
 });

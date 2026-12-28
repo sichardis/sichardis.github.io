@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {initSmoothScrolling} from '../smooth-scroll.js';
 
-function surface({platform = 'Win32'} = {}) {
+function surface({platform = 'Win32', stops = [], quantize = value => value} = {}) {
   const events = () => ({
     handlers: new Map(),
     addEventListener(type, fn) { this.handlers.set(type, fn); },
@@ -18,10 +18,10 @@ function surface({platform = 'Win32'} = {}) {
     performance: {now: () => time}, matchMedia: () => media,
     requestAnimationFrame(fn) { frames.set(++serial, fn); return serial; },
     cancelAnimationFrame(id) { frames.delete(id); },
-    scrollTo({top, behavior}) { assert.equal(behavior, 'instant'); this.scrollY = top; this.emit('scroll'); },
+    scrollTo({top, behavior}) { assert.equal(behavior, 'instant'); this.scrollY = quantize(top); this.emit('scroll'); },
     getComputedStyle: node => ({overflowY: node.overflowY || 'visible'}),
   };
-  const dispose = initSmoothScrolling({window: win, document: doc});
+  const dispose = initSmoothScrolling({window: win, document: doc, getSectionStops:()=>stops});
   const wheel = (overrides = {}) => {
     const event = {deltaX: 0, deltaY: 100, deltaMode: 0, cancelable: true, target: doc.body,
       prevented: false, preventDefault() { this.prevented = true; }, ...overrides};
@@ -45,6 +45,58 @@ test('wheel input eases into a slightly shorter distance and settles without dri
   s.advance(80);
   assert.equal(s.win.scrollY, 476);
   assert.equal(s.frames.size, 0);
+});
+
+test('detail boundaries stop at the next heading without swallowing a fresh gesture', () => {
+  const s=surface({stops:[500,1800,3000]});
+  s.wheel({deltaY:10.5});s.wheel({deltaY:120});
+  s.advance(40);assert.equal(s.win.scrollY,500);
+  s.wheel({deltaY:8.5});s.advance(40);
+  assert(s.win.scrollY>500&&s.win.scrollY<520);
+});
+
+test('one precision gesture cannot coast beyond a section heading', () => {
+  const s=surface({stops:[500,1800]});
+  s.wheel({deltaY:10.5});
+  for(let i=0;i<20;i++){s.wheel({deltaY:80.5});s.advance();}
+  s.advance(40);assert.equal(s.win.scrollY,500);
+  assert.equal(s.frames.size,0);
+});
+
+test('fractional heading positions settle and the following gesture can leave the boundary', () => {
+  const s=surface({stops:[500.25,1800],quantize:value=>Math.round(value*2)/2});
+  s.wheel({deltaY:10.5});s.wheel({deltaY:120});s.advance(40);
+  assert(Math.abs(s.win.scrollY-500.25)<=.5);assert.equal(s.frames.size,0);
+  s.wheel({deltaY:30.5});s.advance(40);
+  assert(s.win.scrollY>520);assert.equal(s.frames.size,0);
+});
+
+test('quantized mouse scrolling does not leave a stalled frame at a heading', () => {
+  const s=surface({stops:[500.125,1800],quantize:value=>Math.round(value/2)*2});
+  s.win.scrollY=560;s.wheel({deltaY:-100});s.advance(80);
+  assert(Math.abs(s.win.scrollY-500.125)<2);assert.equal(s.frames.size,0);
+  s.wheel({deltaY:100});s.advance(80);
+  assert(s.win.scrollY>550);assert.equal(s.frames.size,0);
+});
+
+test('scrolling inside a long detail section stays free in both directions', () => {
+  const s=surface({stops:[100,1800,3000]});
+  s.wheel({deltaY:80.5});s.advance(40);assert.equal(s.win.scrollY,480.5);
+  s.wheel({deltaY:-40.5});s.advance(40);assert.equal(s.win.scrollY,440);
+});
+
+test('upward scrolling first reaches the current start, then the previous section start', () => {
+  const s=surface({stops:[100,500,1800]});s.win.scrollY=560;
+  s.wheel({deltaY:-80.5});s.advance(40);assert.equal(s.win.scrollY,500);
+  s.wheel({deltaY:-10.5});s.advance(60);assert.equal(s.win.scrollY,100);
+});
+
+test('dialogs and scrollable controls never participate in detail boundary snapping', () => {
+  const s=surface({stops:[450,1800]});
+  s.doc.dialog=true;assert.equal(s.wheel({deltaY:100}).prevented,false);
+  s.doc.dialog=false;
+  const nested={scrollHeight:800,clientHeight:200,overflowY:'auto',parentElement:s.doc.body};
+  assert.equal(s.wheel({target:nested}).prevented,false);assert.equal(s.win.scrollY,400);
 });
 
 test('rapid input has a bounded tail and reversing direction responds immediately', () => {

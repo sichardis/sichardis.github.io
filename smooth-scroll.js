@@ -1,6 +1,6 @@
 /* A short easing tail for precision input, with a longer tail for mouse notches.
    One frame loop, cached page bounds, and native control inside scrollable UI. */
-export function initSmoothScrolling({window: win = window, document: doc = document} = {}) {
+export function initSmoothScrolling({window: win = window, document: doc = document, getSectionStops = () => []} = {}) {
   const nativeMotion = win.matchMedia('(prefers-reduced-motion: reduce), (hover: none), (pointer: coarse)');
   let frame = 0;
   let target = win.scrollY;
@@ -8,14 +8,19 @@ export function initSmoothScrolling({window: win = window, document: doc = docum
   let previousTime = 0;
   let wheelKind = 'unknown', lastWheelAt = -Infinity;
   let pageMaximum = 0, regionTarget = null, regionBlocked = false;
+  let sectionStops = [], boundary = null;
   const maximum = () => Math.max(0, doc.documentElement.scrollHeight - win.innerHeight);
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
-  const measure = () => { pageMaximum = maximum(); };
+  const measure = () => {
+    pageMaximum = maximum();
+    sectionStops = getSectionStops().filter(top => Number.isFinite(top) && top >= 0 && top < pageMaximum).sort((a,b) => a-b);
+  };
   measure();
 
   function cancel() {
     if (frame) win.cancelAnimationFrame(frame);
     frame = 0;
+    boundary = null;
     target = lastWritten = win.scrollY;
   }
 
@@ -32,9 +37,17 @@ export function initSmoothScrolling({window: win = window, document: doc = docum
     const elapsed = clamp(time - previousTime, 1, 32);
     previousTime = time;
     const distance = target - win.scrollY;
-    const settled = Math.abs(distance) < 0.6;
+    const current = win.scrollY;
+    // Browsers may quantize scroll offsets at zoomed/device pixel boundaries.
+    const settled = Math.abs(distance) < 2;
     lastWritten = settled ? target : win.scrollY + distance * (1 - Math.exp(-elapsed / (wheelKind === 'precision' ? 60 : 120)));
     win.scrollTo({top: lastWritten, behavior: 'instant'});
+    if (!settled && win.scrollY === current) {
+      lastWritten = target;
+      win.scrollTo({top:target,behavior:'instant'});
+      frame = 0;
+      return;
+    }
     frame = settled ? 0 : win.requestAnimationFrame(tick);
   }
 
@@ -65,10 +78,26 @@ export function initSmoothScrolling({window: win = window, document: doc = docum
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? win.innerHeight : 1;
     const delta = event.deltaY * unit * (wheelKind === 'precision' ? 1 : 0.76);
     const current = win.scrollY;
+    // A boundary consumes only this gesture's remaining momentum. A fresh
+    // gesture, a reverse gesture, or a settled mouse notch can continue freely.
+    if (boundary) {
+      if (newGesture || Math.sign(delta) !== boundary.direction || (wheelKind === 'mouse' && !frame)) boundary = null;
+      else { event.preventDefault(); return; }
+    }
     // Change direction immediately; do not spend time finishing the old target.
     if (!frame || Math.sign(delta) !== Math.sign(target - current)) target = current;
     const lead = wheelKind === 'precision' ? Math.min(180, Math.max(96, win.innerHeight * 0.18)) : Math.min(600, Math.max(240, win.innerHeight * 0.6));
-    const next = clamp(clamp(target + delta, current - lead, current + lead), 0, pageMaximum);
+    let next = clamp(clamp(target + delta, current - lead, current + lead), 0, pageMaximum);
+    let stop;
+    if (delta > 0) stop = sectionStops.find(top => top > current + 2 && top <= next);
+    else {
+      const atStart = sectionStops.findIndex(top => Math.abs(top-current) <= 2);
+      stop = atStart > 0 ? sectionStops[atStart-1] : sectionStops.findLast(top => top < current-2 && top >= next);
+    }
+    if (stop !== undefined) {
+      next = stop;
+      boundary = {direction:Math.sign(delta)};
+    }
     if (next === current && !frame) return;
     event.preventDefault();
     target = next;
