@@ -137,6 +137,16 @@ export function processCardsMarkup(project, escape) {
   }).join('');
 }
 
+// Match the three process icons already used in the profile.
+export function detailStageHeading(stage, title) {
+  const paths = {
+    research:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+    iteration:'<path d="M20 4v5h-5M4 20v-5h5M5.7 9a7 7 0 0 1 11.6-3L20 9M4 15l2.7 3a7 7 0 0 0 11.6-3"/>',
+    outcome:'<circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.3 2.3 4.7-4.6"/>',
+  };
+  return `<h2 class="detail-stage-heading"><svg class="detail-stage-icon" data-stage="${stage}" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[stage]}</svg><span>${title}</span></h2>`;
+}
+
 // The planning projects share Chak's narrative and spacing. Document pages keep their own reading order.
 function planningStoryMarkup(project, hero, escape) {
   const id = project.id;
@@ -165,12 +175,6 @@ function planningStoryMarkup(project, hero, escape) {
     rocketfresh:['기존 탐색 구조','사용자 조사와 개선 방향','장보기 흐름 재구성'],
     kaywon:['정보를 찾는 서로 다른 목적','설문에서 확인한 요구','정보 구조와 콘텐츠 재배치'],
   }[id];
-  const symbol = '<svg class="chak-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg>';
-  const decisionSymbols = [
-    '<path d="M4 5h16M4 12h10M4 19h16m-6-6 5 6 5-6"/>',
-    '<circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 5h8a4 4 0 0 1 0 8H9a4 4 0 0 0 0 8h8"/>',
-    '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
-  ].map(path=>`<svg class="chak-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`);
   const evidenceIndex = project.id === 'lotte' ? 2 : Math.min(3, project.steps.length-1);
   const evidence = project.steps[evidenceIndex];
   const source = evidence.imageSrc || `./assets/case-studies/${evidence.image}`;
@@ -178,9 +182,9 @@ function planningStoryMarkup(project, hero, escape) {
   const navigation = labels.map(([key,label])=>`<button type="button" data-section="${id}-${key}">${label}</button>`).join('');
   const article = `
       <section id="${id}-summary" class="bridge-section" tabindex="-1"><h2>프로젝트 한눈에</h2>${summaryMarkup(project,escape,{includeFacts:false})}</section>
-      <section id="${id}-background" class="bridge-section" tabindex="-1"><h2>${headings[0]}</h2><p class="chak-section-lead">${escape(project.goal)}</p><div class="chak-problems" style="--story-columns:${Math.min(project.background.length,3)}">${project.background.map((text,i)=>`<article>${symbol}<h3>${escape(backgroundLabels[i] || '기획 방향')}</h3><p>${escape(text)}</p></article>`).join('')}</div></section>
-      <section id="${id}-approach" class="bridge-section" tabindex="-1"><h2>${headings[1]}</h2><div class="chak-touchpoints">${decisions.map(([title,text],i)=>`<article>${decisionSymbols[i]}<h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join('')}</div><button class="planning-evidence" type="button" data-process="${evidenceIndex}" aria-label="${escape(evidence.title)} 원본 PDF 자료 보기"><img src="${escape(source)}" alt="${escape(evidence.title)} 원본 PDF 페이지" width="1600" height="900" loading="lazy" decoding="async"></button><details class="chak-details"><summary>담당한 일 자세히 보기<span aria-hidden="true">+</span></summary><div class="chak-details-body"><ul>${project.contributions.map(text=>`<li>${escape(text)}</li>`).join('')}</ul></div></details></section>
-      <section id="${id}-result" class="bridge-section planning-result" tabindex="-1"><h2>${headings[2]}</h2>${resultText}${project.resultNote ? `<details class="chak-details"><summary>평가 결과의 해석 기준<span aria-hidden="true">+</span></summary><div class="chak-details-body"><p>${escape(project.resultNote)}</p></div></details>` : ''}${project.prototype ? `<a class="chak-evidence-link" href="${escape(project.prototype)}" target="_blank" rel="noopener noreferrer">프로토타입 풀어보기 ↗</a>` : ''}${projectVideoMarkup(project,escape)}${projectExperienceMarkup(project,escape)}</section>
+      <section id="${id}-background" class="bridge-section" tabindex="-1">${detailStageHeading('research', escape(headings[0]))}<p class="chak-section-lead">${escape(project.goal)}</p><div class="chak-problems" style="--story-columns:${Math.min(project.background.length,3)}">${project.background.map((text,i)=>`<article><h3>${escape(backgroundLabels[i] || '기획 방향')}</h3><p>${escape(text)}</p></article>`).join('')}</div></section>
+      <section id="${id}-approach" class="bridge-section" tabindex="-1">${detailStageHeading('iteration', escape(headings[1]))}<div class="chak-touchpoints">${decisions.map(([title,text])=>`<article><h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join('')}</div><button class="planning-evidence" type="button" data-process="${evidenceIndex}" aria-label="${escape(evidence.title)} 원본 PDF 자료 보기"><img src="${escape(source)}" alt="${escape(evidence.title)} 원본 PDF 페이지" width="1600" height="900" loading="lazy" decoding="async"></button><details class="chak-details"><summary>담당한 일 자세히 보기<span aria-hidden="true">+</span></summary><div class="chak-details-body"><ul>${project.contributions.map(text=>`<li>${escape(text)}</li>`).join('')}</ul></div></details></section>
+      <section id="${id}-result" class="bridge-section planning-result" tabindex="-1">${detailStageHeading('outcome', escape(headings[2]))}${resultText}${project.resultNote ? `<details class="chak-details"><summary>평가 결과의 해석 기준<span aria-hidden="true">+</span></summary><div class="chak-details-body"><p>${escape(project.resultNote)}</p></div></details>` : ''}${project.prototype ? `<a class="chak-evidence-link" href="${escape(project.prototype)}" target="_blank" rel="noopener noreferrer">프로토타입 풀어보기 ↗</a>` : ''}${projectVideoMarkup(project,escape)}${projectExperienceMarkup(project,escape)}</section>
       <section id="${id}-process" class="bridge-section chak-resources" tabindex="-1"><h2>전체 과정</h2><div class="process-grid">${processCardsMarkup(project,escape)}</div>${pdfDownloadMarkup(project,escape)}</section>
       ${!['bridge','korail'].includes(id) ? teamPhotosMarkup(id,project.teamPhotos,escape) : ''}
   `;

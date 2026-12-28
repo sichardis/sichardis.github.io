@@ -157,7 +157,7 @@ test('Chak keeps context notes folded while process cards and team photos remain
   const nav = html.slice(0, html.indexOf('</nav>'));
   assert.equal((nav.match(/data-section=/g) || []).length, 5);
   for (const label of ['실마리 찾기','실 엮기','매듭 짓기']) assert(nav.includes(`>${label}</button>`));
-  const headings = [...html.matchAll(/<h2>([^<]+)<\/h2>/g)].map(match => match[1]);
+  const headings = [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)].map(match => match[1].replace(/<svg\b[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ''));
   assert(headings.includes('두 차례 시험 운영으로 참여 과정을 확인했습니다'));
   for (const label of ['실마리 찾기','실 엮기','매듭 짓기']) assert(!headings.includes(label));
   assert.doesNotMatch(html, /chak-story-map|chak-outcomes|experience-device|chak-research-caption|chak-stage-label|class="chak-note"/);
@@ -221,5 +221,24 @@ test('all detail pages share a full-width hero above the index and body without 
     assert.equal(new Set(ids).size, ids.length, id);
     for (const [,target] of html.matchAll(/data-section="([^"]+)"/g)) assert(ids.includes(target), `${id}: ${target}`);
     for (const [,index] of html.matchAll(/data-process="(\d+)"/g)) assert((id === 'bridge' ? bridgeSteps : p.steps)[Number(index)], `${id}: ${index}`);
+  }
+});
+
+
+test('planning stories use the profile icons once per stage, without per-box decoration', async () => {
+  const profile = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const profilePaths = [...profile.matchAll(/class="attitude-marker"[\s\S]*?<svg[^>]*>([\s\S]*?)<\/svg>/g)].map(match => match[1]);
+  assert.equal(profilePaths.length, 3);
+  for (const id of ['chak','bridge','lotte','korail','bluedog']) {
+    const p = project(id);
+    const html = id === 'chak' ? chakDetailMarkup(p, 'hero', escape) : id === 'bridge' ? bridgeMarkup('hero', p, escape) : caseStudyMarkup(p, 'hero', escape);
+    const headings = [...html.matchAll(/<h2 class="detail-stage-heading">([\s\S]*?)<\/h2>/g)].map(match => match[1]);
+    assert.equal(headings.length, 3, id);
+    headings.forEach((heading, i) => assert(heading.includes(profilePaths[i]), `${id}: profile icon ${i}`));
+    assert.deepEqual([...html.matchAll(/data-stage="([^"]+)"/g)].map(match => match[1]), ['research','iteration','outcome'], id);
+    const cards = [...html.matchAll(/<article>([\s\S]*?)<\/article>/g)].map(match => match[1]);
+    for (const card of cards) assert.doesNotMatch(card, /<svg/, id);
+    assert.match(html, /<summary>[\s\S]*?(?:>\+<|M12 5v14M5 12h14)/, `${id}: disclosure control`);
+    if (id === 'chak') assert.match(html, /project-award-trophy[^>]*>🏆/);
   }
 });

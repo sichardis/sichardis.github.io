@@ -3307,6 +3307,13 @@ h1, h2, h3, h4,
   background:transparent;
 }
 
+/* One shared profile icon per planning stage; content boxes start with their title. */
+.project-detail .chak-editorial .detail-stage-heading{display:flex;align-items:baseline;gap:12px;}
+.project-detail .chak-editorial .detail-stage-icon{flex:0 0 26px;width:26px;height:26px;align-self:flex-start;margin-top:.25em;color:currentColor;}
+.project-detail .chak-editorial .detail-stage-heading>span{min-width:0;}
+.project-detail .chak-editorial :is(.chak-problems,.chak-touchpoints) h3{margin-top:0;}
+.project-detail .chak-editorial .chak-improvements strong{margin-top:auto;padding-top:8px;}
+
 /* project-hero.css */
 .home-catalogue.home-cinematic{padding-top:0;margin-top:calc(-1 * var(--header-height));}
 /* Let the hero continue behind the header; its shared backdrop blur stays active. */
