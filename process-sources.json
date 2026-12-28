@@ -418,5 +418,42 @@
         "sha256": "cb57cefd61d5d929e032d1f3f0d2d823d2c1b963a1051dafbc9fa1108bfbf5cb"
       }
     ]
+  },
+  "lotte-storyboard": {
+    "source": "롯데시네마화면설계서_정서영.pdf",
+    "sourceSha256": "963af9b52c2378205daea9dd80f78ea8fa4794a2da51045fda6f6e98e1d70a39",
+    "pageCount": 60,
+    "pages": [
+      {
+        "page": 29,
+        "image": "assets/case-studies/pdf-pages/lotte-storyboard-029.webp",
+        "sha256": "c86854dff641b8bf979f25f55d0bc763db799091fc76378eeadf08f773e48c33"
+      },
+      {
+        "page": 34,
+        "image": "assets/case-studies/pdf-pages/lotte-storyboard-034.webp",
+        "sha256": "16cf3e172ab090e9e9be4d479e4db808fea99beed368ee8bd80d121906182438"
+      },
+      {
+        "page": 40,
+        "image": "assets/case-studies/pdf-pages/lotte-storyboard-040.webp",
+        "sha256": "e018de8cab71f0a1db8bf457772abb1596b118e283248237c4a537f00dfc70b8"
+      },
+      {
+        "page": 43,
+        "image": "assets/case-studies/pdf-pages/lotte-storyboard-043.webp",
+        "sha256": "33347faa98b1e4de6c9b6b37a709e0e8b161d726219aa82b851fb600d37a837c"
+      },
+      {
+        "page": 52,
+        "image": "assets/case-studies/pdf-pages/lotte-storyboard-052.webp",
+        "sha256": "9c7e64bfa6b812f25fbb8b751bcdf8c65b51622db03694963840f27e38425d54"
+      },
+      {
+        "page": 53,
+        "image": "assets/case-studies/pdf-pages/lotte-storyboard-053.webp",
+        "sha256": "714015ee14b75f582f3fbd6d00366846716df249c8095104335650e884615f47"
+      }
+    ]
   }
 }

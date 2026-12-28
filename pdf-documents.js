@@ -71,5 +71,11 @@ export const pdfDocuments = {
     "sourceSize": 41963838,
     "sourceSha256": "3049d3129ad40b67cd465655f33eec7b106540efe584f1aa7eb55700e356db9e",
     "append": ""
+  },
+  "lotte-storyboard": {
+      "filename": "롯데시네마화면설계서_정서영.pdf",
+      "sourceSize": 12731198,
+      "sourceSha256": "963af9b52c2378205daea9dd80f78ea8fa4794a2da51045fda6f6e98e1d70a39",
+      "append": ""
   }
 };

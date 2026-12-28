@@ -1689,14 +1689,13 @@ const caseStudies = {
     ]
   },
   "lotte-storyboard": {
-    "processImagePlaceholder": "이미지 준비 중",
-    "coverThumb": "./assets/optimized/cards/lotte-storyboard.webp",
-    "cover": "./assets/optimized/covers/lotte-storyboard.webp",
-    "title": "롯데시네마 탐색·예매 화면설계서",
+    "coverThumb": "./assets/storyboard-thumbnails/lotte-base-753a6b4a.svg",
+    "cover": "./assets/storyboard-thumbnails/lotte-base-753a6b4a.svg",
+    "title": "롯데시네마 화면설계서",
     "subtitle": "영화 검색부터 특별관·회차 비교까지의 화면과 동작",
     "year": "2026",
-    "period": "2026.09–12 · 진행 중",
-    "type": "모바일 화면설계 · 진행 중",
+    "period": "2026.09–12",
+    "type": "모바일 화면설계",
     "role": "공동 기획 · 화면 흐름 설계",
     "team": "4인",
     "documentLabel": "화면설계서",
@@ -1715,104 +1714,52 @@ const caseStudies = {
       "기능 정의와 프로토타입을 대조해 다음 단계로 이어지는 화면과 예외 안내를 보완했습니다."
     ],
     "results": [
-      "통합 검색·특별관 비교·극장 및 회차 선택의 핵심 화면과 전환 조건을 담은 화면설계서 초안을 작성했습니다.",
-      "프로토타입과 동작 설명을 대조해 화면 이동 시 유지할 선택 조건과 검색 결과·상영 회차가 없는 예외 상태를 정리했습니다."
+      "통합 검색·특별관 비교·예매 화면의 구성과 전환 조건을 60쪽 화면설계서로 정리했습니다.",
+      "화면별 동작과 공통 정책, 오류 처리, 주요 과업의 이용 흐름을 문서화했습니다."
     ],
     "steps": [
       {
-        "title": "개선 정보 구조·화면 식별",
-        "summary": "홈·검색·스페셜관·예매의 구조를 정리했습니다.",
-        "sections": [
-          [
-            "핵심 영역",
-            "탐색 목적별 진입과 콘텐츠 상세·예매의 위치를 연결했습니다."
-          ],
-          [
-            "화면 역할",
-            "검색 결과, 상영관 정보, 회차 선택 화면이 제공하는 정보를 구분했습니다."
-          ]
-        ],
-        "image": "lotte-ia.jpg"
+        "title": "홈과 특별관 추천",
+        "image": "pdf-pages/lotte-storyboard-029.webp",
+        "sourcePage": 29
       },
       {
-        "title": "탐색·예매 통합 흐름",
-        "summary": "탐색 경로를 예매 조건에 연결했습니다.",
-        "sections": [
-          [
-            "다양한 진입",
-            "영화, 영화관, 이벤트와 관람 목적에서 예매로 접근하도록 했습니다."
-          ],
-          [
-            "단계별 선택",
-            "극장과 회차, 좌석을 확인할 때 정보와 선택 조건의 연결을 정의했습니다."
-          ]
-        ],
-        "image": "lotte-flow.jpg"
+        "title": "통합 검색",
+        "image": "pdf-pages/lotte-storyboard-034.webp",
+        "sourcePage": 34
       },
       {
-        "title": "통합 검색·관람 목적별 탐색",
-        "summary": "영화·극장·지역·이벤트를 함께 검색합니다.",
-        "sections": [
-          [
-            "검색 결과",
-            "입력한 검색어에 맞는 콘텐츠를 보여 주고 결과에서 예매로 연결했습니다."
-          ],
-          [
-            "목적별 진입",
-            "홈에서 일반 영화, 특별관, GV 등 관람 목적에 맞는 탐색을 시작하도록 설계했습니다."
-          ]
-        ],
-        "image": "lotte-search.jpg"
+        "title": "스페셜관 소개",
+        "image": "pdf-pages/lotte-storyboard-040.webp",
+        "sourcePage": 40
       },
       {
-        "title": "특별관 비교·상세 안내",
-        "summary": "예매 중 특별관 포맷을 비교할 수 있습니다.",
-        "sections": [
-          [
-            "특별관 정보",
-            "포맷을 선택하면 주요 차이와 상영 가능 회차를 확인할 수 있도록 했습니다."
-          ],
-          [
-            "좌석 시야",
-            "좌석에서 보이는 화면과 다른 특별관의 시야를 확인하는 방향을 구체화했습니다."
-          ]
-        ],
-        "image": "lotte-special.jpg"
+        "title": "영화관·회차 선택",
+        "image": "pdf-pages/lotte-storyboard-043.webp",
+        "sourcePage": 43
       },
       {
-        "title": "영화관·회차 비교와 조건 유지",
-        "summary": "지역별 극장과 회차를 비교할 수 있습니다.",
-        "sections": [
-          [
-            "극장 비교",
-            "같은 영화의 회차를 극장별로 비교할 수 있게 구성했습니다."
-          ],
-          [
-            "조건 변경",
-            "회차가 맞지 않을 때 기존 조건을 활용해 다른 극장이나 회차를 찾도록 했습니다."
-          ]
-        ],
-        "image": "lotte-compare.jpg"
+        "title": "좌석 시야와 관 비교",
+        "image": "pdf-pages/lotte-storyboard-052.webp",
+        "sourcePage": 52
       },
       {
-        "title": "예외 상태·프로토타입 대조",
-        "summary": "시안을 대조해 예외 상태를 점검했습니다.",
-        "sections": [
-          [
-            "예외 상태",
-            "검색 결과와 상영 가능한 회차가 없을 때 안내와 다음 선택을 정의했습니다."
-          ],
-          [
-            "시안 보완",
-            "영화관, 날짜, 인원 등 전달할 조건과 다음 화면 연결을 기능별로 다시 검토했습니다."
-          ]
-        ],
-        "image": "lotte-review.jpg"
+        "title": "같은 조건으로 다른 영화관 찾기",
+        "image": "pdf-pages/lotte-storyboard-053.webp",
+        "sourcePage": 53
       }
     ],
-    "hidden": true
+    "hidden": false,
+    "coverHover": "./assets/storyboard-thumbnails/lotte-hover-753a6b4a.svg",
+    "pdfParts": {
+      "folder": "./assets/pdf/lotte-storyboard",
+      "count": 4
+    },
+    "pdfLabel": "롯데시네마 화면설계서 전체 보기",
+    "cardSummary": "특별관 탐색·비교와 예매 조건 유지를 정의한 화면 설계"
   },
   "portfolio-storyboard": {
+    "hidden": true,
     "title": "[포트폴리오] 화면설계서",
     "subtitle": "프로젝트 탐색과 문서 열람, 경험 자료를 연결한 웹사이트 화면설계",
     "year": "2026",
@@ -2244,6 +2191,12 @@ const pdfDocuments = {
     "sourceSize": 41963838,
     "sourceSha256": "3049d3129ad40b67cd465655f33eec7b106540efe584f1aa7eb55700e356db9e",
     "append": ""
+  },
+  "lotte-storyboard": {
+      "filename": "롯데시네마화면설계서_정서영.pdf",
+      "sourceSize": 12731198,
+      "sourceSha256": "963af9b52c2378205daea9dd80f78ea8fa4794a2da51045fda6f6e98e1d70a39",
+      "append": ""
   }
 };
 
