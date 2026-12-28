@@ -1,3 +1,24 @@
+// Only the header tint follows the hero. Backdrop blur remains active on every page.
+export function initHeroHeader(hero, home, header) {
+  let observer;
+  const refresh = () => {
+    if (!hero || !home || !header) return;
+    document.body.classList.toggle('is-over-project-hero', !home.hidden && hero.getBoundingClientRect().bottom > header.getBoundingClientRect().height);
+  };
+  const observe = () => {
+    observer?.disconnect();
+    if (!hero || !window.IntersectionObserver) return;
+    observer = new IntersectionObserver(entries => {
+      document.body.classList.toggle('is-over-project-hero', !home.hidden && entries[0].isIntersecting);
+    }, {rootMargin:`-${header.getBoundingClientRect().height}px 0px 0px 0px`});
+    observer.observe(hero);
+    refresh();
+  };
+  window.addEventListener('resize', observe, {passive:true});
+  observe();
+  return {refresh};
+}
+
 export function initProjectHero(track, projects, context, ids) {
   const {escape, projectUrl} = context;
   const items = ids.map(id => projects.find(project => project.id === id)).filter(Boolean);
