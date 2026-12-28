@@ -3079,22 +3079,24 @@ function initDetailInteractions(root, win = window) {
     if (!Number.isFinite(target) || motion.matches) return;
     let started;
     element.textContent = '0';
-    // A small lift settles while the values start slowly and accelerate toward their target.
+    const duration = 1500;
+    // A quiet start leads into a fast middle, then settles at the exact value.
     // Transform and opacity animate independently of layout and scrolling.
     if (element.animate) {
       const settle = element.animate([
         {transform:'translateY(4px) scale(.985)',opacity:.8},
         {transform:'translateY(-1px) scale(1.01)',opacity:1,offset:.65},
         {transform:'translateY(0) scale(1)',opacity:1},
-      ], {duration:820,easing:'cubic-bezier(.42,0,.8,1)'});
+      ], {duration,easing:'cubic-bezier(.76,0,.24,1)'});
       settles.set(element,settle);
       settle.onfinish = () => settles.delete(element);
     }
     const tick = timestamp => {
       if (motion.matches || !element.isConnected) {finish(element); return;}
       started ??= timestamp;
-      const progress = Math.min(1, (timestamp - started) / 820);
-      element.textContent = String(Math.round(target * progress ** 3));
+      const progress = Math.min(1, (timestamp - started) / duration);
+      const eased = progress < .5 ? 8 * progress ** 4 : 1 - 8 * (1 - progress) ** 4;
+      element.textContent = String(Math.round(target * eased));
       if (progress < 1) animations.set(element, win.requestAnimationFrame(tick));
       else finish(element);
     };

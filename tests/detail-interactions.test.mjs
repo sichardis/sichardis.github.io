@@ -19,15 +19,15 @@ function surface({reduced=false, supported=true}={}) {
   return {controller,counters,frames,handlers,motion,flush,observer:()=>observer,intersect:(element,visible=true)=>observer.fn([{target:element,isIntersecting:visible}]),reduce:()=>{motion.matches=true;change();}};
 }
 
-test('counts start only when visible, reach their exact targets quickly and run once',()=>{
+test('counts start only when visible, reach their exact targets in 1.5 seconds and run once',()=>{
   const s=surface();s.controller.refresh();
   assert.equal(s.frames.size,0);assert.deepEqual(s.counters.map(c=>c.textContent),['32','54']);
   s.intersect(s.counters[0],false);assert.equal(s.frames.size,0);
   for(const counter of s.counters)s.intersect(counter);
   assert.deepEqual(s.counters.map(c=>c.textContent),['0','0']);
-  s.flush(0);s.flush(410);
-  assert.deepEqual(s.counters.map(c=>c.textContent),['4','7']);
-  s.flush(820);assert.deepEqual(s.counters.map(c=>c.textContent),['32','54']);assert.equal(s.frames.size,0);
+  s.flush(0);s.flush(750);
+  assert.deepEqual(s.counters.map(c=>c.textContent),['16','27']);
+  s.flush(1500);assert.deepEqual(s.counters.map(c=>c.textContent),['32','54']);assert.equal(s.frames.size,0);
   s.intersect(s.counters[0]);assert.equal(s.frames.size,0);
 });
 
@@ -58,17 +58,19 @@ test('visible statistics settle gently and route cleanup cancels the visual moti
   s.controller.refresh();assert.equal(effects.length,0);
   s.intersect(s.counters[0]);assert.equal(effects.length,1);
   s.flush(0);let previous=0;
-  for(let time=82;time<820;time+=82){s.flush(time);const current=Number(s.counters[0].textContent);assert(current>=previous&&current<=32);previous=current;}
+  for(let time=150;time<1500;time+=150){s.flush(time);const current=Number(s.counters[0].textContent);assert(current>=previous&&current<=32);previous=current;}
   s.controller.reset();assert.equal(effects[0].cancelled,true);assert.equal(s.counters[0].textContent,'32');assert.equal(s.frames.size,0);
 });
 
 
-test('counting starts slowly and gains speed after the middle',()=>{
+test('counting starts slowly, accelerates sharply in the middle and settles at the end',()=>{
   const s=surface();s.controller.refresh();s.intersect(s.counters[1]);
-  s.flush(0);s.flush(205);const early=Number(s.counters[1].textContent);
-  s.flush(410);const middle=Number(s.counters[1].textContent);
-  s.flush(615);const late=Number(s.counters[1].textContent);
+  s.flush(0);s.flush(375);const early=Number(s.counters[1].textContent);
+  s.flush(750);const middle=Number(s.counters[1].textContent);
+  s.flush(1125);const late=Number(s.counters[1].textContent);
   assert(early<middle&&middle<late);
-  assert(late-middle>middle-early);
-  s.flush(820);assert.equal(s.counters[1].textContent,'54');assert.equal(s.frames.size,0);
+  assert(middle-early>early*5);
+  assert(late-middle>(54-late)*5);
+  assert.equal(s.frames.size,1);
+  s.flush(1500);assert.equal(s.counters[1].textContent,'54');assert.equal(s.frames.size,0);
 });
