@@ -3380,28 +3380,3 @@ body.is-over-project-hero > .site-header{background:transparent;}
   .project-detail .chak-editorial-hero .detail-subtitle{font-size:24.95px;}
   .project-detail .chak-editorial .bridge-section>h2{font-size:28.73px;}
 }
-
-/* brand-accent.css */
-/* Orange is reserved for identity and a few actions; the reading palette stays neutral. */
-:root{--brand-accent:#ff5a1f;--brand-accent-strong:#d1430b;}
-.site-header .brand>span:first-child{color:var(--brand-accent);}
-.project-hero-link>span{color:var(--brand-accent);}
-.project-hero-link::after{background:var(--brand-accent);}
-
-#content :is(.contact-form,.project-detail) :is(.contact-submit,.experience-link,.project-video-link,.bridge-download),
-#content .project-detail .chak-editorial-hero .detail-pdf{border-color:var(--brand-accent);}
-#content :is(.contact-form,.project-detail) :is(.contact-submit,.experience-link,.project-video-link,.bridge-download):is(:hover,:focus-visible),
-#content .project-detail .chak-editorial-hero .detail-pdf:is(:hover,:focus-visible){background:var(--brand-accent-strong);border-color:var(--brand-accent-strong);color:#fff;}
-
-.document-links .document-menu-toggle{color:var(--brand-accent);}
-:is(#content,.site-footer) .document-links .document-menu[data-open="true"]{background:var(--brand-accent-strong);border-color:var(--brand-accent-strong);border-bottom-color:#ffffff59;color:#fff;}
-.document-links .document-menu[data-open="true"] .document-menu-toggle{color:#fff;}
-.document-links .document-download-menu{background:var(--brand-accent-strong);border-color:var(--brand-accent-strong);color:#fff;}
-.document-links .document-download-menu>a:is(:hover,:focus-visible){background:var(--brand-accent-strong);border-color:var(--brand-accent-strong);color:#fff;}
-
-#content .profile-record-toggle,
-#content .profile-record-toggle:is(:hover,:focus-visible){color:var(--brand-accent);}
-#content .profile-record-toggle:is(:hover,:focus-visible)>span,
-#content [data-record-open="true"] .profile-record-toggle>span{box-shadow:0 0 0 6px #ff5a1f14;}
-#content .profile-record-toggle:focus-visible{outline-color:var(--brand-accent);}
-#content .project-detail .section-index button[aria-current="location"]::before{background:var(--brand-accent);}
