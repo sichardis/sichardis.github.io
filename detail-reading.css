@@ -87,6 +87,8 @@
 .project-detail .detail-meta-divider { margin-inline: calc(8 * var(--detail-unit)); }
 .project-detail .detail-toolbar .detail-next-project { margin-left:auto; margin-right:0; }
 .project-detail .detail-next-wrap { position:relative; margin-left:auto; display:inline-flex; }
+.project-detail .detail-previous-wrap { margin-left:0; margin-right:auto; }
+.project-detail .detail-toolbar .detail-previous-wrap .next-project-preview { left:0; right:auto; }
 .project-detail .detail-toolbar .next-project-preview { display:block; padding:0; text-decoration:none; translate:none; position:absolute; top:calc(100% + 10px); right:0; z-index:12; width:min(320px, calc(100vw - 48px)); border:1px solid #e6e6e6; border-radius:12px; background:#fff; color:#222; box-shadow:0 12px 36px #2828281a; opacity:0; visibility:hidden; pointer-events:none; transform:translateY(8px); transition:opacity 180ms ease, transform 240ms cubic-bezier(.22,1,.36,1), visibility 0s 240ms; }
 .project-detail .detail-toolbar .next-project-preview:is(:hover,:focus-visible) { background:#fff; color:#222; translate:none; }
 .project-detail .next-project-preview::before { content:''; position:absolute; top:-11px; right:0; left:0; height:11px; }

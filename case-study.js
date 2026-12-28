@@ -1,10 +1,13 @@
 const teamPhotosLabel = '팀 활동 사진';
 
-export function nextProjectId(items, id) {
+function adjacentProjectId(items, id, direction) {
   const readable = items.filter(item => !item.hidden && !item.cardOnly && !item.pending);
   const current = readable.findIndex(item => item.id === id);
-  return current < 0 || readable.length < 2 ? null : readable[(current + 1) % readable.length].id;
+  return current < 0 || readable.length < 2 ? null : readable[(current + direction + readable.length) % readable.length].id;
 }
+
+export function nextProjectId(items, id) { return adjacentProjectId(items,id,1); }
+export function previousProjectId(items, id) { return adjacentProjectId(items,id,-1); }
 
 export function pdfPreviewMarkup(project, escape) {
   if (project.pdfParts) return '<button class="detail-pdf" type="button" data-pdf-view>PDF 풀어보기</button>';

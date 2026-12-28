@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {projects} from '../data.js';
 import {caseStudies} from '../case-studies.js';
 import {pdfDocuments} from '../pdf-documents.js';
-import {caseStudyMarkup, pdfDownloadMarkup, nextProjectId, pdfPreviewMarkup, nextProjectPreviewMarkup, caseEvidenceMarkup} from '../case-study.js';
+import {caseStudyMarkup, pdfDownloadMarkup, nextProjectId, previousProjectId, pdfPreviewMarkup, nextProjectPreviewMarkup, caseEvidenceMarkup} from '../case-study.js';
 import {bridgeMarkup, steps as bridgeSteps} from '../bridge.js';
 import {chakDetailMarkup} from '../chak-detail.js';
 import {readFile} from 'node:fs/promises';
@@ -141,6 +141,14 @@ test('next project navigation follows the catalog and skips unavailable detail r
   assert.equal(nextProjectId(items,'bridge'),'chak');
   assert.equal(nextProjectId(items,'missing'),null);
   assert.equal(nextProjectId([{id:'only'}],'only'),null);
+  assert.equal(previousProjectId(items,'chak'),'bridge');
+  assert.equal(previousProjectId(items,'bridge'),'chak');
+  assert.equal(previousProjectId(items,'missing'),null);
+  assert.equal(previousProjectId([{id:'only'}],'only'),null);
+  const ordered=[{id:'a'},{id:'b'},{id:'c'}];
+  assert.equal(previousProjectId(ordered,'b'),'a');
+  assert.equal(previousProjectId(ordered,'a'),'c');
+  assert.equal(nextProjectId(ordered,'b'),'c');
 });
 
 test('PDF preview keeps multipart loading and document start pages working after relocation', () => {

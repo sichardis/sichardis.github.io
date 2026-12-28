@@ -6,7 +6,8 @@
 #content [data-page="about"] [data-record-open="true"] .profile-record-toggle>span{box-shadow:0 0 0 6px rgba(255,90,31,.1);}
 body:has([data-page="about"]:not([hidden])) #contact-title .section-title-icon{color:#ff5a1f;}
 /* The full-width slogan and introduction keep their original page-heading type. */
-#content [data-page="about"]>.profile-intro{padding-top:var(--page-heading-top,56px);}
+#content [data-page="about"]>.profile-intro{margin-top:0;padding-top:var(--page-heading-top,56px);}
+#content [data-page="about"]>.profile-intro :is(.page-title,.page-lead){max-width:1200px;}
 /* A compact identity rail stays beside the profile's reading column. */
 #content [data-page="about"] .profile-layout{display:grid;grid-template-columns:352px minmax(0,1fr);align-items:start;gap:64px;padding-top:40px;padding-bottom:88px;}
 #content [data-page="about"] .profile-rail{position:sticky;top:calc(var(--header-height) + 24px);align-self:start;padding:0;min-width:0;max-height:none;overflow:visible;scrollbar-width:thin;scrollbar-color:#dedede transparent;}

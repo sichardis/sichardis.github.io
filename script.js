@@ -1,7 +1,7 @@
 import { projects as sourceProjects, featuredIds } from './data.js?v=project-awards';
 import { bridgeMarkup, steps as bridgeSteps } from './bridge.js?v=unified-trophy-20261124';
 import { caseStudies } from './case-studies.js?v=storyboard-authors-20261118';
-import { caseStudyMarkup, caseProcessMarkup, nextProjectId, pdfPreviewMarkup, nextProjectPreviewMarkup } from './case-study.js?v=unified-trophy-20261124';
+import { caseStudyMarkup, caseProcessMarkup, nextProjectId, previousProjectId, pdfPreviewMarkup, nextProjectPreviewMarkup } from './case-study.js?v=unified-trophy-20261124';
 import { chakDetailMarkup, initChakDetails } from './chak-detail.js';
 import { contactConfig } from './contact-config.js';
 import { initContactForm } from './contact.js';
@@ -146,20 +146,22 @@ function renderDetail(id) {
     pdfFilename: pdfDocuments[id]?.filename || `${baseProject.pdfProjectName}${baseProject.documentType === 'storyboard' ? '화면설계서' : ''}_정서영.pdf`,
   };
   detailProject = project;
-  const next = nextProjectId(projects, id);
-  const nextLink = $('[data-next-project]');
-  const nextProject = projects.find(item => item.id === next);
-  $('[data-next-project-wrap]').hidden = !next;
-  $('[data-next-project-wrap]').removeAttribute('data-preview-dismissed');
-  $('#next-project-preview').innerHTML = nextProjectPreviewMarkup(nextProject, summaries[next], escape);
-  const nextPreview = $('#next-project-preview');
-  if (next) {
-    nextLink.href = nextPreview.href = projectUrl(next);
-    nextPreview.setAttribute('aria-label', `${nextProject.title} 프로젝트 상세 보기`);
-  } else {
-    nextLink.removeAttribute('href');
-    nextPreview.removeAttribute('href');
-    nextPreview.removeAttribute('aria-label');
+  for (const [direction,target] of [['previous',previousProjectId(projects,id)],['next',nextProjectId(projects,id)]]) {
+    const destination = projects.find(item=>item.id===target);
+    const wrap = $(`[data-${direction}-project-wrap]`);
+    const link = $(`[data-${direction}-project]`);
+    const preview = $(`#${direction}-project-preview`);
+    wrap.hidden = !target;
+    wrap.removeAttribute('data-preview-dismissed');
+    preview.innerHTML = nextProjectPreviewMarkup(destination,summaries[target],escape);
+    if (target) {
+      link.href = preview.href = projectUrl(target);
+      preview.setAttribute('aria-label',`${destination.title} 프로젝트 상세 보기`);
+    } else {
+      link.removeAttribute('href');
+      preview.removeAttribute('href');
+      preview.removeAttribute('aria-label');
+    }
   }
   if (!project) {
     $('#detail-content').innerHTML = '<div class="not-found"><h1 id="detail-title">프로젝트를 찾을 수 없습니다.</h1><p>프로젝트 목록에서 작업을 다시 선택해 주세요.</p></div>';
@@ -323,15 +325,16 @@ document.querySelectorAll('[data-project-view]').forEach(button=>button.addEvent
   pageReveals.pauseProjects();
   renderProjects({animate:true});
 }));
-const nextProjectWrap = $('[data-next-project-wrap]');
-nextProjectWrap.addEventListener('keydown', event => {
-  if (event.key !== 'Escape') return;
-  event.preventDefault();
-  nextProjectWrap.setAttribute('data-preview-dismissed', '');
-});
-nextProjectWrap.addEventListener('pointerleave', () => nextProjectWrap.removeAttribute('data-preview-dismissed'));
-nextProjectWrap.addEventListener('focusout', event => {
-  if (!nextProjectWrap.contains(event.relatedTarget)) nextProjectWrap.removeAttribute('data-preview-dismissed');
+document.querySelectorAll('.detail-toolbar .detail-next-wrap').forEach(wrap=>{
+  wrap.addEventListener('keydown',event=>{
+    if(event.key!=='Escape')return;
+    event.preventDefault();
+    wrap.setAttribute('data-preview-dismissed','');
+  });
+  wrap.addEventListener('pointerleave',()=>wrap.removeAttribute('data-preview-dismissed'));
+  wrap.addEventListener('focusout',event=>{
+    if(!wrap.contains(event.relatedTarget))wrap.removeAttribute('data-preview-dismissed');
+  });
 });
 const motion = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
 function scrollToFeatured() {

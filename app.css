@@ -2082,6 +2082,8 @@ body:has(.home-editorial:not([hidden])) .contact-form { background:#fafafa; }
 .project-detail .detail-meta-divider { margin-inline: calc(8 * var(--detail-unit)); }
 .project-detail .detail-toolbar .detail-next-project { margin-left:auto; margin-right:0; }
 .project-detail .detail-next-wrap { position:relative; margin-left:auto; display:inline-flex; }
+.project-detail .detail-previous-wrap { margin-left:0; margin-right:auto; }
+.project-detail .detail-toolbar .detail-previous-wrap .next-project-preview { left:0; right:auto; }
 .project-detail .detail-toolbar .next-project-preview { display:block; padding:0; text-decoration:none; translate:none; position:absolute; top:calc(100% + 10px); right:0; z-index:12; width:min(320px, calc(100vw - 48px)); border:1px solid #e6e6e6; border-radius:12px; background:#fff; color:#222; box-shadow:0 12px 36px #2828281a; opacity:0; visibility:hidden; pointer-events:none; transform:translateY(8px); transition:opacity 180ms ease, transform 240ms cubic-bezier(.22,1,.36,1), visibility 0s 240ms; }
 .project-detail .detail-toolbar .next-project-preview:is(:hover,:focus-visible) { background:#fff; color:#222; translate:none; }
 .project-detail .next-project-preview::before { content:''; position:absolute; top:-11px; right:0; left:0; height:11px; }
@@ -3758,7 +3760,8 @@ body:has([data-page="home"]:not([hidden])) #contact-title .section-title-icon{co
 #content [data-page="about"] [data-record-open="true"] .profile-record-toggle>span{box-shadow:0 0 0 6px rgba(255,90,31,.1);}
 body:has([data-page="about"]:not([hidden])) #contact-title .section-title-icon{color:#ff5a1f;}
 /* The full-width slogan and introduction keep their original page-heading type. */
-#content [data-page="about"]>.profile-intro{padding-top:var(--page-heading-top,56px);}
+#content [data-page="about"]>.profile-intro{margin-top:0;padding-top:var(--page-heading-top,56px);}
+#content [data-page="about"]>.profile-intro :is(.page-title,.page-lead){max-width:1200px;}
 /* A compact identity rail stays beside the profile's reading column. */
 #content [data-page="about"] .profile-layout{display:grid;grid-template-columns:352px minmax(0,1fr);align-items:start;gap:64px;padding-top:40px;padding-bottom:88px;}
 #content [data-page="about"] .profile-rail{position:sticky;top:calc(var(--header-height) + 24px);align-self:start;padding:0;min-width:0;max-height:none;overflow:visible;scrollbar-width:thin;scrollbar-color:#dedede transparent;}
