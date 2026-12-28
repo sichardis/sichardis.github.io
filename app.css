@@ -3175,7 +3175,6 @@ h1, h2, h3, h4,
 .home-catalogue .home-project-entry .home-entry-image{border-radius:8px;overflow:hidden;}
 .home-catalogue :is([data-project-id="portfolio-storyboard"],[data-project-id="chak-storyboard"],[data-project-id="bluedog-storyboard"],[data-project-id="lotte-storyboard"]) .home-entry-image{background:#fdfdfd;}
 .home-catalogue :is([data-project-id="portfolio-storyboard"],[data-project-id="chak-storyboard"],[data-project-id="bluedog-storyboard"],[data-project-id="lotte-storyboard"]) .home-entry-image::after{content:'';position:absolute;inset:0;z-index:1;border:1px solid #dedede;border-radius:inherit;pointer-events:none;}
-.home-catalogue [data-project-id="lotte"] .home-entry-kicker{color:#EB192A;}
 
 /* chak-editorial.css */
 /* Shared project detail layout: a full-width introduction followed by a quiet, sticky reading rail. */
@@ -3294,6 +3293,7 @@ body.is-over-project-hero > .site-header{background:transparent;}
 .project-hero-background{position:absolute;z-index:-2;inset:-28px;width:calc(100% + 56px);height:calc(100% + 56px);object-fit:cover;object-position:center;filter:blur(14px) saturate(.85);pointer-events:none;}
 .project-hero::before{content:'';position:absolute;z-index:-1;inset:-32px;background:linear-gradient(110deg,rgba(255,255,255,.87),rgba(255,255,255,.78));pointer-events:none;}
 .project-hero-inner{min-height:calc(100svh - 160px);display:flex;flex-direction:column;justify-content:space-between;padding-top:calc(var(--header-height) + clamp(48px,4vw,76px));padding-bottom:40px;gap:clamp(24px,2vw,32px);}
+@media(min-width:1101px){.project-hero-inner{padding-top:calc(var(--header-height) + clamp(48px,4vw,76px) - 32px);gap:calc(clamp(24px,2vw,32px) + 32px);}}
 .project-hero-intro{max-width:1200px;}
 .project-hero-intro h1{margin:0;font-size:clamp(28px,2.5vw,46px);font-weight:650;letter-spacing:-.045em;line-height:1.4;color:#171717;text-wrap:pretty;}
 .project-hero-intro p{max-width:1000px;margin:18px 0 0;font-size:clamp(16px,1.18vw,21px);font-weight:400;letter-spacing:-.03em;line-height:1.8;color:#363036;word-break:keep-all;}

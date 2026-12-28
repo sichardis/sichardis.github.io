@@ -52,4 +52,3 @@
 .home-catalogue .home-project-entry .home-entry-image{border-radius:8px;overflow:hidden;}
 .home-catalogue :is([data-project-id="portfolio-storyboard"],[data-project-id="chak-storyboard"],[data-project-id="bluedog-storyboard"],[data-project-id="lotte-storyboard"]) .home-entry-image{background:#fdfdfd;}
 .home-catalogue :is([data-project-id="portfolio-storyboard"],[data-project-id="chak-storyboard"],[data-project-id="bluedog-storyboard"],[data-project-id="lotte-storyboard"]) .home-entry-image::after{content:'';position:absolute;inset:0;z-index:1;border:1px solid #dedede;border-radius:inherit;pointer-events:none;}
-.home-catalogue [data-project-id="lotte"] .home-entry-kicker{color:#EB192A;}
