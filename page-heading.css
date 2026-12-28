@@ -1,7 +1,8 @@
-/* Shared introduction for the project catalogue and profile. */
+/* Shared introduction for the home, project catalogue and profile. */
+:root{--page-heading-top:48px;}
 [data-page="projects"] .page-intro,
 .about-profile {
-  padding-top: 48px;
+  padding-top: var(--page-heading-top);
 }
 [data-page="projects"] .page-intro { padding-bottom: 40px; }
 [data-page] .page-heading .page-title {
@@ -36,8 +37,9 @@
 .about-profile-copy .about-facts { margin-top: 0; padding-top: 0; }
 
 @media (max-width: 800px) {
+  :root{--page-heading-top:36px;}
   [data-page="projects"] .page-intro,
-  .about-profile { padding-top: 36px; }
+  .about-profile { padding-top: var(--page-heading-top); }
   [data-page="projects"] .page-intro { padding-bottom: 32px; }
   [data-page] .page-heading .page-title { font-size: 26px; }
   .page-heading .page-lead { font-size: 15px; }
