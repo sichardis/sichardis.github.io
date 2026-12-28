@@ -1,4 +1,5 @@
 import { initProjectHero } from './project-hero.js';
+import { initProjectFilters } from './project-filters.js';
 
 const listingKinds = [['all', '전체'], ['plan', '기획서'], ['report', '보고서'], ['storyboard', '화면설계서']];
 const listingMethods = {
@@ -79,19 +80,26 @@ export function initHomeCatalogue(home, context) {
   if (heroIds) initProjectHero(featuredGrid, projects, context, heroIds.split(','));
   else featuredGrid.innerHTML = featuredIds.map(id => projects.find(project => project.id === id)).filter(Boolean)
     .map((project, index) => homeProjectEntry(project, context, {featured:true, index})).join('');
-  filterBar.innerHTML = kinds.map(([id, label]) => `<button type="button" data-home-filter="${id}" aria-pressed="${id === 'all'}">${escape(label)} ${projects.filter(project => id === 'all' || project.documentType === id).length}</button>`).join('');
-  let active = 'all';
-  const render = () => {
+  const win = context.win || home.ownerDocument.defaultView;
+  const filterControl = initProjectFilters(filterBar,{filters:kinds,escape,attribute:'home-filter',win,
+    counts:Object.fromEntries(kinds.map(([id])=>[id,projects.filter(project=>id==='all'||project.documentType===id).length])),
+  });
+  let active = 'all', filterAnimation;
+  const render = ({animate = false} = {}) => {
     const visible = projects.filter(project => active === 'all' || project.documentType === active);
     allGrid.innerHTML = visible.map(project => homeProjectEntry(project, context)).join('');
     count.textContent = `${kinds.find(([id]) => id === active)[1]} ${visible.length}개`;
-    filterBar.querySelectorAll('[data-home-filter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.homeFilter === active)));
+    filterControl.select(active);
+    filterAnimation?.cancel();
+    if (animate && !win.matchMedia('(prefers-reduced-motion: reduce)').matches && allGrid.animate) {
+      filterAnimation = allGrid.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:420,easing:'cubic-bezier(.22,.61,.36,1)'});
+    }
   };
   render();
   filterBar.addEventListener('click', event => {
     const button = event.target.closest('[data-home-filter]');
     if (!button || button.dataset.homeFilter === active || !kinds.some(([id]) => id === button.dataset.homeFilter)) return;
     active = button.dataset.homeFilter;
-    render();
+    render({animate:true});
   });
 }

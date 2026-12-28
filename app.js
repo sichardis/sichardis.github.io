@@ -2968,9 +2968,55 @@ function initProjectHero(track, projects, context, ids) {
 return {initHeroHeader, initProjectHero};
 })();
 
+// project-filters.js
+__modules["project-filters.js"] = (() => {
+function projectFilterMarkup(filters, counts, escape, attribute = 'filter') {
+  return '<span class="project-filter-indicator" aria-hidden="true"></span>' + filters.map(([id,label]) => {
+    const count = counts[id] || 0;
+    return `<button type="button" data-${attribute}="${escape(id)}" aria-pressed="${id === 'all'}" aria-label="${escape(label)} ${count}개"><span class="project-filter-label">${escape(label)}</span><span class="project-filter-count" aria-hidden="true">${count}</span></button>`;
+  }).join('');
+}
+
+function initProjectFilters(bar, {filters, counts, escape, attribute = 'filter', win = window}) {
+  bar.id ||= 'project-filters';
+  bar.classList.add('project-filter-bar');
+  bar.innerHTML = projectFilterMarkup(filters,counts,escape,attribute);
+  const dataKey = attribute.replace(/-([a-z])/g,(_,letter)=>letter.toUpperCase());
+  const buttons = [...bar.querySelectorAll(`[data-${attribute}]`)];
+  const indicator = bar.querySelector('.project-filter-indicator');
+  let frame = 0, ready = false;
+  const measure = () => {
+    const active = buttons.find(button => button.getAttribute('aria-pressed') === 'true');
+    if (!active || !active.offsetWidth) return;
+    indicator.style.width = `${active.offsetWidth}px`;
+    indicator.style.transform = `translate3d(${active.offsetLeft}px,0,0)`;
+    if (!ready) {
+      ready = true;
+      win.requestAnimationFrame(() => {bar.dataset.ready = 'true';});
+    }
+  };
+  const queue = () => {
+    if (frame) return;
+    frame = win.requestAnimationFrame(() => {frame = 0;measure();});
+  };
+  const observer = win.ResizeObserver ? new win.ResizeObserver(queue) : null;
+  observer?.observe(bar);
+  win.addEventListener('resize',queue,{passive:true});
+  return {
+    select(id) {
+      buttons.forEach(button => button.setAttribute('aria-pressed',String(button.dataset[dataKey] === id)));
+      measure();
+    },
+  };
+}
+
+return {projectFilterMarkup, initProjectFilters};
+})();
+
 // home-catalogue.js
 __modules["home-catalogue.js"] = (() => {
 const { initProjectHero } = __modules["project-hero.js"];
+const { initProjectFilters } = __modules["project-filters.js"];
 const listingKinds = [['all', '전체'], ['plan', '기획서'], ['report', '보고서'], ['storyboard', '화면설계서']];
 const listingMethods = {
   chak: '서비스 기획 · MVP 검증',
@@ -3050,20 +3096,27 @@ function initHomeCatalogue(home, context) {
   if (heroIds) initProjectHero(featuredGrid, projects, context, heroIds.split(','));
   else featuredGrid.innerHTML = featuredIds.map(id => projects.find(project => project.id === id)).filter(Boolean)
     .map((project, index) => homeProjectEntry(project, context, {featured:true, index})).join('');
-  filterBar.innerHTML = kinds.map(([id, label]) => `<button type="button" data-home-filter="${id}" aria-pressed="${id === 'all'}">${escape(label)} ${projects.filter(project => id === 'all' || project.documentType === id).length}</button>`).join('');
-  let active = 'all';
-  const render = () => {
+  const win = context.win || home.ownerDocument.defaultView;
+  const filterControl = initProjectFilters(filterBar,{filters:kinds,escape,attribute:'home-filter',win,
+    counts:Object.fromEntries(kinds.map(([id])=>[id,projects.filter(project=>id==='all'||project.documentType===id).length])),
+  });
+  let active = 'all', filterAnimation;
+  const render = ({animate = false} = {}) => {
     const visible = projects.filter(project => active === 'all' || project.documentType === active);
     allGrid.innerHTML = visible.map(project => homeProjectEntry(project, context)).join('');
     count.textContent = `${kinds.find(([id]) => id === active)[1]} ${visible.length}개`;
-    filterBar.querySelectorAll('[data-home-filter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.homeFilter === active)));
+    filterControl.select(active);
+    filterAnimation?.cancel();
+    if (animate && !win.matchMedia('(prefers-reduced-motion: reduce)').matches && allGrid.animate) {
+      filterAnimation = allGrid.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:420,easing:'cubic-bezier(.22,.61,.36,1)'});
+    }
   };
   render();
   filterBar.addEventListener('click', event => {
     const button = event.target.closest('[data-home-filter]');
     if (!button || button.dataset.homeFilter === active || !kinds.some(([id]) => id === button.dataset.homeFilter)) return;
     active = button.dataset.homeFilter;
-    render();
+    render({animate:true});
   });
 }
 
@@ -3172,50 +3225,6 @@ function initDetailInteractions(root, win = window) {
 }
 
 return {initDetailInteractions};
-})();
-
-// project-filters.js
-__modules["project-filters.js"] = (() => {
-function projectFilterMarkup(filters, counts, escape) {
-  return '<span class="project-filter-indicator" aria-hidden="true"></span>' + filters.map(([id,label]) => {
-    const count = counts[id] || 0;
-    return `<button type="button" data-filter="${escape(id)}" aria-pressed="${id === 'all'}" aria-label="${escape(label)} ${count}개"><span class="project-filter-label">${escape(label)}</span><span class="project-filter-count" aria-hidden="true">${count}</span></button>`;
-  }).join('');
-}
-
-function initProjectFilters(bar, {filters, counts, escape, win = window}) {
-  bar.id = 'project-filters';
-  bar.classList.add('project-filter-bar');
-  bar.innerHTML = projectFilterMarkup(filters,counts,escape);
-  const buttons = [...bar.querySelectorAll('[data-filter]')];
-  const indicator = bar.querySelector('.project-filter-indicator');
-  let frame = 0, ready = false;
-  const measure = () => {
-    const active = buttons.find(button => button.getAttribute('aria-pressed') === 'true');
-    if (!active || !active.offsetWidth) return;
-    indicator.style.width = `${active.offsetWidth}px`;
-    indicator.style.transform = `translate3d(${active.offsetLeft}px,0,0)`;
-    if (!ready) {
-      ready = true;
-      win.requestAnimationFrame(() => {bar.dataset.ready = 'true';});
-    }
-  };
-  const queue = () => {
-    if (frame) return;
-    frame = win.requestAnimationFrame(() => {frame = 0;measure();});
-  };
-  const observer = win.ResizeObserver ? new win.ResizeObserver(queue) : null;
-  observer?.observe(bar);
-  win.addEventListener('resize',queue,{passive:true});
-  return {
-    select(id) {
-      buttons.forEach(button => button.setAttribute('aria-pressed',String(button.dataset.filter === id)));
-      measure();
-    },
-  };
-}
-
-return {projectFilterMarkup, initProjectFilters};
 })();
 
 // script.js

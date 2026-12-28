@@ -30,8 +30,11 @@ test('home entries retain project links, 16:9 image dimensions and safe text', (
 
 test('home filtering changes only its all-project list and excludes hidden work', () => {
   const featured={innerHTML:''}, all={innerHTML:''}, count={textContent:''};
-  const buttons=['all','plan','report','storyboard'].map(type=>({dataset:{homeFilter:type},setAttribute(name,value){this[name]=value;}}));
-  const bar={innerHTML:'',querySelectorAll:()=>buttons,addEventListener(type,fn){this.click=fn;}};
+  const buttons=['all','plan','report','storyboard'].map((type,index)=>({dataset:{homeFilter:type},offsetWidth:120,offsetLeft:index*120,
+    getAttribute(name){return this[name];},setAttribute(name,value){this[name]=value;}}));
+  const indicator={style:{}};
+  const bar={id:'home-project-filters',classList:{add(){}},dataset:{},innerHTML:'',querySelectorAll:()=>buttons,querySelector:()=>indicator,addEventListener(type,fn){this.click=fn;}};
+  const win={requestAnimationFrame:fn=>{fn();return 1;},addEventListener(){},matchMedia:()=>({matches:false})};
   const elements={'#home-featured-grid':featured,'#home-all-projects-grid':all,'#home-project-filters':bar,'#home-project-count':count};
   const home={querySelector:selector=>elements[selector]};
   const projects=[
@@ -41,7 +44,7 @@ test('home filtering changes only its all-project list and excludes hidden work'
     {id:'chak-storyboard',title:'착! 화면설계서',documentType:'storyboard',cover:'storyboard.jpg'},
     {id:'hidden',title:'제외한 프로젝트',documentType:'plan',hidden:true,cover:'hidden.jpg'},
   ];
-  initHomeCatalogue(home,{...context,projects,featuredIds:['chak','bridge','korail','hidden']});
+  initHomeCatalogue(home,{...context,win,projects,featuredIds:['chak','bridge','korail','hidden']});
   const originalFeatured=featured.innerHTML;
   assert.equal(count.textContent,'전체 4개');
   assert.equal((featured.innerHTML.match(/class="home-project-entry"/g)||[]).length,3);
@@ -52,6 +55,8 @@ test('home filtering changes only its all-project list and excludes hidden work'
   assert.doesNotMatch(all.innerHTML,/#\/project\/bridge/);
   assert.equal(featured.innerHTML,originalFeatured);
   assert.equal(buttons[3]['aria-pressed'],'true');
+  assert.equal(bar.id,'home-project-filters');
+  assert.equal(indicator.style.transform,'translate3d(360px,0,0)');
   bar.click({target:{closest:()=>buttons[0]}});
   assert.equal(count.textContent,'전체 4개');
   assert.match(all.innerHTML,/#\/project\/bridge/);
