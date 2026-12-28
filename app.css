@@ -3827,6 +3827,13 @@ body:has([data-page="about"]:not([hidden])) #contact-title .section-title-icon{c
 
 /* home-project-view.css */
 /* View controls share a row with the category bar, aligned to the right margin. */
+/* Fade the moving row into the page without overlays intercepting project links. */
+#content :is([data-page="home"],[data-page="projects"]) .home-project-viewport[data-view="row"]{
+ --project-edge-fade:clamp(20px,4vw,72px);
+ -webkit-mask-image:linear-gradient(to right,transparent,#000 var(--project-edge-fade),#000 calc(100% - var(--project-edge-fade)),transparent);
+ mask-image:linear-gradient(to right,transparent,#000 var(--project-edge-fade),#000 calc(100% - var(--project-edge-fade)),transparent);
+}
+
 #content :is([data-page="home"],[data-page="projects"]) .home-project-toolbar{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:28px;}
 #content :is([data-page="home"],[data-page="projects"]) .home-project-toolbar>.work-toolbar{flex:1;min-width:0;margin:0;padding-bottom:0;}
 #content :is([data-page="home"],[data-page="projects"]) .home-view-switch{display:inline-flex;flex:none;border:1px solid #dedede;border-radius:8px;overflow:hidden;}
