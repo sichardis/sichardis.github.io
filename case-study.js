@@ -126,13 +126,13 @@ export function projectVideoMarkup(project, escape) {
   return `<section id="${escape(project.id)}-video" class="bridge-section project-video" tabindex="-1"><h2>서비스 소개 영상</h2><div class="project-video-card"><h3>${escape(project.video.title)}</h3><p>${escape(project.video.description)}</p><a class="project-video-link" href="${escape(project.video.url)}" target="_blank" rel="noopener noreferrer">소개 영상 보기<span class="sr-only"> (YouTube, 새 탭)</span></a><small>YouTube에서 새 탭으로 열립니다.</small></div></section>`;
 }
 
-export function processCardsMarkup(project, escape) {
+export function processCardsMarkup(project, escape, {showImages = true} = {}) {
   const indices = project.processCardIndices || project.steps.map((_, index) => index);
   return indices.map((i, cardIndex) => {
     const step = project.steps[i];
     const label = `${String(cardIndex + 1).padStart(2, '0')} ${escape(step.title)}`;
     return `<button type="button" class="process-card" data-process="${i}" aria-label="${label} 상세 보기">
-      ${processMedia(step, escape, {loading:'lazy', placeholder:project.processImagePlaceholder})}<span>${label}</span>
+      ${showImages ? processMedia(step, escape, {loading:'lazy', placeholder:project.processImagePlaceholder}) : ''}<span>${label}</span>
     </button>`;
   }).join('');
 }
@@ -192,7 +192,7 @@ function planningStoryMarkup(project, hero, escape) {
       <section id="${id}-background" class="bridge-section" tabindex="-1">${detailStageHeading('research', escape(headings[0]))}<p class="chak-section-lead">${escape(project.goal)}</p><div class="chak-problems" style="--story-columns:${Math.min(project.background.length,3)}">${project.background.map((text,i)=>`<article><h3>${escape(backgroundLabels[i] || '기획 방향')}</h3><p>${escape(text)}</p></article>`).join('')}</div></section>
       <section id="${id}-approach" class="bridge-section" tabindex="-1">${detailStageHeading('iteration', escape(headings[1]))}<div class="chak-touchpoints">${decisions.map(([title,text])=>`<article><h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join('')}</div>${caseEvidenceMarkup(project,evidenceIndex,escape)}<details class="chak-details"><summary>담당한 일 자세히 보기<span aria-hidden="true">+</span></summary><div class="chak-details-body"><ul>${project.contributions.map(text=>`<li>${escape(text)}</li>`).join('')}</ul></div></details></section>
       <section id="${id}-result" class="bridge-section planning-result" tabindex="-1">${detailStageHeading('outcome', escape(headings[2]))}<div class="case-result-copy">${resultText}</div>${caseEvidenceMarkup(project,resultEvidenceIndex,escape)}${project.resultNote ? `<details class="chak-details"><summary>평가 결과의 해석 기준<span aria-hidden="true">+</span></summary><div class="chak-details-body"><p>${escape(project.resultNote)}</p></div></details>` : ''}${project.prototype ? `<a class="chak-evidence-link" href="${escape(project.prototype)}" target="_blank" rel="noopener noreferrer">프로토타입 풀어보기 ↗</a>` : ''}${projectVideoMarkup(project,escape)}${projectExperienceMarkup(project,escape)}</section>
-      <section id="${id}-process" class="bridge-section chak-resources" tabindex="-1"><h2>전체 과정</h2><div class="process-grid">${processCardsMarkup(project,escape)}</div>${pdfDownloadMarkup(project,escape)}</section>
+      <section id="${id}-process" class="bridge-section chak-resources" tabindex="-1"><h2>전체 과정</h2><div class="process-grid" data-process-layout="list">${processCardsMarkup(project,escape,{showImages:false})}</div>${pdfDownloadMarkup(project,escape)}</section>
       ${!['bridge','korail'].includes(id) ? teamPhotosMarkup(id,project.teamPhotos,escape) : ''}
   `;
   return detailEditorialMarkup(project,hero,navigation,article,escape,'planning-story');

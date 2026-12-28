@@ -34,9 +34,9 @@ for (const id of Object.keys(pdfDocuments)) {
   });
 }
 
-test('Bridge uses the shared layout with all six original process images', () => {
+test('Bridge keeps six source destinations without repeating images in the appendix', () => {
   const html = bridgeMarkup('hero', project('bridge'), escape);
-  for (const step of bridgeSteps) assert(html.includes(step.imageSrc));
+  for (let i=0;i<bridgeSteps.length;i++) assert(caseProcessMarkup(project('bridge'),bridgeSteps,i,escape).includes(bridgeSteps[i].imageSrc));
   assert.doesNotMatch(html, /bridge-team-photos|팀 활동 사진/);
   assert.equal(new Set([...html.matchAll(/data-process="(\d+)"/g)].map(match=>match[1])).size, 6);
 });
@@ -256,4 +256,27 @@ test('in-page evidence opens the same original source as its process card', () =
     }
   }
   assert.equal(caseEvidenceMarkup({steps:[]},0,escape),'');
+});
+
+
+test('planning details show each image once and keep all six original process pages accessible', () => {
+  for (const id of ['chak','bridge','lotte','korail','bluedog']) {
+    const p = id === 'bridge' ? {...project(id),steps:bridgeSteps} : project(id);
+    const html = id === 'chak' ? chakDetailMarkup(p,'hero',escape) : id === 'bridge' ? bridgeMarkup('hero',p,escape) : caseStudyMarkup(p,'hero',escape);
+    const images = [...html.matchAll(/<img\b[^>]*src="([^"]+)"/g)].map(match => match[1]);
+    assert.equal(images.length,new Set(images).size,id);
+    const appendix = /<div class="process-grid" data-process-layout="list">([\s\S]*?)<\/div>/.exec(html)?.[1];
+    assert(appendix,id);
+    assert.doesNotMatch(appendix,/<img/);
+    assert.deepEqual([...appendix.matchAll(/data-process="(\d+)"/g)].map(m=>Number(m[1])),[0,1,2,3,4,5],id);
+    for (let i=0;i<p.steps.length;i++) {
+      assert(caseProcessMarkup(p,p.steps,i,escape).includes(p.steps[i].imageSrc || `./assets/case-studies/${p.steps[i].image}`),id);
+    }
+    if (id === 'chak') {
+      assert.doesNotMatch(html,/시험 운영 자료 보기/);
+      assert.match(html,/운영 조건과 집계 기준 보기/);
+      assert.match(html,/쿠키 ID를 중복 제거해 45개/);
+      assert.match(html,/case-evidence[\s\S]*?chak-014.webp/);
+    }
+  }
 });

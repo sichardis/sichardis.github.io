@@ -188,3 +188,15 @@
  #content .chak-editorial .chak-resources>.process-grid{grid-template-columns:minmax(0,1fr);gap:28px;}
  #content .chak-editorial .detail-download-row{padding:24px;align-items:flex-start;}
 }
+
+/* The appendix links to six source pages without repeating the in-story images. */
+#content .project-detail .chak-editorial .process-grid[data-process-layout="list"]{grid-template-columns:minmax(0,1fr);gap:0;}
+#content .project-detail .chak-editorial .process-grid[data-process-layout="list"]>.process-card{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:68px;margin:0;padding:18px 16px;border:0;border-bottom:1px solid var(--case-line);border-radius:0;background:transparent;color:#383a40;box-shadow:none;}
+#content .project-detail .chak-editorial .process-grid[data-process-layout="list"]>.process-card:first-child{border-top:1px solid var(--case-line);}
+#content .project-detail .chak-editorial .process-grid[data-process-layout="list"]>.process-card>span{margin:0;padding:0;background:transparent;color:inherit;font-size:17px;line-height:1.65;}
+#content .project-detail .chak-editorial .process-grid[data-process-layout="list"]>.process-card::after{content:'↗';flex:none;font-size:18px;line-height:1;color:#74767c;}
+#content .project-detail .chak-editorial .process-grid[data-process-layout="list"]>.process-card:is(:hover,:focus-visible){background:var(--case-surface);color:#202126;}
+@media(max-width:600px){
+ #content .project-detail .chak-editorial .process-grid[data-process-layout="list"]>.process-card{gap:16px;padding-inline:12px;}
+ #content .project-detail .chak-editorial .process-grid[data-process-layout="list"]>.process-card>span{font-size:16px;}
+}
