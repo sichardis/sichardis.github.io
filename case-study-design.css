@@ -215,3 +215,5 @@
 #content .project-detail .chak-editorial .process-grid[data-process-layout="list"]>.process-card:is(:hover,:focus-visible){background:#ffad8f;color:var(--ink);}
 #content .project-detail .chak-editorial .process-grid[data-process-layout="list"]>.process-card[data-control-selected="true"]{background:#ff5a1f;border-color:#ff5a1f;color:#fff;}
 #content .project-detail .chak-editorial .process-grid[data-process-layout="list"]>.process-card[data-control-selected="true"]::after{color:inherit;}
+/* Awards share the same readable weight across Chak and the other project stories. */
+#content .project-detail .chak-editorial :is(.summary-award,.chak-awards li){font-weight:550;}
