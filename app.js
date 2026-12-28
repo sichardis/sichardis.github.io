@@ -136,9 +136,9 @@ const projects = [
     "subtitle": "특별관의 차이가 보이는 예매 경험",
     "type": "UX 개선",
     "filter": "ux",
-    "coverThumb": "./assets/storyboard-thumbnails/lotte-base-753a6b4a.svg",
-    "cover": "./assets/storyboard-thumbnails/lotte-base-753a6b4a.svg",
-    "coverHover": "./assets/storyboard-thumbnails/lotte-hover-753a6b4a.svg",
+    "coverThumb": "./assets/lotte-cover-reviewed.svg",
+    "cover": "./assets/lotte-cover-reviewed.svg",
+    "coverHover": "./assets/lotte-hover-reviewed.svg",
     "lead": "특별관 탐색·비교와 선택 조건 유지를 개선하고 프로토타입으로 검증했습니다."
   }
 ];
