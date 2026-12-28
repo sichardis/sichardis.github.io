@@ -132,7 +132,7 @@ const projects = [
   },
   {
     "id": "lotte",
-    "title": "롯데시네마",
+    "title": "롯데시네마 UX/UI 리뉴얼 기획서",
     "subtitle": "특별관의 차이가 보이는 예매 경험",
     "type": "UX 개선",
     "filter": "ux",
@@ -2806,7 +2806,7 @@ function initProjectHero(track, projects, context, ids) {
   const copy = {
     chak: {category:'서비스 기획 · MVP 검증',title:'착! (Chak!)',description:["착!(Chak!)은 일상 속 선행을 발견하고 실천한 경험과 감정을 기록하는 캠페인 서비스입니다.", "서비스 기획을 총괄하며 두 차례 MVP 운영을 바탕으로 실천부터 기록과 회고까지 이어지는 참여 흐름을 설계했습니다."]},
     bridge: {category:'사용자 조사 · 정보 구조',title:'브릿지 (Bridge)',description:['시니어의 경험을 지원 직무에 맞는 커리어 프로필로 연결하는 서비스입니다.','대화로 경험을 정리하고 키워드를 확인·수정해 프로필을 완성하는 흐름을 기획했습니다.']},
-    lotte: {category:'UX/UI 기획 · 사용성 검증',title:'롯데시네마',description:['특별관의 차이를 이해하고 원하는 관람 조건으로 예매하도록 앱의 탐색·비교 흐름을 재설계했습니다.','사용자 테스트와 프로토타입 검증을 바탕으로 개선 방향을 다듬었습니다.']},
+    lotte: {category:'UX/UI 기획 · 사용성 검증',title:'롯데시네마 UX/UI 리뉴얼 기획서',description:['특별관의 차이를 이해하고 원하는 관람 조건으로 예매하도록 앱의 탐색·비교 흐름을 재설계했습니다.','사용자 테스트와 프로토타입 검증을 바탕으로 개선 방향을 다듬었습니다.']},
   };
   track.innerHTML = items.map((project, index) => `<article class="project-hero-slide${index === 0 ? ' is-active' : ''}" role="group" aria-roledescription="슬라이드" aria-label="${index + 1} / ${items.length}" aria-hidden="${index !== 0}" ${index ? 'inert' : ''} data-hero-slide data-hero-project="${escape(project.id)}">
     <a class="project-hero-image" href="${projectUrl(project.id)}" aria-label="${escape(project.title)} 프로젝트 상세 보기"><img src="${escape(project.cover)}" alt="${escape(project.title)} 대표 이미지" width="1920" height="1080" fetchpriority="${index === 0 ? 'high' : 'auto'}" decoding="async">${project.coverHover ? `<img class="project-hero-hover" src="${escape(project.coverHover)}" alt="" aria-hidden="true" width="1920" height="1080" decoding="async">` : ''}</a>

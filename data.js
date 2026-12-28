@@ -126,7 +126,7 @@ export const projects = [
   },
   {
     "id": "lotte",
-    "title": "롯데시네마",
+    "title": "롯데시네마 UX/UI 리뉴얼 기획서",
     "subtitle": "특별관의 차이가 보이는 예매 경험",
     "type": "UX 개선",
     "filter": "ux",
