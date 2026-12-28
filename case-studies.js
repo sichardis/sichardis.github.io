@@ -344,7 +344,7 @@ export const caseStudies = {
     "pdf": "./assets/kaywon-proposal.pdf"
   },
   "bluedog-storyboard": {
-    "coverHover": "./assets/optimized/cards/bluedog-storyboard-hover-20261205.webp",
+    "coverHover": "./assets/storyboard-thumbnails/bluedog-hover-753a6b4a.svg",
     "title": "블루독 (Blue Dog) 화면설계서",
     "subtitle": "입양 신청·산책 예약의 입력 조건과 화면 상태를 정의한 화면설계서",
     "year": "2026",
@@ -500,8 +500,8 @@ export const caseStudies = {
         "sourcePage": 137
       }
     ],
-    "coverThumb": "./assets/optimized/cards/bluedog-storyboard.webp",
-    "cover": "./assets/optimized/covers/bluedog-storyboard.webp",
+    "coverThumb": "./assets/storyboard-thumbnails/bluedog-base-753a6b4a.svg",
+    "cover": "./assets/storyboard-thumbnails/bluedog-base-753a6b4a.svg",
     "pdf": "./assets/bluedog.pdf",
     "pdfStartPage": 98,
     "pdfLabel": "블루독 원본 PDF 보기 · 화면설계 98–141쪽",
@@ -1020,9 +1020,9 @@ export const caseStudies = {
     ]
   },
   "chak-storyboard": {
-    "coverHover": "./assets/optimized/cards/chak-storyboard-hover-20261205.webp",
-    "coverThumb": "./assets/optimized/cards/chak-storyboard-20261205.webp",
-    "cover": "./assets/optimized/covers/chak-storyboard-20261205.webp",
+    "coverHover": "./assets/storyboard-thumbnails/chak-hover-753a6b4a.svg",
+    "coverThumb": "./assets/storyboard-thumbnails/chak-base-753a6b4a.svg",
+    "cover": "./assets/storyboard-thumbnails/chak-base-753a6b4a.svg",
     "pdfParts": {
       "folder": "./assets/chak-storyboard-v0.7",
       "count": 9,
