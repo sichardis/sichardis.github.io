@@ -1,11 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {processScrollStep} from '../process-showcase.js';
+import {processScrollStep,processRevealReady} from '../process-showcase.js';
 
 test('scroll stages follow document position in both directions and hold the final stage',()=>{
   const step=scrollY=>processScrollStep({scrollY,start:900,distance:2400});
   assert.deepEqual([0,900,1699,1700,2499,2500,3300,9000].map(step),[0,0,0,1,1,2,2,2]);
   assert.deepEqual([3300,2500,2400,1700,1600,900].map(step),[2,2,1,1,0,0]);
+});
+
+test('a pinned conversation waits until its workspace reaches the reading position',()=>{
+  const area={top:420,bottom:800,viewportHeight:1080,pinTop:120,pinned:true};
+  assert.equal(processRevealReady({...area,workspaceTop:180}),false);
+  assert.equal(processRevealReady({...area,workspaceTop:120}),true);
+});
+
+test('offscreen conversations stay pending and smaller screens reveal after enough content enters',()=>{
+  const area={viewportHeight:800,pinTop:100};
+  assert.equal(processRevealReady({...area,top:820,bottom:1250}),false);
+  assert.equal(processRevealReady({...area,top:740,bottom:1170}),false);
+  assert.equal(processRevealReady({...area,top:560,bottom:990}),true);
+  assert.equal(processRevealReady({...area,top:-500,bottom:50}),false);
+  assert.equal(processRevealReady({...area,top:200,bottom:200}),false);
 });
 
 test('a resized scroll distance preserves all three reachable stages',()=>{

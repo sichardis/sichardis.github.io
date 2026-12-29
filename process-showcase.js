@@ -5,32 +5,47 @@ export function processScrollStep({scrollY, start, distance, count=3}) {
   return Math.min(count - 1, Math.floor(clamp((scrollY - start) / Math.max(1, distance)) * count));
 }
 
+export function processRevealReady({top,bottom,viewportHeight,pinTop=0,workspaceTop=0,pinned=false}) {
+  if(pinned&&workspaceTop>pinTop+1)return false;
+  const height=bottom-top;
+  const visible=Math.min(bottom,viewportHeight-24)-Math.max(top,pinTop);
+  return height>0&&visible>=Math.min(180,height*.35);
+}
+
 export function initProcessShowcase(page, {window:win=window, document:doc=document}={}) {
   const track=page.querySelector('[data-process-showcase]');
   const buttons=[...track.querySelectorAll('[data-process-step]')];
   const panels=[...track.querySelectorAll('[data-process-stage]')];
   const nav=track.querySelector('.process-step-nav');
   const media=win.matchMedia('(prefers-reduced-motion: reduce)');
-  const chat=track.querySelector('.process-chat-thread');
-  const chatObserver=chat&&win.IntersectionObserver?new win.IntersectionObserver(entries=>{
-    if(!active||media.matches)return;
-    entries.forEach(entry=>{
-      if(!entry.isIntersecting)return;
-      chat.classList.add('is-chat-playing');
-      chatObserver.unobserve(chat);
-    });
-  },{threshold:.35,rootMargin:'0px 0px -48px 0px'}):null;
-  if(chatObserver){
-    chat.querySelectorAll('.process-chat-message').forEach((message,index)=>message.style.setProperty('--chat-delay',`${index*740}ms`));
-  }
-  function resetChat(){
-    chatObserver?.disconnect();
-    chat?.classList.remove('has-chat-motion','is-chat-playing');
-    if(active&&chatObserver&&!media.matches){chat.classList.add('has-chat-motion');chatObserver.observe(chat);}
-  }
+  const previousScrollRestoration=win.history?.scrollRestoration;
+  const workspace=track.querySelector('[data-process-workspace]');
+  const chats=panels.map(panel=>panel.querySelector('.process-chat-thread'));
+  chats.forEach(chat=>chat?.querySelectorAll('.process-chat-message').forEach((message,index)=>message.style.setProperty('--chat-delay',`${index*740}ms`)));
   let active=false, pinned=false, frame=0, current=-1, start=0, distance=1, pinTop=0;
-  function show(index) {
-    if(index===current)return;
+  function resetChats(){
+    panels.forEach(panel=>panel.classList.remove('is-stage-ready'));
+    chats.forEach(chat=>{
+      chat?.classList.remove('is-chat-playing');
+      chat?.classList.toggle('has-chat-motion',active&&!media.matches);
+    });
+  }
+  function revealChats(workspaceTop){
+    panels.forEach((panel,index)=>{
+      const chat=chats[index];
+      if(panel.hidden||!chat||chat.classList.contains('is-chat-playing'))return;
+      const rect=chat.getBoundingClientRect();
+      if(!processRevealReady({top:rect.top,bottom:rect.bottom,viewportHeight:win.innerHeight,pinTop,workspaceTop,pinned}))return;
+      panel.classList.add('is-stage-ready');
+      chat.classList.add('is-chat-playing');
+    });
+  }
+  function show(index,force=false) {
+    if(index===current&&!force)return;
+    if(pinned&&current!==index&&current>=0){
+      panels[current].classList.remove('is-stage-ready');
+      chats[current]?.classList.remove('is-chat-playing');
+    }
     const focused=panels.some((panel,i)=>i!==index&&panel.contains(doc.activeElement));
     current=index;track.dataset.currentStep=String(index+1);
     buttons.forEach((button,i)=>{
@@ -44,11 +59,13 @@ export function initProcessShowcase(page, {window:win=window, document:doc=docum
     });
     if(pinned&&focused)buttons[index].focus({preventScroll:true});
   }
-  function read() {
+  function read(force=false) {
     if(!active||page.hidden||doc.hidden)return;
-    const index=pinned?processScrollStep({scrollY:win.scrollY,start,distance,count:panels.length}):
+    const workspaceTop=workspace.getBoundingClientRect().top;
+    const index=pinned?(workspaceTop>pinTop+1?0:processScrollStep({scrollY:win.scrollY,start,distance,count:panels.length})):
       panels.reduce((result,panel,i)=>panel.getBoundingClientRect().top<=pinTop+win.innerHeight*.35?i:result,0);
-    show(index);
+    show(index,force);
+    revealChats(workspaceTop);
   }
   function queue(){if(active&&!page.hidden&&!doc.hidden&&!frame)frame=win.requestAnimationFrame(()=>{frame=0;read();});}
   function cancel(){if(frame)win.cancelAnimationFrame(frame);frame=0;}
@@ -69,8 +86,8 @@ export function initProcessShowcase(page, {window:win=window, document:doc=docum
       if(!pinned){button.removeAttribute('aria-selected');button.tabIndex=0;}
     });
     panels.forEach(panel=>panel.setAttribute('role',pinned?'tabpanel':'region'));
-    start=track.getBoundingClientRect().top+win.scrollY-pinTop;
-    current=-1;read();
+    start=Math.max(0,track.getBoundingClientRect().top+win.scrollY-pinTop);
+    read(true);
   }
   function go(index, focus=false) {
     if(!active)return;
@@ -94,8 +111,17 @@ export function initProcessShowcase(page, {window:win=window, document:doc=docum
   });
   win.addEventListener('scroll',queue,{passive:true});
   win.addEventListener('resize',measure,{passive:true});
-  media.addEventListener('change',()=>{measure();resetChat();});
+  media.addEventListener('change',()=>{resetChats();measure();});
+  win.addEventListener('pageshow',()=>{
+    if(!active)return;
+    win.scrollTo({top:0,behavior:'instant'});current=-1;resetChats();measure();
+  });
   doc.addEventListener('visibilitychange',()=>{cancel();if(!doc.hidden&&active)measure();});
   doc.fonts?.ready.then(()=>{if(active)measure();});
-  return {setActive(value){active=value;cancel();resetChat();if(value)measure();},refresh:measure};
+  return {setActive(value){
+    if(active===value)return;
+    active=value;
+    if(previousScrollRestoration!==undefined)win.history.scrollRestoration=value?'manual':previousScrollRestoration;
+    cancel();current=-1;resetChats();if(value)measure();
+  },refresh:measure};
 }

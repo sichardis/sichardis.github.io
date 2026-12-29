@@ -374,7 +374,7 @@ document.querySelectorAll('a[href="#/projects"]').forEach((link) => {
     if (location.hash === '#/projects') window.scrollTo({top:0,behavior:motion()});
   });
 });
-document.querySelectorAll('a[href="#/"], a[href="#/about"]').forEach((link) => {
+document.querySelectorAll('a[href="#/"], a[href="#/about"], a[href="#/moments"]').forEach((link) => {
   link.addEventListener('click', () => {
     if (location.hash === link.getAttribute('href') || (!location.hash && link.getAttribute('href') === '#/')) window.scrollTo({top:0,behavior:motion()});
   });
