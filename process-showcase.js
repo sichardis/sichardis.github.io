@@ -11,6 +11,23 @@ export function initProcessShowcase(page, {window:win=window, document:doc=docum
   const panels=[...track.querySelectorAll('[data-process-stage]')];
   const nav=track.querySelector('.process-step-nav');
   const media=win.matchMedia('(prefers-reduced-motion: reduce)');
+  const chat=track.querySelector('.process-chat-thread');
+  const chatObserver=chat&&win.IntersectionObserver?new win.IntersectionObserver(entries=>{
+    if(!active||media.matches)return;
+    entries.forEach(entry=>{
+      if(!entry.isIntersecting)return;
+      chat.classList.add('is-chat-playing');
+      chatObserver.unobserve(chat);
+    });
+  },{threshold:.35,rootMargin:'0px 0px -48px 0px'}):null;
+  if(chatObserver){
+    chat.querySelectorAll('.process-chat-message').forEach((message,index)=>message.style.setProperty('--chat-delay',`${index*560}ms`));
+  }
+  function resetChat(){
+    chatObserver?.disconnect();
+    chat?.classList.remove('has-chat-motion','is-chat-playing');
+    if(active&&chatObserver&&!media.matches){chat.classList.add('has-chat-motion');chatObserver.observe(chat);}
+  }
   let active=false, pinned=false, frame=0, current=-1, start=0, distance=1, pinTop=0;
   function show(index) {
     if(index===current)return;
@@ -77,8 +94,8 @@ export function initProcessShowcase(page, {window:win=window, document:doc=docum
   });
   win.addEventListener('scroll',queue,{passive:true});
   win.addEventListener('resize',measure,{passive:true});
-  media.addEventListener('change',measure);
+  media.addEventListener('change',()=>{measure();resetChat();});
   doc.addEventListener('visibilitychange',()=>{cancel();if(!doc.hidden&&active)measure();});
   doc.fonts?.ready.then(()=>{if(active)measure();});
-  return {setActive(value){active=value;cancel();if(value)measure();},refresh:measure};
+  return {setActive(value){active=value;cancel();resetChat();if(value)measure();},refresh:measure};
 }
