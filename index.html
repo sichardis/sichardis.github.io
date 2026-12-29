@@ -8,8 +8,8 @@
   <title>정서영 Seoyeong Jeong | 포트폴리오</title>
   <link rel="icon" href="./assets/favicon.svg?v=neutral-20261227" type="image/svg+xml">
   <link rel="preload" href="./assets/fonts/pretendard-hero-20261209.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./app.css?v=850c9d11db02">
-  <script defer src="./app.js?v=20e1f5563de9"></script>
+  <link rel="stylesheet" href="./app.css?v=08cc3a5e2b92">
+  <script defer src="./app.js?v=5a5d8b143018"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">본문으로 건너뛰기</a>
@@ -20,7 +20,7 @@
       <nav aria-label="주요 메뉴">
         <a href="#/projects" data-nav="projects">전체 프로젝트</a>
         <a href="#/about" data-nav="about">프로필</a>
-        <a href="#/moments" data-nav="moments">모아온 실마리</a>
+        <a href="#/moments" data-nav="moments">매듭의 과정</a>
       </nav>
     </div>
   </header>
@@ -46,7 +46,7 @@
       </section>
       <div class="container">
         <section class="home-all-projects" aria-labelledby="home-all-projects-title">
-          <div class="home-catalogue-heading"><h2 class="section-title" id="home-all-projects-title"><span class="section-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16c5 0 7-8 12-8a4 4 0 0 1 0 8c-5 0-7-8-12-8a4 4 0 1 0 0 8Z"/></svg></span>엮어온 매듭</h2></div>
+          <div class="home-catalogue-heading home-project-intro"><header class="page-heading"><h2 class="section-title" id="home-all-projects-title"><span class="section-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16c5 0 7-8 12-8a4 4 0 0 1 0 8c-5 0-7-8-12-8a4 4 0 1 0 0 8Z"/></svg></span>엮어온 매듭</h2><p class="page-lead"><span>조사에서 발견한 문제를 정리하고, 서비스의 흐름과 화면을 설계한 작업을 모았습니다.</span><span>프로젝트마다 선택한 해결 방향과 그 근거, 사용성을 확인하며 보완한 과정을 담았습니다.</span></p></header></div>
           <div class="home-project-toolbar"><div class="work-toolbar" hidden><div class="filters" id="home-project-filters" role="group" aria-label="홈 프로젝트 분류"></div><p id="home-project-count" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p></div><div class="home-view-switch" role="group" aria-label="프로젝트 보기 방식"><button type="button" data-home-view="list" aria-label="목록" title="목록" aria-pressed="true" aria-controls="home-all-projects-grid"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="2" y="3" width="6" height="5" rx=".7"/><rect x="12" y="3" width="6" height="5" rx=".7"/><rect x="2" y="12" width="6" height="5" rx=".7"/><rect x="12" y="12" width="6" height="5" rx=".7"/></svg></button><button type="button" data-home-view="row" aria-label="나열" title="나열" aria-pressed="false" aria-controls="home-all-projects-grid"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="2" y="4" width="4" height="12" rx="1"/><rect x="8" y="4" width="4" height="12" rx="1"/><rect x="14" y="4" width="4" height="12" rx="1"/></svg></button></div></div>
           <div class="home-project-viewport" id="home-project-viewport" data-view="list"><div class="project-grid home-all-grid" id="home-all-projects-grid"></div></div>
         </section>
@@ -71,7 +71,7 @@
     </div>
 
     <div data-page="about" hidden>
-      <header class="page-heading profile-intro container"><h1 class="section-title profile-hero-title page-title" id="about-title"><span class="page-title-text">실마리를 찾아 근거로 매듭짓는 정서영입니다.</span></h1>
+      <header class="page-heading profile-intro container"><h1 class="section-title profile-hero-title page-title" id="about-title"><span class="page-title-text">실마리를 찾아, 근거로 매듭짓는 정서영입니다.</span></h1>
           <p class="page-lead"><span>사용자가 겪는 불편에서 출발해 아이디어를 화면과 문서로 구체화하고,</span><span>실제 사용 과정을 살피며 해결 방법을 다듬습니다.</span><span>이 경험을 바탕으로 기획·디자인·기술을 연결해 해결안을 구현하고 검증하는 기획자로 성장하겠습니다.</span></p>
         </header>
       <div class="profile-layout container">
@@ -241,9 +241,22 @@
       </div>
     </div>
 
-    <div data-page="moments" class="moments-page moments-page--empty" hidden>
+    <div data-page="moments" class="moments-page process-page" hidden>
       <section class="moments-intro container" aria-labelledby="moments-title">
-        <header class="page-heading"><h1 class="section-title page-title" id="moments-title"><span class="section-title-icon" aria-hidden="true"><img src="./assets/section-knot.svg?v=neutral-20261227" alt="" width="30" height="30"></span><span class="page-title-text">모아온 실마리</span></h1></header>
+        <header class="page-heading"><h1 class="section-title page-title" id="moments-title"><span class="section-title-icon" aria-hidden="true"><img src="./assets/section-knot.svg?v=neutral-20261227" alt="" width="30" height="30"></span><span class="page-title-text">매듭의 과정</span></h1></header>
+      </section>
+      <section class="process-identity identity-hero container" aria-label="스크롤로 이어지는 세 가지 기획 과정">
+        <div class="identity-pin">
+          <div class="identity-stage" role="group" aria-label="실마리 찾기부터 매듭 짓기까지">
+            <div class="thread-artwork">
+              <canvas class="hero-rope identity-rope-motion" width="2172" height="724" data-rope-canvas role="img" aria-label="스크롤하면 원본 밧줄의 곡선을 따라 매듭이 이어지는 모습" hidden></canvas>
+              <img class="hero-rope" data-rope-fallback src="./assets/optimized/identity-rope-20261209.webp" width="2172" height="724" alt="실물 주황색 매듭 밧줄" loading="lazy" decoding="async">
+            </div>
+            <div class="identity-steps"><article class="identity-step" id="process-step-1"><h2><svg class="identity-step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>실마리를 찾고</span></h2><p>사용자가 어떤 상황에서 불편을 겪는지 살펴보고, 해결할 문제를 찾습니다.</p></article>
+              <article class="identity-step" id="process-step-2"><h2><svg class="identity-step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4v5h-5M4 20v-5h5M5.7 9A7 7 0 0 1 17.3 6L20 9M4 15l2.7 3A7 7 0 0 0 18.3 15"/></svg><span>실을 엮어서</span></h2><p>조사 결과와 여러 의견을 비교해 기획의 방향과 이용 흐름을 정리합니다.</p></article>
+              <article class="identity-step" id="process-step-3"><h2><svg class="identity-step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.3 2.3 4.7-4.6"/></svg><span>매듭 짓습니다</span></h2><p>먼저 해결할 문제를 정하고, 선택한 이유가 화면과 기능에 드러나도록 설계합니다.</p></article></div>
+          </div>
+        </div>
       </section>
     </div>
 
@@ -283,7 +296,7 @@
               <a class="document-button" href="./assets/정서영_자기소개서.pdf" target="_blank" rel="noopener noreferrer">자기소개서 풀어보기</a>
               <button class="document-menu-toggle" type="button" aria-label="자기소개서 다운로드 메뉴" aria-expanded="false" aria-controls="footer-document-cover-letter"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
               <div class="document-download-menu" id="footer-document-cover-letter" aria-hidden="true" inert><a href="./assets/정서영_자기소개서.pdf" download="정서영_자기소개서.pdf" aria-label="자기소개서 PDF 담아가기">담아가기 <span aria-hidden="true">↓</span></a></div>
-            </div></div></div><div><h2 lang="en">Quick Links</h2><a href="#/projects">전체 프로젝트</a><a href="#/about">프로필</a><a href="#/moments">모아온 실마리</a></div><div><h2 lang="en">Contact</h2><a href="tel:+821091633356" data-footer-contact="전화번호" data-copy-value="+82 10 9163 3356">+82 10 9163 3356</a><a href="mailto:richardis6551@naver.com" data-footer-contact="이메일" data-copy-value="richardis6551@naver.com">richardis6551@naver.com</a><p class="footer-contact-status" data-footer-contact-status role="status" aria-live="polite" aria-atomic="true"></p></div></div></footer>
+            </div></div></div><div><h2 lang="en">Quick Links</h2><a href="#/projects">전체 프로젝트</a><a href="#/about">프로필</a><a href="#/moments">매듭의 과정</a></div><div><h2 lang="en">Contact</h2><a href="tel:+821091633356" data-footer-contact="전화번호" data-copy-value="+82 10 9163 3356">+82 10 9163 3356</a><a href="mailto:richardis6551@naver.com" data-footer-contact="이메일" data-copy-value="richardis6551@naver.com">richardis6551@naver.com</a><p class="footer-contact-status" data-footer-contact-status role="status" aria-live="polite" aria-atomic="true"></p></div></div></footer>
 
 
   <dialog id="process-dialog" aria-labelledby="process-title"><div class="process-dialog-toolbar"><span class="process-dialog-meta"></span><button type="button" class="process-close" aria-label="과정 상세 닫기">×</button></div><div class="process-reader"><nav id="process-navigation" aria-label="과정 단계"></nav><div id="process-content"></div></div></dialog>

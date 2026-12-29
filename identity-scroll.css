@@ -1,5 +1,5 @@
 /* Native document scroll drives the moving vector strand; no wheel interception. */
-.home-editorial .identity-hero.has-scroll-knot {
+:is(.home-editorial,.process-page) .identity-hero.has-scroll-knot {
   display:block;
   align-content:normal;
   position:relative;
@@ -7,7 +7,7 @@
   height:calc(var(--identity-pin-height) + var(--identity-scroll-distance));
   padding-block:0;
 }
-.home-editorial .identity-hero.has-scroll-knot .identity-pin {
+:is(.home-editorial,.process-page) .identity-hero.has-scroll-knot .identity-pin {
   position:sticky;
   top:var(--identity-pin-top);
   min-height:var(--identity-pin-height);
@@ -16,19 +16,19 @@
   align-items:center;
   padding-block:24px;
 }
-.home-editorial .identity-pin > .identity-stage { width:100%; }
-.home-editorial .identity-stage[data-motion-state="preparing"] [data-rope-fallback] { opacity:1; }
-.home-editorial .identity-stage .identity-step::before { transition-duration:350ms; }
+:is(.home-editorial,.process-page) .identity-pin > .identity-stage { width:100%; }
+:is(.home-editorial,.process-page) .identity-stage[data-motion-state="preparing"] [data-rope-fallback] { opacity:1; }
+:is(.home-editorial,.process-page) .identity-stage .identity-step::before { transition-duration:350ms; }
 @media(prefers-reduced-motion:reduce){
-  .home-editorial .identity-hero.has-scroll-knot { height:auto; }
-  .home-editorial .identity-hero.has-scroll-knot .identity-pin { position:static;min-height:0; }
-  .home-editorial .identity-stage .identity-step::before { transition:none; }
+  :is(.home-editorial,.process-page) .identity-hero.has-scroll-knot { height:auto; }
+  :is(.home-editorial,.process-page) .identity-hero.has-scroll-knot .identity-pin { position:static;min-height:0; }
+  :is(.home-editorial,.process-page) .identity-stage .identity-step::before { transition:none; }
 }
 
-.home-editorial .thread-artwork .identity-knot-stroke { display:block; width:100%; height:auto; aspect-ratio:3/1; overflow:visible; }
+:is(.home-editorial,.process-page) .thread-artwork .identity-knot-stroke { display:block; width:100%; height:auto; aspect-ratio:3/1; overflow:visible; }
 .identity-knot-stroke path { fill:none; stroke-linecap:round; stroke-linejoin:round; }
 .identity-knot-stroke .knot-stroke-guide { stroke:var(--accent,#303030); stroke-width:28; opacity:.14; }
 .identity-knot-stroke .knot-stroke-live { stroke:var(--accent,#303030); stroke-width:30; }
 .identity-knot-stroke .knot-stroke-gap { stroke:#fff; stroke-width:48; stroke-linecap:butt; }
 
-.home-editorial .thread-artwork .identity-knot-stroke[hidden] { display:none; }
+:is(.home-editorial,.process-page) .thread-artwork .identity-knot-stroke[hidden] { display:none; }

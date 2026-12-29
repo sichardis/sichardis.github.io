@@ -19,6 +19,8 @@ import { initReadingProgress } from './reading-progress.js';
 import { initDetailInteractions } from './detail-interactions.js';
 import { initProjectFilters } from './project-filters.js';
 import { initProjectRow, projectRowMarkup } from './home-project-view.js';
+import { createKnotStroke } from './knot-stroke.js';
+import { initIdentityScroll } from './identity-scroll.js';
 
 initSmoothScrolling({getSectionStops:detailSectionStops});
 
@@ -62,6 +64,7 @@ const projectUrl = (id) => `#/project/${encodeURIComponent(id)}`;
 let activeFilter = 'all';
 let projectFilterBar;
 let projectView = 'list', projectRowMotion, projectViewAnimation;
+let processIdentityMotion;
 
 const summaries = {
   chak: '일상 속 선행을 발견하는 선행 캠페인 서비스',
@@ -292,7 +295,7 @@ function renderRoute({ focus = false } = {}) {
     if (link.dataset.nav === page || (detail && link.dataset.nav === 'projects')) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   });
-  let name = page === 'moments' ? '모아온 실마리' : page === 'projects' ? '프로젝트' : page === 'about' ? '자기소개' : '정서영';
+  let name = page === 'moments' ? '매듭의 과정' : page === 'projects' ? '프로젝트' : page === 'about' ? '자기소개' : '정서영';
   let id;
   if (detail) {
     try { id = decodeURIComponent(route[1] || ''); } catch { id = ''; }
@@ -313,6 +316,7 @@ function renderRoute({ focus = false } = {}) {
   pageReveals.setRoute(page);
   heroHeader.refresh();
   readingProgress.setActive(page === 'detail' && Boolean(detailProject));
+  activateProcessIdentity(page === 'moments');
 }
 
 $('[data-page="projects"] .filters').addEventListener('click', event => {
@@ -327,6 +331,25 @@ document.querySelectorAll('[data-project-view]').forEach(button=>button.addEvent
   pageReveals.pauseProjects();
   renderProjects({animate:true});
 }));
+// Build the photographic rope only when the process page is opened.
+function activateProcessIdentity(active) {
+  if (!active) { processIdentityMotion?.setActive(false); return; }
+  if (!processIdentityMotion) {
+    const page = $('[data-page="moments"]');
+    const scene = page.querySelector('.identity-stage');
+    const artwork = scene.querySelector('.thread-artwork');
+    try {
+      const rope = createKnotStroke(artwork);
+      processIdentityMotion = initIdentityScroll(page,page.querySelector('.identity-hero'),page.querySelector('.identity-pin'),scene,rope);
+    } catch {
+      scene.dataset.motionState='fallback';
+      artwork.querySelector('[data-rope-canvas]').hidden=true;
+      artwork.querySelector('[data-rope-fallback]').hidden=false;
+    }
+  }
+  processIdentityMotion?.setActive(true);
+}
+
 document.querySelectorAll('.detail-toolbar .detail-next-wrap').forEach(wrap=>{
   wrap.addEventListener('keydown',event=>{
     if(event.key!=='Escape')return;

@@ -89,3 +89,7 @@
  #content [data-page="home"] .home-profile-facts>div{grid-template-columns:68px minmax(0,1fr);gap:14px;padding:16px 0;}
  #content [data-page="home"] .home-profile-facts .about-education{grid-column:1/-1;}
 }
+
+/* Match the project catalogue's lead spacing in the home project section. */
+#content [data-page="home"] .home-project-intro{margin-bottom:40px;}
+#content [data-page="home"] .home-project-intro>.page-heading{width:100%;}
