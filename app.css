@@ -3833,6 +3833,9 @@ body:has([data-page="about"]:not([hidden])) #contact-title .section-title-icon{c
  #content [data-page="about"] .profile-rail{max-height:calc(100svh - var(--header-height) - 48px);overflow-y:auto;padding-bottom:48px;}
 }
 
+/* Lift portrait midtones while keeping black and white endpoints, without re-encoding. */
+#content :is(.home-profile-photo,[data-page="about"] .about-portraits img){filter:url("#profile-light-tone");}
+
 /* home-project-view.css */
 /* View controls share a row with the category bar, aligned to the right margin. */
 /* Fade the moving row into the page without overlays intercepting project links. */
