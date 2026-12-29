@@ -93,4 +93,24 @@
  .process-workspace-footer{font-size:15px;margin-top:0;}
  .process-workspace{padding-bottom:0;}
 }
+@media(min-width:900px) and (max-height:900px){
+ .process-step-nav{margin-bottom:24px;}
+ .process-step-nav button{font-size:18px;padding:8px 0 14px;}
+ .process-stage-heading{margin-bottom:22px;}
+ .process-stage-heading h2{font-size:38px;}
+ .process-work-visual{padding:24px;}
+ .process-visual-label{font-size:14px;margin-bottom:16px;}
+ .process-question{font-size:24px;padding:14px 22px;}
+ .process-visual-label+.process-question{margin-bottom:16px;}
+ .process-question-result{margin-top:22px;padding-top:18px;}
+ .process-question-result span{font-size:15px;margin-bottom:8px;}
+ .process-question-result strong{font-size:32px;}
+ .process-flow-frame{padding:18px;}
+ .process-flow-frame .process-frame-image{margin:18px 0;}
+ .process-flow-caption{margin-top:20px;font-size:20px;}
+ .process-brief .process-tool{font-size:18px;margin-bottom:18px;}
+ .process-brief .process-brief-copy{font-size:26px;}
+ .process-judgement{margin-top:40px;}
+ .process-workspace-footer{font-size:16px;margin-top:20px;}
+}
 @media(prefers-reduced-motion:reduce){.process-stage{animation:none!important;}.process-step-nav button{transition:none;}}
