@@ -21,7 +21,7 @@ export function initProcessShowcase(page, {window:win=window, document:doc=docum
     });
   },{threshold:.35,rootMargin:'0px 0px -48px 0px'}):null;
   if(chatObserver){
-    chat.querySelectorAll('.process-chat-message').forEach((message,index)=>message.style.setProperty('--chat-delay',`${index*560}ms`));
+    chat.querySelectorAll('.process-chat-message').forEach((message,index)=>message.style.setProperty('--chat-delay',`${index*740}ms`));
   }
   function resetChat(){
     chatObserver?.disconnect();
@@ -57,7 +57,7 @@ export function initProcessShowcase(page, {window:win=window, document:doc=docum
     const header=doc.querySelector('.site-header')?.getBoundingClientRect().height||80;
     pinTop=header+20;
     const available=win.innerHeight-pinTop-24;
-    pinned=win.innerWidth>=900&&available>=600&&!media.matches;
+    pinned=win.innerWidth>=900&&available>=660&&!media.matches;
     distance=Math.round(available*2.7);
     track.classList.toggle('is-scroll-driven',pinned);
     track.style.setProperty('--process-pin-top',`${pinTop}px`);
