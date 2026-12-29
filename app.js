@@ -3428,10 +3428,6 @@ function initProcessShowcase(page, {window:win=window, document:doc=document}={}
   win.addEventListener('scroll',queue,{passive:true});
   win.addEventListener('resize',measure,{passive:true});
   media.addEventListener('change',()=>{resetChats();measure();});
-  win.addEventListener('pageshow',()=>{
-    if(!active)return;
-    win.scrollTo({top:0,behavior:'instant'});current=-1;resetChats();measure();
-  });
   doc.addEventListener('visibilitychange',()=>{cancel();if(!doc.hidden&&active)measure();});
   doc.fonts?.ready.then(()=>{if(active)measure();});
   return {setActive(value){
