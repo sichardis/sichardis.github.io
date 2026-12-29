@@ -1,26 +1,26 @@
 /* View controls share a row with the category bar, aligned to the right margin. */
 /* Fade the moving row into the page without overlays intercepting project links. */
 #content :is([data-page="home"],[data-page="projects"]) .home-project-viewport[data-view="row"]{
- --project-edge-fade:clamp(28px,6vw,112px);
- /* Ease opacity in and out, so neither end of the fade forms a visible seam. */
+ --project-edge-fade:clamp(32px,9vw,168px);
+ /* Keep the whitening light through a longer fade, with a soft tail into the image. */
  --project-edge-mask:linear-gradient(to right,
   transparent 0,
-  rgb(0 0 0 / .043) calc(var(--project-edge-fade) * .125),
-  rgb(0 0 0 / .156) calc(var(--project-edge-fade) * .25),
-  rgb(0 0 0 / .316) calc(var(--project-edge-fade) * .375),
-  rgb(0 0 0 / .5) calc(var(--project-edge-fade) * .5),
-  rgb(0 0 0 / .684) calc(var(--project-edge-fade) * .625),
-  rgb(0 0 0 / .844) calc(var(--project-edge-fade) * .75),
-  rgb(0 0 0 / .957) calc(var(--project-edge-fade) * .875),
+  rgb(0 0 0 / .195) calc(var(--project-edge-fade) * .125),
+  rgb(0 0 0 / .383) calc(var(--project-edge-fade) * .25),
+  rgb(0 0 0 / .556) calc(var(--project-edge-fade) * .375),
+  rgb(0 0 0 / .707) calc(var(--project-edge-fade) * .5),
+  rgb(0 0 0 / .831) calc(var(--project-edge-fade) * .625),
+  rgb(0 0 0 / .924) calc(var(--project-edge-fade) * .75),
+  rgb(0 0 0 / .981) calc(var(--project-edge-fade) * .875),
   #000 var(--project-edge-fade),
   #000 calc(100% - var(--project-edge-fade)),
-  rgb(0 0 0 / .957) calc(100% - var(--project-edge-fade) * .875),
-  rgb(0 0 0 / .844) calc(100% - var(--project-edge-fade) * .75),
-  rgb(0 0 0 / .684) calc(100% - var(--project-edge-fade) * .625),
-  rgb(0 0 0 / .5) calc(100% - var(--project-edge-fade) * .5),
-  rgb(0 0 0 / .316) calc(100% - var(--project-edge-fade) * .375),
-  rgb(0 0 0 / .156) calc(100% - var(--project-edge-fade) * .25),
-  rgb(0 0 0 / .043) calc(100% - var(--project-edge-fade) * .125),
+  rgb(0 0 0 / .981) calc(100% - var(--project-edge-fade) * .875),
+  rgb(0 0 0 / .924) calc(100% - var(--project-edge-fade) * .75),
+  rgb(0 0 0 / .831) calc(100% - var(--project-edge-fade) * .625),
+  rgb(0 0 0 / .707) calc(100% - var(--project-edge-fade) * .5),
+  rgb(0 0 0 / .556) calc(100% - var(--project-edge-fade) * .375),
+  rgb(0 0 0 / .383) calc(100% - var(--project-edge-fade) * .25),
+  rgb(0 0 0 / .195) calc(100% - var(--project-edge-fade) * .125),
   transparent 100%);
  -webkit-mask-image:var(--project-edge-mask);
  mask-image:var(--project-edge-mask);

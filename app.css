@@ -3218,14 +3218,14 @@ h1, h2, h3, h4,
 #content [data-page="home"] .home-profile-principles .attitude-marker svg{display:block;width:100%;height:100%;opacity:1;transform:none;}
 #content [data-page="home"] .home-profile-principles h3{margin:0;font-size:22px;font-weight:550;line-height:1.5;letter-spacing:-.025em;}
 #content [data-page="home"] .home-profile-principles p{grid-column:2;margin:0;color:#64666d;font-size:16px;line-height:1.8;word-break:keep-all;overflow-wrap:anywhere;}
-#content [data-page="home"] .home-profile-facts{display:grid;grid-template-columns:.8fr 1.2fr 2fr 1.1fr 1.5fr;gap:24px;margin:36px 0 0;padding-top:26px;border-top:1px solid #e8e8ea;}
-#content [data-page="home"] .home-profile-facts>div{min-width:0;grid-row:auto;}
-#content [data-page="home"] .home-profile-facts dt{margin-bottom:7px;color:#85868c;font-size:13px;line-height:1.6;}
-#content [data-page="home"] .home-profile-facts dd{color:#303238;font-size:15px;line-height:1.7;overflow-wrap:anywhere;}
-#content [data-page="home"] .home-profile-facts small{display:block;margin-top:3px;color:#74767c;font-size:13px;line-height:1.6;}
+#content [data-page="home"] .home-profile-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;margin:36px 0 0;padding:0;border:0;}
+#content [data-page="home"] .home-profile-facts>div{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:start;gap:16px;min-width:0;grid-row:auto;padding:18px 0;border-bottom:1px solid #e8e8ea;}
+#content [data-page="home"] .home-profile-facts .about-education{grid-column:1/-1;}
+#content [data-page="home"] .home-profile-facts dt{margin:0;color:#85868c;font-size:14px;line-height:1.8;}
+#content [data-page="home"] .home-profile-facts dd{color:#303238;font-size:16px;line-height:1.7;overflow-wrap:anywhere;}
+#content [data-page="home"] .home-profile-facts small{display:block;margin-top:3px;color:#74767c;font-size:14px;line-height:1.7;}
 @media(max-width:1100px){
  #content [data-page="home"] .home-profile-main{grid-template-columns:220px minmax(0,1fr);gap:36px;}
- #content [data-page="home"] .home-profile-facts{grid-template-columns:repeat(3,minmax(0,1fr));}
 }
 @media(max-width:680px){
  #content [data-page="home"] .home-profile{margin-top:72px;}
@@ -3234,7 +3234,8 @@ h1, h2, h3, h4,
  #content [data-page="home"] .home-profile-photo{width:180px;}
  #content [data-page="home"] .home-profile-principles h3{font-size:20px;}
  #content [data-page="home"] .home-profile-principles p{font-size:15px;}
- #content [data-page="home"] .home-profile-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;}
+ #content [data-page="home"] .home-profile-facts{grid-template-columns:minmax(0,1fr);gap:0;}
+ #content [data-page="home"] .home-profile-facts>div{grid-template-columns:68px minmax(0,1fr);gap:14px;padding:16px 0;}
  #content [data-page="home"] .home-profile-facts .about-education{grid-column:1/-1;}
 }
 
@@ -3832,26 +3833,26 @@ body:has([data-page="about"]:not([hidden])) #contact-title .section-title-icon{c
 /* View controls share a row with the category bar, aligned to the right margin. */
 /* Fade the moving row into the page without overlays intercepting project links. */
 #content :is([data-page="home"],[data-page="projects"]) .home-project-viewport[data-view="row"]{
- --project-edge-fade:clamp(28px,6vw,112px);
- /* Ease opacity in and out, so neither end of the fade forms a visible seam. */
+ --project-edge-fade:clamp(32px,9vw,168px);
+ /* Keep the whitening light through a longer fade, with a soft tail into the image. */
  --project-edge-mask:linear-gradient(to right,
   transparent 0,
-  rgb(0 0 0 / .043) calc(var(--project-edge-fade) * .125),
-  rgb(0 0 0 / .156) calc(var(--project-edge-fade) * .25),
-  rgb(0 0 0 / .316) calc(var(--project-edge-fade) * .375),
-  rgb(0 0 0 / .5) calc(var(--project-edge-fade) * .5),
-  rgb(0 0 0 / .684) calc(var(--project-edge-fade) * .625),
-  rgb(0 0 0 / .844) calc(var(--project-edge-fade) * .75),
-  rgb(0 0 0 / .957) calc(var(--project-edge-fade) * .875),
+  rgb(0 0 0 / .195) calc(var(--project-edge-fade) * .125),
+  rgb(0 0 0 / .383) calc(var(--project-edge-fade) * .25),
+  rgb(0 0 0 / .556) calc(var(--project-edge-fade) * .375),
+  rgb(0 0 0 / .707) calc(var(--project-edge-fade) * .5),
+  rgb(0 0 0 / .831) calc(var(--project-edge-fade) * .625),
+  rgb(0 0 0 / .924) calc(var(--project-edge-fade) * .75),
+  rgb(0 0 0 / .981) calc(var(--project-edge-fade) * .875),
   #000 var(--project-edge-fade),
   #000 calc(100% - var(--project-edge-fade)),
-  rgb(0 0 0 / .957) calc(100% - var(--project-edge-fade) * .875),
-  rgb(0 0 0 / .844) calc(100% - var(--project-edge-fade) * .75),
-  rgb(0 0 0 / .684) calc(100% - var(--project-edge-fade) * .625),
-  rgb(0 0 0 / .5) calc(100% - var(--project-edge-fade) * .5),
-  rgb(0 0 0 / .316) calc(100% - var(--project-edge-fade) * .375),
-  rgb(0 0 0 / .156) calc(100% - var(--project-edge-fade) * .25),
-  rgb(0 0 0 / .043) calc(100% - var(--project-edge-fade) * .125),
+  rgb(0 0 0 / .981) calc(100% - var(--project-edge-fade) * .875),
+  rgb(0 0 0 / .924) calc(100% - var(--project-edge-fade) * .75),
+  rgb(0 0 0 / .831) calc(100% - var(--project-edge-fade) * .625),
+  rgb(0 0 0 / .707) calc(100% - var(--project-edge-fade) * .5),
+  rgb(0 0 0 / .556) calc(100% - var(--project-edge-fade) * .375),
+  rgb(0 0 0 / .383) calc(100% - var(--project-edge-fade) * .25),
+  rgb(0 0 0 / .195) calc(100% - var(--project-edge-fade) * .125),
   transparent 100%);
  -webkit-mask-image:var(--project-edge-mask);
  mask-image:var(--project-edge-mask);
