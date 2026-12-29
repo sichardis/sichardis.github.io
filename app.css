@@ -4071,6 +4071,23 @@ body:has([data-page="about"]:not([hidden])) #contact-title .section-title-icon{c
 }
 @media(prefers-reduced-motion:reduce){.process-hero-track.has-scroll-knot{height:auto;}.process-hero-track.has-scroll-knot>.process-hero-pin{position:static;height:auto;}}
 
+/* Fit the request record to its content beside the existing reading column. */
+.process-stage-body>.process-ai-workspace{align-self:center;justify-content:flex-start;height:auto;padding-block:28px;}
+.process-ai-workspace .process-ai-label{margin-bottom:18px;}
+.process-ai-workspace .process-prompt{padding-block:22px;}
+.process-ai-workspace .process-prompt>p{font-size:clamp(20px,1.35vw,26px);line-height:1.65;}
+.process-ai-workspace .process-ai-checks{margin-top:22px;}
+.process-ai-workspace .process-ai-checks>div{padding-block:16px;}
+.process-ai-workspace .process-ai-checks>div:last-child{padding-bottom:0;}
+@media(min-width:900px) and (max-height:900px){
+ .process-stage-body>.process-ai-workspace{padding-block:24px;}
+ .process-ai-workspace .process-prompt{padding-block:18px;}
+ .process-ai-workspace .process-prompt>p{font-size:21px;line-height:1.6;}
+ .process-ai-workspace .process-ai-checks{margin-top:18px;}
+ .process-ai-workspace .process-ai-checks>div{padding-block:12px;}
+ .process-ai-workspace .process-ai-checks>div:last-child{padding-bottom:0;}
+}
+
 /* ui-refinements.css */
 /* Shared document controls and a single home section rhythm. */
 #content{--home-section-space:clamp(72px,6vw,112px);}
