@@ -10,14 +10,12 @@ export function initProcessShowcase(page, {window:win=window, document:doc=docum
   const buttons=[...track.querySelectorAll('[data-process-step]')];
   const panels=[...track.querySelectorAll('[data-process-stage]')];
   const nav=track.querySelector('.process-step-nav');
-  const counter=track.querySelector('[data-process-counter]');
   const media=win.matchMedia('(prefers-reduced-motion: reduce)');
   let active=false, pinned=false, frame=0, current=-1, start=0, distance=1, pinTop=0;
   function show(index) {
     if(index===current)return;
     const focused=panels.some((panel,i)=>i!==index&&panel.contains(doc.activeElement));
     current=index;track.dataset.currentStep=String(index+1);
-    counter.textContent=`0${index+1} / 03`;
     buttons.forEach((button,i)=>{
       button.setAttribute('aria-current',i===index?'step':'false');
       if(pinned){button.setAttribute('aria-selected',String(i===index));button.tabIndex=i===index?0:-1;}

@@ -20,6 +20,8 @@ import { initDetailInteractions } from './detail-interactions.js';
 import { initProjectFilters } from './project-filters.js';
 import { initProjectRow, projectRowMarkup } from './home-project-view.js';
 import { initProcessShowcase } from './process-showcase.js';
+import { createKnotStroke } from './knot-stroke.js';
+import { initIdentityScroll } from './identity-scroll.js';
 
 initSmoothScrolling({getSectionStops:detailSectionStops});
 
@@ -335,7 +337,18 @@ function activateProcessIdentity(active) {
   if (!active) { processIdentityMotion?.setActive(false); return; }
   if (!processIdentityMotion) {
     const page = $('[data-page="moments"]');
-    processIdentityMotion = initProcessShowcase(page);
+    const scene = page.querySelector('.identity-stage');
+    const artwork = scene.querySelector('.thread-artwork');
+    let knot;
+    try {
+      const renderer = createKnotStroke(artwork);
+      knot = initIdentityScroll(page,page.querySelector('.identity-hero'),page.querySelector('.identity-pin'),scene,renderer);
+    } catch {
+      artwork.querySelector('[data-rope-canvas]').hidden=true;
+      artwork.querySelector('[data-rope-fallback]').hidden=false;
+    }
+    const stages = initProcessShowcase(page);
+    processIdentityMotion = {setActive(value){knot?.setActive(value);stages.setActive(value);}};
   }
   processIdentityMotion?.setActive(true);
 }

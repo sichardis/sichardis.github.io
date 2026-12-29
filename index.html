@@ -8,8 +8,8 @@
   <title>정서영 Seoyeong Jeong | 포트폴리오</title>
   <link rel="icon" href="./assets/favicon.svg?v=neutral-20261227" type="image/svg+xml">
   <link rel="preload" href="./assets/fonts/pretendard-hero-20261209.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./app.css?v=3aba7fa0e606">
-  <script defer src="./app.js?v=0715a6f4bfb4"></script>
+  <link rel="stylesheet" href="./app.css?v=6c2ae9f4063d">
+  <script defer src="./app.js?v=8ebc9037128c"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">본문으로 건너뛰기</a>
@@ -78,11 +78,11 @@
         <section class="about-profile profile-rail" aria-labelledby="about-title">
 
           <div class="about-profile-grid"><div class="about-portraits"><img src="./assets/optimized/profile-reference-20261229.png" alt="정서영 프로필 사진" width="778" height="974" loading="lazy" decoding="async" fetchpriority="high"></div><dl class="about-facts"><div><dt>생년월일</dt><dd>2004.09.18</dd></div><div><dt>거주</dt><dd>서울 중랑구 망우동</dd></div><div class="about-education"><dt>학력</dt><dd>계원예술대학교<small>디지털미디어디자인과 기획 세부전공<br>졸업 예정</small></dd></div><div><dt>전화</dt><dd>010-9163-3356</dd></div><div><dt>이메일</dt><dd>richardis6551@naver.com</dd></div></dl><div class="document-links"><div class="document-menu" data-document-menu>
-              <a class="document-button" href="./assets/정서영_이력서.pdf" target="_blank" rel="noopener noreferrer">이력서 · 경험의 실 풀어보기</a>
+              <a class="document-button" href="./assets/정서영_이력서.pdf" target="_blank" rel="noopener noreferrer">이력서 풀어보기</a>
               <button class="document-menu-toggle" type="button" aria-label="이력서 다운로드 메뉴" aria-expanded="false" aria-controls="document-resume-2"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
               <div class="document-download-menu" id="document-resume-2" aria-hidden="true" inert><a href="./assets/정서영_이력서.pdf" download="정서영_이력서.pdf" aria-label="이력서 PDF 담아가기">담아가기 <span aria-hidden="true">↓</span></a></div>
             </div><div class="document-menu" data-document-menu>
-              <a class="document-button" href="./assets/정서영_자기소개서.pdf" target="_blank" rel="noopener noreferrer">자기소개서 · 생각의 매듭 풀어보기</a>
+              <a class="document-button" href="./assets/정서영_자기소개서.pdf" target="_blank" rel="noopener noreferrer">자기소개서 풀어보기</a>
               <button class="document-menu-toggle" type="button" aria-label="자기소개서 다운로드 메뉴" aria-expanded="false" aria-controls="document-cover-letter-2"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
               <div class="document-download-menu" id="document-cover-letter-2" aria-hidden="true" inert><a href="./assets/정서영_자기소개서.pdf" download="정서영_자기소개서.pdf" aria-label="자기소개서 PDF 담아가기">담아가기 <span aria-hidden="true">↓</span></a></div>
             </div></div></div>
@@ -187,7 +187,7 @@
             <h3>AI 도구</h3>
             <div class="tools-grid">
               <article class="tool-card">
-                <h4><span class="tool-icon" aria-hidden="true"><img src="./assets/chatgpt-mark.png" alt="" width="36" height="36" loading="lazy"></span>ChatGPT</h4>
+                <h4><span class="tool-icon" aria-hidden="true"><span class="chatgpt-tool-mark"></span></span>ChatGPT</h4>
                 <p>자료 조사 · 내용 정리</p>
                 <details class="tool-level">
                   <summary aria-label="ChatGPT 활용 숙련도 5/5">
@@ -242,11 +242,22 @@
     </div>
 
     <div data-page="moments" class="moments-page process-page" hidden>
-      <section class="process-introduction container" aria-labelledby="moments-title">
-        <p class="process-eyebrow">매듭의 과정</p>
-        <h1 id="moments-title"><span>기획의 과정에,</span><span>AI와 함께합니다.</span></h1>
-        <img class="process-original-rope" src="./assets/optimized/identity-rope-20261209.webp" width="2172" height="724" alt="실물 주황색 매듭 밧줄" loading="lazy" decoding="async">
-        <p class="process-intro-caption">질문을 넓히고, 방향을 고르고, 직접 확인합니다.</p>
+      <header class="page-heading process-page-heading container">
+        <h1 class="section-title page-title" id="moments-title"><span class="page-title-text">매듭의 과정</span></h1>
+        <p class="page-lead">기획의 과정에, AI와 함께합니다.</p>
+      </header>
+      <section class="process-identity identity-hero container" aria-label="스크롤로 이어지는 세 가지 기획 과정">
+        <div class="identity-pin"><div class="identity-stage" role="group" aria-label="실마리 찾기부터 매듭 짓기까지">
+          <div class="thread-artwork">
+            <canvas class="hero-rope identity-rope-motion" width="2172" height="724" data-rope-canvas role="img" aria-label="스크롤하면 원본 밧줄의 곡선을 따라 매듭이 이어지는 모습" hidden></canvas>
+            <img class="hero-rope" data-rope-fallback src="./assets/optimized/identity-rope-20261209.webp" width="2172" height="724" alt="실물 주황색 매듭 밧줄" loading="lazy" decoding="async">
+          </div>
+          <div class="identity-steps">
+            <div class="identity-step"><h2>실마리를 찾고</h2></div>
+            <div class="identity-step"><h2>실을 엮어서</h2></div>
+            <div class="identity-step"><h2>매듭 짓습니다.</h2></div>
+          </div>
+        </div></div>
       </section>
       <section class="process-showcase container" data-process-showcase aria-label="스크롤로 이어지는 세 가지 기획 과정">
         <div class="process-workspace" data-process-workspace>
@@ -257,28 +268,27 @@
           </nav>
           <div class="process-stage-deck">
             <article class="process-stage" id="process-stage-1" data-process-stage aria-labelledby="process-tab-1">
-              <header class="process-stage-heading"><h2>질문을 넓힙니다.</h2><p>AI와 함께하는 기획</p></header>
+              <header class="process-stage-heading"><h2>질문을 넓힙니다.</h2></header>
               <div class="process-stage-body">
                 <div class="process-work-visual"><p class="process-visual-label">활용 방식 예시</p><p class="process-question">누가 겪는 문제일까?</p><p class="process-question">어느 순간에 막힐까?</p><div class="process-question-result"><span>살펴볼 문제</span><strong>사용자 · 상황 · 불편</strong></div></div>
-                <div class="process-brief"><p class="process-tool">ChatGPT</p><p class="process-brief-copy"><span>흩어진 자료를 정리하고</span><span>살펴볼 문제를 찾습니다.</span></p><details class="process-judgement"><summary>판단 기준 보기</summary><p>확인할 사용자와 상황은 직접 정합니다.</p></details></div>
+                <div class="process-brief"><p class="process-tool">ChatGPT</p><p class="process-brief-copy"><span>흩어진 자료를 정리하고</span><span>살펴볼 문제를 찾습니다.</span></p><div class="process-judgement"><h3>판단 기준</h3><p>확인할 사용자와 상황은 직접 정합니다.</p></div></div>
               </div>
             </article>
             <article class="process-stage" id="process-stage-2" data-process-stage aria-labelledby="process-tab-2">
-              <header class="process-stage-heading"><h2>방향을 고릅니다.</h2><p>AI와 함께하는 기획</p></header>
+              <header class="process-stage-heading"><h2>방향을 고릅니다.</h2></header>
               <div class="process-stage-body">
                 <div class="process-work-visual"><p class="process-visual-label">이용 흐름 배치 예시</p><div class="process-flow-frames"><div class="process-flow-frame"><strong>탐색</strong><span class="process-frame-image" aria-hidden="true"></span><span class="process-frame-line" aria-hidden="true"></span><span class="process-frame-line" aria-hidden="true"></span></div><div class="process-flow-frame"><strong>선택</strong><span class="process-frame-image" aria-hidden="true"></span><span class="process-frame-line" aria-hidden="true"></span><span class="process-frame-line" aria-hidden="true"></span></div><div class="process-flow-frame"><strong>확인</strong><span class="process-frame-image" aria-hidden="true"></span><span class="process-frame-line" aria-hidden="true"></span><span class="process-frame-line" aria-hidden="true"></span></div></div><p class="process-flow-caption">선택한 방향을 하나의 흐름으로</p></div>
-                <div class="process-brief"><p class="process-tool">Gemini · ChatGPT</p><p class="process-brief-copy"><span>여러 가능성을 비교하고</span><span>이용 흐름을 정리합니다.</span></p><details class="process-judgement"><summary>판단 기준 보기</summary><p>우선순위와 선택의 이유는 직접 정합니다.</p></details></div>
+                <div class="process-brief"><p class="process-tool">Gemini · ChatGPT</p><p class="process-brief-copy"><span>여러 가능성을 비교하고</span><span>이용 흐름을 정리합니다.</span></p><div class="process-judgement"><h3>판단 기준</h3><p>우선순위와 선택의 이유는 직접 정합니다.</p></div></div>
               </div>
             </article>
             <article class="process-stage" id="process-stage-3" data-process-stage aria-labelledby="process-tab-3">
-              <header class="process-stage-heading"><h2>직접 확인합니다.</h2><p>AI와 함께하는 기획</p></header>
+              <header class="process-stage-heading"><h2>직접 확인합니다.</h2></header>
               <div class="process-stage-body">
                 <figure class="process-work-visual process-live-visual"><img src="./assets/optimized/process/portfolio-live-preview.jpg" alt="직접 구현하고 검토한 포트폴리오 메인 화면" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <div class="process-brief"><p class="process-tool">Codex</p><p class="process-brief-copy"><span>화면으로 구현하고</span><span>사용하며 다듬습니다.</span></p><details class="process-judgement"><summary>판단 기준 보기</summary><p>읽기 쉬움과 동작의 자연스러움을 확인합니다.</p></details></div>
+                <div class="process-brief"><p class="process-tool">Codex</p><p class="process-brief-copy"><span>화면으로 구현하고</span><span>사용하며 다듬습니다.</span></p><div class="process-judgement"><h3>판단 기준</h3><p>읽기 쉬움과 동작의 자연스러움을 확인합니다.</p></div></div>
               </div>
             </article>
           </div>
-          <div class="process-workspace-footer"><p>탐색은 함께, 판단은 직접.</p><output data-process-counter aria-label="현재 기획 단계">01 / 03</output></div>
         </div>
       </section>
     </div>
@@ -311,7 +321,7 @@
     <noscript><p class="container noscript-note">프로젝트 목록과 상세 내용을 이용하려면 JavaScript를 활성화해 주세요. 연락: <a href="mailto:richardis6551@naver.com">richardis6551@naver.com</a></p></noscript>
   </main>
 
-  <footer class="site-footer"><div class="container footer-grid"><div class="footer-intro"><a class="brand" href="#/">실마리를 찾아, 근거로 매듭짓는 정서영입니다.</a><p class="footer-viewport-note">이 포트폴리오는 1920x1080에 최적화되어 있습니다.</p><div class="document-links footer-documents"><div class="document-menu" data-document-menu>
+  <footer class="site-footer"><div class="container footer-grid"><div class="footer-intro"><p class="brand">실마리를 찾아, 근거로 매듭짓는 정서영입니다.</p><p class="footer-viewport-note">이 포트폴리오는 1920x1080에 최적화되어 있습니다.</p><div class="document-links footer-documents"><div class="document-menu" data-document-menu>
               <a class="document-button" href="./assets/정서영_이력서.pdf" target="_blank" rel="noopener noreferrer">이력서 풀어보기</a>
               <button class="document-menu-toggle" type="button" aria-label="이력서 다운로드 메뉴" aria-expanded="false" aria-controls="footer-document-resume"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
               <div class="document-download-menu" id="footer-document-resume" aria-hidden="true" inert><a href="./assets/정서영_이력서.pdf" download="정서영_이력서.pdf" aria-label="이력서 PDF 담아가기">담아가기 <span aria-hidden="true">↓</span></a></div>
