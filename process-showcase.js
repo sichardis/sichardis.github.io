@@ -21,7 +21,7 @@ export function initProcessShowcase(page, {window:win=window, document:doc=docum
   const previousScrollRestoration=win.history?.scrollRestoration;
   const workspace=track.querySelector('[data-process-workspace]');
   const chats=panels.map(panel=>panel.querySelector('.process-chat-thread'));
-  chats.forEach(chat=>chat?.querySelectorAll('.process-chat-message').forEach((message,index)=>message.style.setProperty('--chat-delay',`${index*740}ms`)));
+  chats.forEach(chat=>chat?.querySelectorAll('.process-chat-message').forEach((message,index)=>message.style.setProperty('--chat-delay',`${index*1000}ms`)));
   let active=false, pinned=false, frame=0, current=-1, start=0, distance=1, pinTop=0;
   function resetChats(){
     panels.forEach(panel=>panel.classList.remove('is-stage-ready'));

@@ -4117,10 +4117,10 @@ body:has([data-page="about"]:not([hidden])) #contact-title .section-title-icon{c
  .process-chat-message.is-assistant{justify-self:end;margin-top:8px;}
 }
 .process-chat-thread.has-chat-motion .process-chat-message{opacity:0;}
-.process-chat-thread.is-chat-playing .process-chat-message{animation:process-chat-arrive 820ms var(--chat-delay,0ms) both;}
+.process-chat-thread.is-chat-playing .process-chat-message{animation:process-chat-arrive 1100ms var(--chat-delay,0ms) both;}
 @keyframes process-chat-arrive{
- 0%{opacity:0;transform:translateY(10px) scale(.94);animation-timing-function:cubic-bezier(.16,1,.3,1);}
- 78%{opacity:1;transform:translateY(-.5px) scale(1.004);animation-timing-function:ease-out;}
+ 0%{opacity:0;transform:translateY(12px) scale(.972);animation-timing-function:cubic-bezier(.22,.72,.18,1);}
+ 80%{opacity:1;transform:translateY(-.35px) scale(1.002);animation-timing-function:cubic-bezier(.22,1,.36,1);}
  100%{opacity:1;transform:translateY(0) scale(1);}
 }
 @media(prefers-reduced-motion:reduce){.process-chat-thread .process-chat-message{opacity:1;animation:none!important;}}
