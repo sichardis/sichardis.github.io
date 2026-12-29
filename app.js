@@ -2878,7 +2878,7 @@ function initProjectHero(track, projects, context, ids) {
   const pages = [...pagination.querySelectorAll('[data-hero-go]')];
   let current = 0, timer = 0, paused = false, visible = true, focused = false, initialized = false, transitionVersion = 0;
   let slideAnimations = [];
-  const delay = 6000;
+  const delay = 4000;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const previous = controls.querySelector('[data-hero-previous]');
   const next = controls.querySelector('[data-hero-next]');
@@ -3178,6 +3178,8 @@ function initHomeCatalogue(home, context) {
     const visible = projects.filter(project => active === 'all' || project.documentType === active);
     const entries = visible.map(project => homeProjectEntry(project, context));
     if (viewport) viewport.dataset.view=view;
+    const filterToolbar=home.querySelector('.home-project-toolbar>.work-toolbar');
+    if(filterToolbar)filterToolbar.hidden=view==='row';
     allGrid.innerHTML = view === 'row' ? projectRowMarkup(entries) : entries.join('');
     viewButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.homeView === view)));
     rowMotion?.refresh({row:view==='row',count:visible.length});
@@ -3198,6 +3200,7 @@ function initHomeCatalogue(home, context) {
   viewButtons.forEach(button=>button.addEventListener('click',()=>{
     if (button.dataset.homeView===view) return;
     view=button.dataset.homeView;
+    if(view==='row')active='all';
     render({animate:true});
   }));
 }
@@ -3670,12 +3673,13 @@ function initIdentityScroll(home,hero,pin,scene,renderer,{window:win=window,docu
   function measure(){
     if(!active||home.hidden)return;
     const header=doc.querySelector('.site-header')?.getBoundingClientRect().height||80;
-    const available=win.innerHeight-header-48;
-    const content=scene.getBoundingClientRect().height+48;
+    const available=win.innerHeight-header-(fromPageTop?0:48);
+    const headingHeight=fromPageTop?(home.querySelector('.process-page-heading')?.getBoundingClientRect().height||0):0;
+    const content=scene.getBoundingClientRect().height+48+headingHeight;
     pinned=!media.matches&&win.innerWidth>=900&&available>=content&&available>=400;
     const track=identityScrollTrack(win.innerHeight);
     distance=pinned?track.motion:0;
-    pinTop=header+16;
+    pinTop=header+(fromPageTop?0:16);
     hero.classList.toggle('has-scroll-knot',pinned);
     hero.style.setProperty('--identity-pin-height',`${available}px`);
     hero.style.setProperty('--identity-scroll-distance',`${pinned?track.total:0}px`);
@@ -3827,7 +3831,7 @@ function renderProjects({animate = false, focusFilter = false} = {}) {
   const viewport = $('#project-viewport');
   projectRowMotion ??= initProjectRow(viewport,workGrid,{home:$('[data-page="projects"]')});
   viewport.dataset.view = projectView;
-  $('[data-page="projects"] .home-project-toolbar>.work-toolbar').hidden = true;
+  $('[data-page="projects"] .home-project-toolbar>.work-toolbar').hidden = projectView === 'row';
   const entries = visible.map((project,index)=>homeProjectEntry(project,{caseStudies,summaries,escape,projectUrl},{catalogue:true,priority:index===0?'high':'auto',filterOrder:index}));
   workGrid.innerHTML = projectView === 'row' ? projectRowMarkup(entries) : entries.join('');
   document.querySelectorAll('[data-project-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.projectView===projectView)));
@@ -4072,7 +4076,7 @@ function activateProcessIdentity(active) {
     let knot;
     try {
       const renderer = createKnotStroke(artwork);
-      knot = initIdentityScroll(page,page.querySelector('.identity-hero'),page.querySelector('.identity-pin'),scene,renderer,{fromPageTop:true});
+      knot = initIdentityScroll(page,page.querySelector('[data-process-hero]'),page.querySelector('[data-process-hero-pin]'),scene,renderer,{fromPageTop:true});
     } catch {
       artwork.querySelector('[data-rope-canvas]').hidden=true;
       artwork.querySelector('[data-rope-fallback]').hidden=false;

@@ -54,7 +54,7 @@ export function initProjectHero(track, projects, context, ids) {
   const pages = [...pagination.querySelectorAll('[data-hero-go]')];
   let current = 0, timer = 0, paused = false, visible = true, focused = false, initialized = false, transitionVersion = 0;
   let slideAnimations = [];
-  const delay = 6000;
+  const delay = 4000;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const previous = controls.querySelector('[data-hero-previous]');
   const next = controls.querySelector('[data-hero-next]');

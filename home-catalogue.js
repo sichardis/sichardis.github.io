@@ -93,6 +93,8 @@ export function initHomeCatalogue(home, context) {
     const visible = projects.filter(project => active === 'all' || project.documentType === active);
     const entries = visible.map(project => homeProjectEntry(project, context));
     if (viewport) viewport.dataset.view=view;
+    const filterToolbar=home.querySelector('.home-project-toolbar>.work-toolbar');
+    if(filterToolbar)filterToolbar.hidden=view==='row';
     allGrid.innerHTML = view === 'row' ? projectRowMarkup(entries) : entries.join('');
     viewButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.homeView === view)));
     rowMotion?.refresh({row:view==='row',count:visible.length});
@@ -113,6 +115,7 @@ export function initHomeCatalogue(home, context) {
   viewButtons.forEach(button=>button.addEventListener('click',()=>{
     if (button.dataset.homeView===view) return;
     view=button.dataset.homeView;
+    if(view==='row')active='all';
     render({animate:true});
   }));
 }

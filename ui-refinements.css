@@ -20,3 +20,6 @@ body:has([data-page="home"]:not([hidden]))>.site-footer{margin-top:clamp(72px,6v
 #content [data-page="about"] .profile-rail .document-menu:not(:last-child) .document-download-menu{display:grid;min-height:calc(100% + 12px);}
 #content [data-page="about"] .profile-rail .document-menu:not(:last-child) .document-download-menu>a{align-self:stretch;}
 .site-footer .footer-documents .document-menu{transition:background-color 220ms ease,border-color 220ms ease,color 220ms ease;}
+
+#content [data-page="about"] .profile-layout{padding-top:64px;}
+#content :is([data-page="home"],[data-page="projects"]) .home-project-toolbar{min-height:52px;}
