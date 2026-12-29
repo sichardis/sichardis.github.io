@@ -29,6 +29,15 @@ test('scroll progress is bounded, reversible and completes the original knot',()
   assert.equal(identityScrollProgress({reduced:true}),1);
 });
 
+test('the process hero can move from the first scroll without waiting for its artwork to pin',()=>{
+  const first=identityScrollProgress({top:300,pinTop:96,pinned:true,distance:1000,pageScroll:0});
+  const moved=identityScrollProgress({top:268,pinTop:96,pinned:true,distance:1000,pageScroll:32});
+  assert.equal(first,0);
+  assert.equal(moved,.032);
+  assert.equal(identityScrollProgress({distance:1000,pageScroll:1200}),1);
+  assert.equal(identityScrollProgress({distance:1000,pageScroll:-10}),0);
+});
+
 test('desktop pins only a viewport-fitting identity, scrub follows scroll and reverses with no autoplay',async()=>{
   const s=setup();s.resolve();await Promise.resolve();s.settle();
   assert(s.hero.classList.contains('has-scroll-knot'));assert.equal(s.draws.at(-1),0);

@@ -12,14 +12,15 @@ export function identityScrollTrack(viewport){
   return {motion,hold,total:motion+hold};
 }
 
-export function identityScrollProgress({top,height,viewport,pinned=false,distance=0,pinTop=0,reduced=false}){
+export function identityScrollProgress({top,height,viewport,pinned=false,distance=0,pinTop=0,reduced=false,pageScroll}){
   if(reduced)return 1;
+  if(Number.isFinite(pageScroll))return clamp(pageScroll/Math.max(1,distance));
   const raw=pinned?clamp((pinTop-top)/Math.max(1,distance)):clamp((viewport*.88-top)/Math.max(140,height+viewport*.24));
   // Scroll changes the physical pose of the strand, including its free end.
   return raw;
 }
 
-export function initIdentityScroll(home,hero,pin,scene,renderer,{window:win=window,document:doc=document}={}){
+export function initIdentityScroll(home,hero,pin,scene,renderer,{window:win=window,document:doc=document,fromPageTop=false}={}){
   const media=win.matchMedia('(prefers-reduced-motion: reduce)');
   const steps=[...scene.querySelectorAll('.identity-step')],artwork=scene.querySelector('.thread-artwork');
   let active=!home.hidden,ready=false,failed=false,frame=0,lastStep=-1,pinned=false,distance=0,pinTop=0,current=0,target=0,previousTime=0;
@@ -42,7 +43,7 @@ export function initIdentityScroll(home,hero,pin,scene,renderer,{window:win=wind
   }
   function read(){
     const rect=(pinned?hero:artwork).getBoundingClientRect();
-    return identityScrollProgress({top:rect.top,height:rect.height,viewport:win.innerHeight,pinned,distance,pinTop,reduced:media.matches||failed});
+    return identityScrollProgress({top:rect.top,height:rect.height,viewport:win.innerHeight,pinned,distance:fromPageTop?identityScrollTrack(win.innerHeight).motion:distance,pinTop,reduced:media.matches||failed,pageScroll:fromPageTop?win.scrollY:undefined});
   }
   function draw(value){
     renderer.render(value);scene.dataset.scrollProgress=value.toFixed(4);

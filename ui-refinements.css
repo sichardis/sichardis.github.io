@@ -5,7 +5,7 @@
 body:has([data-page="home"]:not([hidden]))>.site-footer{margin-top:clamp(72px,6vw,112px);}
 
 .site-footer .footer-documents .document-menu:is(:hover,:focus-within,[data-open="true"]){background:#ff5a1f;border-color:#ff5a1f;color:#fff;}
-.site-footer .footer-documents .document-menu:is(:hover,:focus-within,[data-open="true"]) :is(.document-button,.document-menu-toggle){color:#fff;}
+.site-footer .footer-documents .document-menu :is(.document-button,.document-menu-toggle){color:inherit;transition:none;}
 .site-footer .footer-documents .document-download-menu>a:is(:hover,:focus-visible){background:#ff5a1f;color:#fff;}
 .site-footer .footer-intro>p.brand{display:block;margin:0;line-height:1.6;font-weight:400;letter-spacing:-.025em;}
 .document-links .document-download-menu>a>span{font-size:13px;line-height:1;}
@@ -15,3 +15,8 @@ body:has([data-page="home"]:not([hidden]))>.site-footer{margin-top:clamp(72px,6v
 #content [data-page="about"] .profile-rail .document-links .document-menu .document-button{justify-content:flex-start;text-align:left;padding-inline:16px 10px;}
 #content [data-page="about"] .profile-rail .document-download-menu>a{padding-left:16px;}
 #content [data-page="about"] .chatgpt-tool-mark{display:block;width:100%;height:100%;background:#ff5a1f;mask:url('./assets/chatgpt-mark.png') center/contain no-repeat;-webkit-mask:url('./assets/chatgpt-mark.png') center/contain no-repeat;}
+
+/* Extend the upper dropdown across the complete lower control, including its gap. */
+#content [data-page="about"] .profile-rail .document-menu:not(:last-child) .document-download-menu{display:grid;min-height:calc(100% + 12px);}
+#content [data-page="about"] .profile-rail .document-menu:not(:last-child) .document-download-menu>a{align-self:stretch;}
+.site-footer .footer-documents .document-menu{transition:background-color 220ms ease,border-color 220ms ease,color 220ms ease;}

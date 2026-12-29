@@ -342,7 +342,7 @@ function activateProcessIdentity(active) {
     let knot;
     try {
       const renderer = createKnotStroke(artwork);
-      knot = initIdentityScroll(page,page.querySelector('.identity-hero'),page.querySelector('.identity-pin'),scene,renderer);
+      knot = initIdentityScroll(page,page.querySelector('.identity-hero'),page.querySelector('.identity-pin'),scene,renderer,{fromPageTop:true});
     } catch {
       artwork.querySelector('[data-rope-canvas]').hidden=true;
       artwork.querySelector('[data-rope-fallback]').hidden=false;
