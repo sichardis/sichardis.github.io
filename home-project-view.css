@@ -1,15 +1,34 @@
 /* View controls share a row with the category bar, aligned to the right margin. */
 /* Fade the moving row into the page without overlays intercepting project links. */
 #content :is([data-page="home"],[data-page="projects"]) .home-project-viewport[data-view="row"]{
- --project-edge-fade:clamp(20px,4vw,72px);
- -webkit-mask-image:linear-gradient(to right,transparent,#000 var(--project-edge-fade),#000 calc(100% - var(--project-edge-fade)),transparent);
- mask-image:linear-gradient(to right,transparent,#000 var(--project-edge-fade),#000 calc(100% - var(--project-edge-fade)),transparent);
+ --project-edge-fade:clamp(28px,6vw,112px);
+ /* Ease opacity in and out, so neither end of the fade forms a visible seam. */
+ --project-edge-mask:linear-gradient(to right,
+  transparent 0,
+  rgb(0 0 0 / .043) calc(var(--project-edge-fade) * .125),
+  rgb(0 0 0 / .156) calc(var(--project-edge-fade) * .25),
+  rgb(0 0 0 / .316) calc(var(--project-edge-fade) * .375),
+  rgb(0 0 0 / .5) calc(var(--project-edge-fade) * .5),
+  rgb(0 0 0 / .684) calc(var(--project-edge-fade) * .625),
+  rgb(0 0 0 / .844) calc(var(--project-edge-fade) * .75),
+  rgb(0 0 0 / .957) calc(var(--project-edge-fade) * .875),
+  #000 var(--project-edge-fade),
+  #000 calc(100% - var(--project-edge-fade)),
+  rgb(0 0 0 / .957) calc(100% - var(--project-edge-fade) * .875),
+  rgb(0 0 0 / .844) calc(100% - var(--project-edge-fade) * .75),
+  rgb(0 0 0 / .684) calc(100% - var(--project-edge-fade) * .625),
+  rgb(0 0 0 / .5) calc(100% - var(--project-edge-fade) * .5),
+  rgb(0 0 0 / .316) calc(100% - var(--project-edge-fade) * .375),
+  rgb(0 0 0 / .156) calc(100% - var(--project-edge-fade) * .25),
+  rgb(0 0 0 / .043) calc(100% - var(--project-edge-fade) * .125),
+  transparent 100%);
+ -webkit-mask-image:var(--project-edge-mask);
+ mask-image:var(--project-edge-mask);
 }
 
 #content :is([data-page="home"],[data-page="projects"]) .home-project-toolbar{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:28px;}
 #content :is([data-page="home"],[data-page="projects"]) .home-project-toolbar>.work-toolbar{flex:1;min-width:0;margin:0;padding-bottom:0;}
-#content [data-page="projects"] .home-view-switch{margin-left:auto;}
-#content :is([data-page="home"],[data-page="projects"]) .home-view-switch{display:inline-flex;flex:none;border:1px solid #dedede;border-radius:8px;overflow:hidden;}
+#content :is([data-page="home"],[data-page="projects"]) .home-view-switch{display:inline-flex;flex:none;margin-left:auto;border:1px solid #dedede;border-radius:8px;overflow:hidden;}
 #content :is([data-page="home"],[data-page="projects"]) .home-view-switch button{display:inline-flex;align-items:center;justify-content:center;gap:0;width:40px;min-height:40px;padding:10px;background:#fff;color:#7b7d82;font-size:14px;line-height:1.5;transform:none;translate:none;scale:1;transition:background-color 220ms ease,color 220ms ease;}
 #content :is([data-page="home"],[data-page="projects"]) .home-view-switch button+button{border-left:1px solid #dedede;}
 #content :is([data-page="home"],[data-page="projects"]) .home-view-switch button[aria-pressed="true"]{background:#ff5a1f;color:#fff;}

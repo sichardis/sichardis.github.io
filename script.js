@@ -93,7 +93,7 @@ function renderProjects({animate = false, focusFilter = false} = {}) {
   const viewport = $('#project-viewport');
   projectRowMotion ??= initProjectRow(viewport,workGrid,{home:$('[data-page="projects"]')});
   viewport.dataset.view = projectView;
-  $('[data-page="projects"] .home-project-toolbar>.work-toolbar').hidden = projectView === 'row';
+  $('[data-page="projects"] .home-project-toolbar>.work-toolbar').hidden = true;
   const entries = visible.map((project,index)=>homeProjectEntry(project,{caseStudies,summaries,escape,projectUrl},{catalogue:true,priority:index===0?'high':'auto',filterOrder:index}));
   workGrid.innerHTML = projectView === 'row' ? projectRowMarkup(entries) : entries.join('');
   document.querySelectorAll('[data-project-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.projectView===projectView)));
