@@ -12,7 +12,7 @@
 #content .chak-editorial .chak-facts>div+div::before{height:40px;background:#dddddf;}
 #content .chak-editorial .chak-facts dt{margin-bottom:8px;font-size:13px;color:#74767b;}
 #content .chak-editorial .chak-facts dd{font-size:16px;font-weight:550;line-height:1.6;}
-#content .chak-editorial .detail-cover{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;object-position:center;border:0;border-radius:8px;background:var(--case-surface);}
+#content .chak-editorial .detail-cover{display:block;width:100%;height:auto;aspect-ratio:21/9;object-fit:cover;object-position:center;border:0;border-radius:8px;background:var(--case-surface);}
 
 /* A quiet reading rail, with a wider article and a deliberate section rhythm. */
 #content .chak-editorial .chak-editorial-body{grid-template-columns:160px minmax(0,1fr);gap:48px;margin-top:80px;}

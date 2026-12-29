@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {processScrollStep} from '../process-showcase.js';
+
+test('scroll stages follow document position in both directions and hold the final stage',()=>{
+  const step=scrollY=>processScrollStep({scrollY,start:900,distance:2400});
+  assert.deepEqual([0,900,1699,1700,2499,2500,3300,9000].map(step),[0,0,0,1,1,2,2,2]);
+  assert.deepEqual([3300,2500,2400,1700,1600,900].map(step),[2,2,1,1,0,0]);
+});
+
+test('a resized scroll distance preserves all three reachable stages',()=>{
+  for(const distance of [1620,2106,2484]){
+    const steps=[.1,.45,.8].map(progress=>processScrollStep({scrollY:1000+distance*progress,start:1000,distance}));
+    assert.deepEqual(steps,[0,1,2]);
+  }
+  assert.equal(processScrollStep({scrollY:0,start:0,distance:0}),0);
+  assert.equal(processScrollStep({scrollY:100,start:0,distance:0}),2);
+});

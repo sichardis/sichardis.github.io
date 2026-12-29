@@ -19,8 +19,7 @@ import { initReadingProgress } from './reading-progress.js';
 import { initDetailInteractions } from './detail-interactions.js';
 import { initProjectFilters } from './project-filters.js';
 import { initProjectRow, projectRowMarkup } from './home-project-view.js';
-import { createKnotStroke } from './knot-stroke.js';
-import { initIdentityScroll } from './identity-scroll.js';
+import { initProcessShowcase } from './process-showcase.js';
 
 initSmoothScrolling({getSectionStops:detailSectionStops});
 
@@ -331,21 +330,12 @@ document.querySelectorAll('[data-project-view]').forEach(button=>button.addEvent
   pageReveals.pauseProjects();
   renderProjects({animate:true});
 }));
-// Build the photographic rope only when the process page is opened.
+// Initialize the scroll workspace only when its route is opened.
 function activateProcessIdentity(active) {
   if (!active) { processIdentityMotion?.setActive(false); return; }
   if (!processIdentityMotion) {
     const page = $('[data-page="moments"]');
-    const scene = page.querySelector('.identity-stage');
-    const artwork = scene.querySelector('.thread-artwork');
-    try {
-      const rope = createKnotStroke(artwork);
-      processIdentityMotion = initIdentityScroll(page,page.querySelector('.identity-hero'),page.querySelector('.identity-pin'),scene,rope);
-    } catch {
-      scene.dataset.motionState='fallback';
-      artwork.querySelector('[data-rope-canvas]').hidden=true;
-      artwork.querySelector('[data-rope-fallback]').hidden=false;
-    }
+    processIdentityMotion = initProcessShowcase(page);
   }
   processIdentityMotion?.setActive(true);
 }
