@@ -73,6 +73,3 @@ body:has([data-page="about"]:not([hidden])) #contact-title .section-title-icon{c
 @media(min-width:1101px) and (max-height:700px){
  #content [data-page="about"] .profile-rail{max-height:calc(100svh - var(--header-height) - 48px);overflow-y:auto;padding-bottom:48px;}
 }
-
-/* Lift portrait midtones while keeping black and white endpoints, without re-encoding. */
-#content :is(.home-profile-photo,[data-page="about"] .about-portraits img){filter:url("#profile-light-tone");}
