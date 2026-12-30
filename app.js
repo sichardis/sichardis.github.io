@@ -2507,18 +2507,12 @@ function initSmoothScrolling({window: win = window, document: doc = document, ge
     target = clamp(target, 0, Math.min(pageMaximum,getScrollRange()?.max??pageMaximum));
     const elapsed = clamp(time - previousTime, 1, 32);
     previousTime = time;
-    const distance = target - win.scrollY;
-    const current = win.scrollY;
-    // Browsers may quantize scroll offsets at zoomed/device pixel boundaries.
-    const settled = Math.abs(distance) < 2;
-    lastWritten = settled ? target : win.scrollY + distance * (1 - Math.exp(-elapsed / (wheelKind === 'precision' ? 80 : 150)));
+    // Keep fractional progress between frames instead of jumping to the target
+    // whenever a high-refresh display rounds a small movement to the same pixel.
+    const distance = target - lastWritten;
+    const settled = Math.abs(distance) < 1;
+    lastWritten = settled ? target : lastWritten + distance * (1 - Math.exp(-elapsed / (wheelKind === 'precision' ? 80 : 150)));
     win.scrollTo({top: lastWritten, behavior: 'instant'});
-    if (!settled && win.scrollY === current) {
-      lastWritten = target;
-      win.scrollTo({top:target,behavior:'instant'});
-      frame = 0;
-      return;
-    }
     frame = settled ? 0 : win.requestAnimationFrame(tick);
   }
 
@@ -2578,6 +2572,7 @@ function initSmoothScrolling({window: win = window, document: doc = document, ge
     event.preventDefault();
     target = next;
     if (!frame) {
+      lastWritten = current;
       previousTime = win.performance.now();
       frame = win.requestAnimationFrame(tick);
     }
@@ -3813,7 +3808,7 @@ let activeFilter = 'all';
 let projectFilterBar;
 let projectView = 'list', projectRowMotion, projectViewAnimation;
 let processIdentityMotion;
-initSmoothScrolling({getSectionStops:detailSectionStops,getScrollRange:()=>processIdentityMotion?.getScrollRange?.()});
+initSmoothScrolling({getScrollRange:()=>processIdentityMotion?.getScrollRange?.()});
 
 const summaries = {
   chak: '일상 속 선행을 발견하는 선행 캠페인 서비스',
@@ -3955,10 +3950,6 @@ function detailSectionOffset(section) {
   const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
   const margin = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
   return Math.max(header + mobileIndex + 12, padding + margin);
-}
-function detailSectionStops() {
-  if (!document.getElementById('content')?.classList.contains('case-study-page')) return [];
-  return detailSectionTargets().map(section => Math.max(0, window.scrollY + section.getBoundingClientRect().top - detailSectionOffset(section)));
 }
 function setDetailSection(id) {
   // Do not rewrite the same navigation attributes on every scroll frame.

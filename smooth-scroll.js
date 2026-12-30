@@ -36,18 +36,12 @@ export function initSmoothScrolling({window: win = window, document: doc = docum
     target = clamp(target, 0, Math.min(pageMaximum,getScrollRange()?.max??pageMaximum));
     const elapsed = clamp(time - previousTime, 1, 32);
     previousTime = time;
-    const distance = target - win.scrollY;
-    const current = win.scrollY;
-    // Browsers may quantize scroll offsets at zoomed/device pixel boundaries.
-    const settled = Math.abs(distance) < 2;
-    lastWritten = settled ? target : win.scrollY + distance * (1 - Math.exp(-elapsed / (wheelKind === 'precision' ? 80 : 150)));
+    // Keep fractional progress between frames instead of jumping to the target
+    // whenever a high-refresh display rounds a small movement to the same pixel.
+    const distance = target - lastWritten;
+    const settled = Math.abs(distance) < 1;
+    lastWritten = settled ? target : lastWritten + distance * (1 - Math.exp(-elapsed / (wheelKind === 'precision' ? 80 : 150)));
     win.scrollTo({top: lastWritten, behavior: 'instant'});
-    if (!settled && win.scrollY === current) {
-      lastWritten = target;
-      win.scrollTo({top:target,behavior:'instant'});
-      frame = 0;
-      return;
-    }
     frame = settled ? 0 : win.requestAnimationFrame(tick);
   }
 
@@ -107,6 +101,7 @@ export function initSmoothScrolling({window: win = window, document: doc = docum
     event.preventDefault();
     target = next;
     if (!frame) {
+      lastWritten = current;
       previousTime = win.performance.now();
       frame = win.requestAnimationFrame(tick);
     }

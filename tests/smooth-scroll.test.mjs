@@ -27,9 +27,9 @@ function surface({platform = 'Win32', stops = [], quantize = value => value,getS
       prevented: false, preventDefault() { this.prevented = true; }, ...overrides};
     win.emit('wheel', event); return event;
   };
-  const advance = (count = 1) => {
+  const advance = (count = 1, elapsed = 16) => {
     for (let i = 0; i < count; i++) {
-      time += 16;
+      time += elapsed;
       const next = [...frames.values()]; frames.clear(); next.forEach(fn => fn(time));
     }
   };
@@ -216,4 +216,27 @@ test('the easing frame loop reuses page bounds instead of measuring layout every
   assert.equal(initialReads,1);
   assert.equal(reads,initialReads);
   assert.equal(s.frames.size,0);
+});
+
+test('small trackpad movements accumulate smoothly when high-refresh frames round to whole pixels', () => {
+  const s=surface({quantize:Math.round});
+  s.wheel({deltaY:8.5});
+  s.advance(1,1);
+  assert.equal(s.win.scrollY,400,'A rounded first frame must not jump to the full destination');
+  let previous=s.win.scrollY;
+  for(let i=0;i<240;i++){
+    s.advance(1,4);
+    assert(s.win.scrollY>=previous&&s.win.scrollY-previous<=1);
+    previous=s.win.scrollY;
+  }
+  assert.equal(s.win.scrollY,409);
+  assert.equal(s.frames.size,0);
+});
+
+test('scrolling resumes from the current reading position after an idle index jump', () => {
+  const s=surface();s.wheel();s.advance(80);
+  s.win.scrollY=1500;s.win.emit('scroll');
+  s.wheel();s.advance();
+  assert(s.win.scrollY>1500&&s.win.scrollY<1576);
+  s.advance(80);assert.equal(s.win.scrollY,1576);
 });
