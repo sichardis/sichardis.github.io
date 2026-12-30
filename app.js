@@ -2820,8 +2820,75 @@ function initProfileRecords(doc = document, win = window) {
 return {profileRecords, createProfileRecordController, initProfileRecords};
 })();
 
+// project-hero-swipe.js
+__modules["project-hero-swipe.js"] = (() => {
+function heroSwipeStep(dx,dy,threshold=44){
+  if(Math.abs(dx)<threshold||Math.abs(dx)<=Math.abs(dy)*1.25)return 0;
+  return dx>0?1:-1;
+}
+
+function initHeroSwipe(track,{advance,setDragging=()=>{},now=()=>performance.now()}){
+  let gesture=null,suppressClickUntil=0,wheelDistance=0,lastWheel=0,wheelLocked=false;
+  function finish(event,cancelled=false){
+    if(!gesture||event.pointerId!==gesture.id)return;
+    const drag=gesture.dragging;
+    const step=cancelled?0:heroSwipeStep(event.clientX-gesture.x,event.clientY-gesture.y);
+    gesture=null;
+    track.classList.remove('is-hero-dragging');
+    if(track.hasPointerCapture?.(event.pointerId))track.releasePointerCapture(event.pointerId);
+    setDragging(false);
+    if(drag||step)suppressClickUntil=now()+450;
+    if(step)advance(step);
+  }
+  track.addEventListener('pointerdown',event=>{
+    if(event.button!==0||event.isPrimary===false)return;
+    suppressClickUntil=0;
+    if(!event.target.closest('.project-hero-image'))return;
+    gesture={id:event.pointerId,x:event.clientX,y:event.clientY,dragging:false};
+    setDragging(true);
+  });
+  track.addEventListener('pointermove',event=>{
+    if(!gesture||event.pointerId!==gesture.id)return;
+    const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;
+    if(!gesture.dragging&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.25){
+      gesture.dragging=true;
+      track.classList.add('is-hero-dragging');
+      track.setPointerCapture?.(event.pointerId);
+    }
+    if(gesture.dragging&&event.cancelable)event.preventDefault();
+  });
+  track.addEventListener('pointerup',event=>finish(event));
+  track.addEventListener('pointercancel',event=>finish(event,true));
+  track.addEventListener('lostpointercapture',event=>finish(event,true));
+  track.addEventListener('click',event=>{
+    if(now()>=suppressClickUntil)return;
+    suppressClickUntil=0;
+    event.preventDefault();event.stopImmediatePropagation();
+  },true);
+  track.addEventListener('dragstart',event=>{
+    if(event.target.closest('.project-hero-image'))event.preventDefault();
+  });
+  track.addEventListener('wheel',event=>{
+    if(event.ctrlKey||event.metaKey||Math.abs(event.deltaX)<=Math.abs(event.deltaY)*1.25)return;
+    if(event.cancelable)event.preventDefault();
+    const time=now();
+    const delta=event.deltaX*(event.deltaMode===1?16:event.deltaMode===2?track.clientWidth:1);
+    if(time-lastWheel>220||Math.sign(delta)!==Math.sign(wheelDistance)){wheelDistance=0;wheelLocked=false;}
+    lastWheel=time;
+    if(wheelLocked)return;
+    wheelDistance+=delta;
+    if(Math.abs(wheelDistance)<60)return;
+    advance(wheelDistance>0?1:-1);
+    wheelLocked=true;
+  },{passive:false});
+}
+
+return {heroSwipeStep, initHeroSwipe};
+})();
+
 // project-hero.js
 __modules["project-hero.js"] = (() => {
+const { initHeroSwipe } = __modules["project-hero-swipe.js"];
 // Only the header tint follows the hero. Backdrop blur remains active on every page.
 function initHeroHeader(hero, home, header) {
   let observer;
@@ -2876,7 +2943,7 @@ function initProjectHero(track, projects, context, ids) {
   pagination.style.setProperty('--hero-count', items.length);
   pagination.innerHTML = `<span class="project-hero-indicator" aria-hidden="true"></span>` + items.map((project, index) => `<button type="button" data-hero-go="${index}" aria-label="${escape(project.title)} 대표 프로젝트 보기" aria-current="${index === 0}"></button>`).join('');
   const pages = [...pagination.querySelectorAll('[data-hero-go]')];
-  let current = 0, timer = 0, paused = false, visible = true, focused = false, initialized = false, transitionVersion = 0;
+  let current = 0, timer = 0, paused = false, visible = true, focused = false, dragging = false, initialized = false, transitionVersion = 0;
   let slideAnimations = [];
   const delay = 4000;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -2886,7 +2953,7 @@ function initProjectHero(track, projects, context, ids) {
   const status = controls.querySelector('[data-hero-status]');
   const schedule = () => {
     clearTimeout(timer);
-    if (!paused && !focused && visible && !home.hidden && !document.hidden && !motion.matches) timer = setTimeout(() => show(current + 1), delay);
+    if (!paused && !focused && !dragging && visible && !home.hidden && !document.hidden && !motion.matches) timer = setTimeout(() => show(current + 1), delay);
   };
   const show = index => {
     const nextIndex = (index + items.length) % items.length;
@@ -2952,11 +3019,7 @@ function initProjectHero(track, projects, context, ids) {
   });
   track.addEventListener('focusin', () => {focused = true; schedule();});
   track.addEventListener('focusout', event => {if (!track.contains(event.relatedTarget)) {focused = false; schedule();}});
-  hero.addEventListener('pointerdown', event => {
-    if (event.pointerType !== 'touch') return;
-    const start = event.clientX, startY = event.clientY;
-    hero.addEventListener('pointerup', end => {if (Math.abs(end.clientX - start) > Math.max(60, Math.abs(end.clientY - startY))) show(current + (end.clientX < start ? 1 : -1));}, {once:true});
-  });
+  initHeroSwipe(track,{advance:step=>show(current+step),setDragging:value=>{dragging=value;schedule();}});
   if (window.IntersectionObserver) new IntersectionObserver(entries => {visible = entries[0].isIntersecting; schedule();}, {threshold:.15}).observe(hero);
   document.addEventListener('visibilitychange', schedule);
   motion.addEventListener('change', () => {
@@ -3328,6 +3391,12 @@ function processRevealReady({top,bottom,viewportHeight,pinTop=0,workspaceTop=0,p
   return height>0&&visible>=Math.min(180,height*.35);
 }
 
+function processCompletionState(completed,{type,index}) {
+  if(type==='reset'||(type==='enter'&&index===0))return new Set();
+  if(type==='complete')return new Set([...completed,index]);
+  return completed;
+}
+
 function initProcessShowcase(page, {window:win=window, document:doc=document}={}) {
   const track=page.querySelector('[data-process-showcase]');
   const buttons=[...track.querySelectorAll('[data-process-step]')];
@@ -3337,6 +3406,23 @@ function initProcessShowcase(page, {window:win=window, document:doc=document}={}
   const previousScrollRestoration=win.history?.scrollRestoration;
   const workspace=track.querySelector('[data-process-workspace]');
   const chats=panels.map(panel=>panel.querySelector('.process-chat-thread'));
+  const completionNotes=buttons.map(button=>button.querySelector('[data-process-completion]'));
+  let completed=new Set();
+  function updateCompletion(action){
+    completed=processCompletionState(completed,action);
+    buttons.forEach((button,index)=>{
+      button.classList.toggle('is-chat-complete',completed.has(index));
+      completionNotes[index]?.setAttribute('aria-hidden',String(!completed.has(index)));
+    });
+  }
+  chats.forEach((chat,index)=>{
+    const messages=[...chat.querySelectorAll('.process-chat-message')];
+    chat.addEventListener('animationend',event=>{
+      if(event.animationName!=='process-chat-arrive'||event.target!==messages.at(-1))return;
+      if(!active||page.hidden||!chat.classList.contains('is-chat-playing')||(pinned&&index!==current))return;
+      updateCompletion({type:'complete',index});
+    });
+  });
   chats.forEach(chat=>chat?.querySelectorAll('.process-chat-message').forEach((message,index)=>message.style.setProperty('--chat-delay',`${index*1000}ms`)));
   let active=false, pinned=false, frame=0, current=-1, start=0, distance=1, pinTop=0;
   function resetChats(){
@@ -3354,10 +3440,13 @@ function initProcessShowcase(page, {window:win=window, document:doc=document}={}
       if(!processRevealReady({top:rect.top,bottom:rect.bottom,viewportHeight:win.innerHeight,pinTop,workspaceTop,pinned}))return;
       panel.classList.add('is-stage-ready');
       chat.classList.add('is-chat-playing');
+      if(media.matches)updateCompletion({type:'complete',index});
     });
   }
   function show(index,force=false) {
     if(index===current&&!force)return;
+    if(index===0&&current>0)resetChats();
+    if(index!==current)updateCompletion({type:'enter',index});
     if(pinned&&current!==index&&current>=0){
       panels[current].classList.remove('is-stage-ready');
       chats[current]?.classList.remove('is-chat-playing');
@@ -3427,18 +3516,18 @@ function initProcessShowcase(page, {window:win=window, document:doc=document}={}
   });
   win.addEventListener('scroll',queue,{passive:true});
   win.addEventListener('resize',measure,{passive:true});
-  media.addEventListener('change',()=>{resetChats();measure();});
+  media.addEventListener('change',()=>{updateCompletion({type:'reset'});resetChats();measure();});
   doc.addEventListener('visibilitychange',()=>{cancel();if(!doc.hidden&&active)measure();});
   doc.fonts?.ready.then(()=>{if(active)measure();});
   return {setActive(value){
     if(active===value)return;
     active=value;
     if(previousScrollRestoration!==undefined)win.history.scrollRestoration=value?'manual':previousScrollRestoration;
-    cancel();current=-1;resetChats();if(value)measure();
+    cancel();current=-1;updateCompletion({type:'reset'});resetChats();if(value)measure();
   },refresh:measure};
 }
 
-return {processScrollStep, processRevealReady, initProcessShowcase};
+return {processScrollStep, processRevealReady, processCompletionState, initProcessShowcase};
 })();
 
 // script.js

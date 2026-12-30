@@ -1,3 +1,5 @@
+import { initHeroSwipe } from './project-hero-swipe.js';
+
 // Only the header tint follows the hero. Backdrop blur remains active on every page.
 export function initHeroHeader(hero, home, header) {
   let observer;
@@ -52,7 +54,7 @@ export function initProjectHero(track, projects, context, ids) {
   pagination.style.setProperty('--hero-count', items.length);
   pagination.innerHTML = `<span class="project-hero-indicator" aria-hidden="true"></span>` + items.map((project, index) => `<button type="button" data-hero-go="${index}" aria-label="${escape(project.title)} 대표 프로젝트 보기" aria-current="${index === 0}"></button>`).join('');
   const pages = [...pagination.querySelectorAll('[data-hero-go]')];
-  let current = 0, timer = 0, paused = false, visible = true, focused = false, initialized = false, transitionVersion = 0;
+  let current = 0, timer = 0, paused = false, visible = true, focused = false, dragging = false, initialized = false, transitionVersion = 0;
   let slideAnimations = [];
   const delay = 4000;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -62,7 +64,7 @@ export function initProjectHero(track, projects, context, ids) {
   const status = controls.querySelector('[data-hero-status]');
   const schedule = () => {
     clearTimeout(timer);
-    if (!paused && !focused && visible && !home.hidden && !document.hidden && !motion.matches) timer = setTimeout(() => show(current + 1), delay);
+    if (!paused && !focused && !dragging && visible && !home.hidden && !document.hidden && !motion.matches) timer = setTimeout(() => show(current + 1), delay);
   };
   const show = index => {
     const nextIndex = (index + items.length) % items.length;
@@ -128,11 +130,7 @@ export function initProjectHero(track, projects, context, ids) {
   });
   track.addEventListener('focusin', () => {focused = true; schedule();});
   track.addEventListener('focusout', event => {if (!track.contains(event.relatedTarget)) {focused = false; schedule();}});
-  hero.addEventListener('pointerdown', event => {
-    if (event.pointerType !== 'touch') return;
-    const start = event.clientX, startY = event.clientY;
-    hero.addEventListener('pointerup', end => {if (Math.abs(end.clientX - start) > Math.max(60, Math.abs(end.clientY - startY))) show(current + (end.clientX < start ? 1 : -1));}, {once:true});
-  });
+  initHeroSwipe(track,{advance:step=>show(current+step),setDragging:value=>{dragging=value;schedule();}});
   if (window.IntersectionObserver) new IntersectionObserver(entries => {visible = entries[0].isIntersecting; schedule();}, {threshold:.15}).observe(hero);
   document.addEventListener('visibilitychange', schedule);
   motion.addEventListener('change', () => {

@@ -1,11 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {processScrollStep,processRevealReady} from '../process-showcase.js';
+import {processScrollStep,processRevealReady,processCompletionState} from '../process-showcase.js';
 
 test('scroll stages follow document position in both directions and hold the final stage',()=>{
   const step=scrollY=>processScrollStep({scrollY,start:900,distance:2400});
   assert.deepEqual([0,900,1699,1700,2499,2500,3300,9000].map(step),[0,0,0,1,1,2,2,2]);
   assert.deepEqual([3300,2500,2400,1700,1600,900].map(step),[2,2,1,1,0,0]);
+});
+
+test('completed stage captions persist through later stages until returning to stage one',()=>{
+  let completed=new Set();
+  const apply=action=>completed=processCompletionState(completed,action);
+  apply({type:'enter',index:0});
+  assert.deepEqual([...completed],[]);
+  apply({type:'complete',index:0});
+  apply({type:'enter',index:1});
+  assert.deepEqual([...completed],[0]);
+  apply({type:'complete',index:1});
+  apply({type:'enter',index:2});
+  apply({type:'complete',index:2});
+  apply({type:'enter',index:1});
+  assert.deepEqual([...completed],[0,1,2]);
+  apply({type:'enter',index:0});
+  assert.deepEqual([...completed],[]);
+  apply({type:'complete',index:0});
+  apply({type:'reset'});
+  assert.deepEqual([...completed],[]);
 });
 
 test('a pinned conversation waits until its workspace reaches the reading position',()=>{

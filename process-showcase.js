@@ -12,6 +12,12 @@ export function processRevealReady({top,bottom,viewportHeight,pinTop=0,workspace
   return height>0&&visible>=Math.min(180,height*.35);
 }
 
+export function processCompletionState(completed,{type,index}) {
+  if(type==='reset'||(type==='enter'&&index===0))return new Set();
+  if(type==='complete')return new Set([...completed,index]);
+  return completed;
+}
+
 export function initProcessShowcase(page, {window:win=window, document:doc=document}={}) {
   const track=page.querySelector('[data-process-showcase]');
   const buttons=[...track.querySelectorAll('[data-process-step]')];
@@ -21,6 +27,23 @@ export function initProcessShowcase(page, {window:win=window, document:doc=docum
   const previousScrollRestoration=win.history?.scrollRestoration;
   const workspace=track.querySelector('[data-process-workspace]');
   const chats=panels.map(panel=>panel.querySelector('.process-chat-thread'));
+  const completionNotes=buttons.map(button=>button.querySelector('[data-process-completion]'));
+  let completed=new Set();
+  function updateCompletion(action){
+    completed=processCompletionState(completed,action);
+    buttons.forEach((button,index)=>{
+      button.classList.toggle('is-chat-complete',completed.has(index));
+      completionNotes[index]?.setAttribute('aria-hidden',String(!completed.has(index)));
+    });
+  }
+  chats.forEach((chat,index)=>{
+    const messages=[...chat.querySelectorAll('.process-chat-message')];
+    chat.addEventListener('animationend',event=>{
+      if(event.animationName!=='process-chat-arrive'||event.target!==messages.at(-1))return;
+      if(!active||page.hidden||!chat.classList.contains('is-chat-playing')||(pinned&&index!==current))return;
+      updateCompletion({type:'complete',index});
+    });
+  });
   chats.forEach(chat=>chat?.querySelectorAll('.process-chat-message').forEach((message,index)=>message.style.setProperty('--chat-delay',`${index*1000}ms`)));
   let active=false, pinned=false, frame=0, current=-1, start=0, distance=1, pinTop=0;
   function resetChats(){
@@ -38,10 +61,13 @@ export function initProcessShowcase(page, {window:win=window, document:doc=docum
       if(!processRevealReady({top:rect.top,bottom:rect.bottom,viewportHeight:win.innerHeight,pinTop,workspaceTop,pinned}))return;
       panel.classList.add('is-stage-ready');
       chat.classList.add('is-chat-playing');
+      if(media.matches)updateCompletion({type:'complete',index});
     });
   }
   function show(index,force=false) {
     if(index===current&&!force)return;
+    if(index===0&&current>0)resetChats();
+    if(index!==current)updateCompletion({type:'enter',index});
     if(pinned&&current!==index&&current>=0){
       panels[current].classList.remove('is-stage-ready');
       chats[current]?.classList.remove('is-chat-playing');
@@ -111,13 +137,13 @@ export function initProcessShowcase(page, {window:win=window, document:doc=docum
   });
   win.addEventListener('scroll',queue,{passive:true});
   win.addEventListener('resize',measure,{passive:true});
-  media.addEventListener('change',()=>{resetChats();measure();});
+  media.addEventListener('change',()=>{updateCompletion({type:'reset'});resetChats();measure();});
   doc.addEventListener('visibilitychange',()=>{cancel();if(!doc.hidden&&active)measure();});
   doc.fonts?.ready.then(()=>{if(active)measure();});
   return {setActive(value){
     if(active===value)return;
     active=value;
     if(previousScrollRestoration!==undefined)win.history.scrollRestoration=value?'manual':previousScrollRestoration;
-    cancel();current=-1;resetChats();if(value)measure();
+    cancel();current=-1;updateCompletion({type:'reset'});resetChats();if(value)measure();
   },refresh:measure};
 }

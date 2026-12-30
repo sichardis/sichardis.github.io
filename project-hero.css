@@ -10,6 +10,9 @@ body.is-over-project-hero > .site-header{background:transparent;}
 .project-hero-intro{max-width:1200px;}
 .home-catalogue .project-hero-heading{margin-bottom:16px;}
 .project-hero-track{display:grid;overflow:visible;}
+.project-hero-image{touch-action:pan-y;cursor:grab;}
+.project-hero-image img{-webkit-user-drag:none;user-select:none;}
+.is-hero-dragging .project-hero-image{cursor:grabbing;}
 .project-hero-track::-webkit-scrollbar{display:none;}
 .project-hero-slide{grid-area:1/1;min-width:0;display:grid;grid-template-columns:38% minmax(0,1fr);gap:clamp(28px,2.5vw,48px);align-items:stretch;opacity:0;visibility:hidden;pointer-events:none;}
 .project-hero-slide.is-active{z-index:1;opacity:1;visibility:visible;pointer-events:auto;}
