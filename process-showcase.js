@@ -141,7 +141,7 @@ export function initProcessShowcase(page, {window:win=window, document:doc=docum
     if(!active||page.hidden)return;
     rangesReady=false;
     const header=doc.querySelector('.site-header')?.getBoundingClientRect().height||80;
-    pinTop=header+20;
+    pinTop=header;
     const available=win.innerHeight-pinTop-24;
     pinned=win.innerWidth>=900&&available>=660&&!media.matches;
     distance=Math.round(available*2.7);

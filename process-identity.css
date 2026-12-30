@@ -102,7 +102,7 @@
  .process-workspace{padding-bottom:0;}
 }
 @media(min-width:900px) and (max-height:900px){
- .process-workspace>.process-page-heading{padding-top:28px;padding-bottom:20px;}
+ .process-workspace>.process-page-heading{padding-bottom:20px;}
  .process-step-nav{margin-bottom:24px;}
  .process-step-nav button{font-size:18px;padding:8px 0 14px;}
  .process-stage-heading{margin-bottom:22px;}
