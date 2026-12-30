@@ -163,12 +163,12 @@ function projectVideoPlayerMarkup(project, escape) {
   if (!video?.src) return '';
   const icon = (name, paths) => `<svg data-video-icon="${name}" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
   return `<div class="project-video-player" data-project-video>
-    <video class="project-video-media" data-video-src="${escape(video.src)}" poster="${escape(video.poster || project.cover || '')}" width="1280" height="720" muted playsinline preload="none" aria-label="${escape(video.title)}"></video>
+    <video class="project-video-media" data-video-src="${escape(video.src)}" poster="${escape(video.poster || project.cover || '')}" width="1280" height="720" loop muted playsinline preload="none" aria-label="${escape(video.title)}"></video>
     <div class="project-video-controls" role="group" aria-label="${escape(video.title)} 재생 설정">
       <button class="project-video-toggle" type="button" data-video-toggle aria-label="소개 영상 재생">${icon('play','<path d="m9 5 11 7-11 7Z"/>')}${icon('pause','<path d="M8 5v14M16 5v14"/>')}</button>
       <input class="project-video-seek" data-video-seek type="range" min="0" max="1000" value="0" step="1" aria-label="영상 재생 위치" aria-valuetext="0:00 / 0:00" disabled>
-      <output class="project-video-time" data-video-time>0:00 / 0:00</output>
-      <button class="project-video-sound" type="button" data-video-sound aria-pressed="false" aria-label="${video.hasAudio === false ? '원본 영상에 소리가 없습니다' : '영상 소리 켜기'}"${video.hasAudio === false ? ' disabled' : ''}>${icon('sound','<path d="m11 5-6 4H2v6h3l6 4Z"/><path data-video-sound-on d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path data-video-sound-off d="m16 9 5 6m0-6-5 6"/>')}<span data-video-sound-label>${video.hasAudio === false ? '소리 없음' : '소리 켜기'}</span></button>
+      <output class="project-video-time" data-video-time aria-live="off">0:00 / 0:00</output>
+      <button class="project-video-sound" type="button" data-video-sound aria-pressed="false" aria-label="${video.hasAudio === false ? '원본 영상에 소리가 없습니다' : '영상 소리 켜기'}"${video.hasAudio === false ? ' disabled' : ''}>${icon('sound','<path d="m11 5-6 4H2v6h3l6 4Z"/><path data-video-sound-on d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path data-video-sound-off d="m16 9 5 6m0-6-5 6"/>')}</button>
     </div>
     <p class="project-video-error" data-video-error role="status" hidden>영상을 불러오지 못했습니다. <a href="${escape(video.src)}" target="_blank" rel="noopener noreferrer">영상 직접 열기</a></p>
   </div>`;
@@ -190,7 +190,6 @@ function initProjectVideos(root, {window:win=window, document:doc=document}={}) 
       const video = panel.querySelector('video');
       const toggle = panel.querySelector('[data-video-toggle]');
       const sound = panel.querySelector('[data-video-sound]');
-      const soundLabel = panel.querySelector('[data-video-sound-label]');
       const seek = panel.querySelector('[data-video-seek]');
       const time = panel.querySelector('[data-video-time]');
       const error = panel.querySelector('[data-video-error]');
@@ -202,6 +201,7 @@ function initProjectVideos(root, {window:win=window, document:doc=document}={}) 
       };
       video.muted = true;
       video.defaultMuted = true;
+      video.loop = true;
       const load = () => {
         if (!video.getAttribute('src')) {
           video.src = video.dataset.videoSrc;
@@ -216,9 +216,8 @@ function initProjectVideos(root, {window:win=window, document:doc=document}={}) 
       const updateSound = () => {
         panel.dataset.sound = String(!video.muted);
         if (sound.disabled) return;
-        soundLabel.textContent = video.muted ? '소리 켜기' : '소리 끄기';
         sound.setAttribute('aria-pressed', String(!video.muted));
-        sound.setAttribute('aria-label', `영상 ${soundLabel.textContent}`);
+        sound.setAttribute('aria-label', video.muted ? '영상 소리 켜기' : '영상 소리 끄기');
       };
       const updateTime = () => {
         const duration = Number.isFinite(video.duration) ? video.duration : 0;

@@ -18,20 +18,20 @@ function surface({reject=false}={}) {
   video.load=()=>video.loads++;
   video.play=()=>{video.plays++;if(reject)return Promise.reject(new Error('NotAllowedError'));video.paused=false;video.emit('play');return Promise.resolve();};
   video.pause=()=>{video.paused=true;video.emit('pause');};
-  const toggle=element(),sound=element(),soundLabel=element(),seek=element(),time=element(),error=element();
-  const elements={'video':video,'[data-video-toggle]':toggle,'[data-video-sound]':sound,'[data-video-sound-label]':soundLabel,'[data-video-seek]':seek,'[data-video-time]':time,'[data-video-error]':error};
+  const toggle=element(),sound=element(),seek=element(),time=element(),error=element();
+  const elements={'video':video,'[data-video-toggle]':toggle,'[data-video-sound]':sound,'[data-video-seek]':seek,'[data-video-time]':time,'[data-video-error]':error};
   const panel=Object.assign(element(),{querySelector:selector=>elements[selector]});
   const root={querySelectorAll:()=>[panel]};const doc=Object.assign(element(),{hidden:false});let observer;
   const win={IntersectionObserver:class{constructor(callback){this.callback=callback;observer=this;}observe(){}disconnect(){this.disconnected=true;}}};
   const controller=initProjectVideos(root,{window:win,document:doc});controller.refresh();
-  return{controller,video,toggle,sound,soundLabel,seek,time,error,panel,doc,observer:()=>observer,
+  return{controller,video,toggle,sound,seek,time,error,panel,doc,observer:()=>observer,
     visible(value){observer.callback([{target:panel,isIntersecting:value,intersectionRatio:value?.8:0}]);},
     async settle(){await Promise.resolve();await Promise.resolve();await Promise.resolve();},
   };
 }
 
 test('a film starts muted only on reaching its result section and pauses outside it',async()=>{
-  const s=surface();assert.equal(s.video.muted,true);assert.equal(s.video.src,null);assert.equal(s.video.plays,0);
+  const s=surface();assert.equal(s.video.muted,true);assert.equal(s.video.loop,true);assert.equal(s.video.src,null);assert.equal(s.video.plays,0);
   s.visible(true);await s.settle();assert.equal(s.video.src,'./assets/videos/bridge-intro.mp4');assert.equal(s.video.paused,false);assert.equal(s.video.loads,1);
   s.visible(false);assert.equal(s.video.paused,true);
   s.visible(true);await s.settle();assert.equal(s.video.paused,false);assert.equal(s.video.loads,1);
@@ -45,7 +45,7 @@ test('a deliberate pause stays paused across scrolling and tab switches',async()
 });
 
 test('sound and seek controls reflect the original media timeline',async()=>{
-  const s=surface();s.visible(true);await s.settle();s.sound.emit('click');assert.equal(s.video.muted,false);assert.equal(s.sound.getAttribute('aria-pressed'),'true');assert.equal(s.soundLabel.textContent,'소리 끄기');
+  const s=surface();s.visible(true);await s.settle();s.sound.emit('click');assert.equal(s.video.muted,false);assert.equal(s.sound.getAttribute('aria-pressed'),'true');assert.equal(s.sound.getAttribute('aria-label'),'영상 소리 끄기');
   s.sound.emit('click');assert.equal(s.video.muted,true);
   s.seek.value='500';s.seek.emit('input');assert.equal(s.video.currentTime,21.75);assert.equal(s.time.textContent,'0:21 / 0:43');assert.equal(s.seek.getAttribute('aria-valuetext'),'0:21 / 0:43');
   s.video.duration=NaN;s.video.emit('durationchange');assert.equal(s.seek.disabled,true);
