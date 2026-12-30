@@ -2321,7 +2321,7 @@ return {isMobileContactDevice, initFooterContacts};
 __modules["smooth-scroll.js"] = (() => {
 /* A short easing tail for precision input, with a longer tail for mouse notches.
    One frame loop, cached page bounds, and native control inside scrollable UI. */
-function initSmoothScrolling({window: win = window, document: doc = document, getSectionStops = () => []} = {}) {
+function initSmoothScrolling({window: win = window, document: doc = document, getSectionStops = () => [],getScrollRange=()=>null} = {}) {
   const nativeMotion = win.matchMedia('(prefers-reduced-motion: reduce), (hover: none), (pointer: coarse)');
   let frame = 0;
   let target = win.scrollY;
@@ -2354,7 +2354,7 @@ function initSmoothScrolling({window: win = window, document: doc = document, ge
   }
 
   function tick(time) {
-    target = clamp(target, 0, pageMaximum);
+    target = clamp(target, 0, Math.min(pageMaximum,getScrollRange()?.max??pageMaximum));
     const elapsed = clamp(time - previousTime, 1, 32);
     previousTime = time;
     const distance = target - win.scrollY;
@@ -2408,7 +2408,9 @@ function initSmoothScrolling({window: win = window, document: doc = document, ge
     // Change direction immediately; do not spend time finishing the old target.
     if (!frame || Math.sign(delta) !== Math.sign(target - current)) target = current;
     const lead = wheelKind === 'precision' ? Math.min(180, Math.max(96, win.innerHeight * 0.18)) : Math.min(600, Math.max(240, win.innerHeight * 0.6));
-    let next = clamp(clamp(target + delta, current - lead, current + lead), 0, pageMaximum);
+    const range=getScrollRange();
+    const ceiling=Math.min(pageMaximum,range?.max??pageMaximum);
+    let next = clamp(clamp(target + delta, current - lead, current + lead), 0, ceiling);
     let stop;
     if (delta > 0) stop = sectionStops.find(top => top > current + 2 && top <= next);
     else {
@@ -2419,7 +2421,10 @@ function initSmoothScrolling({window: win = window, document: doc = document, ge
       next = stop;
       boundary = {direction:Math.sign(delta)};
     }
-    if (next === current && !frame) return;
+    if (next === current && !frame) {
+      if(range&&delta>0&&current>=ceiling-2)event.preventDefault();
+      return;
+    }
     event.preventDefault();
     target = next;
     if (!frame) {
@@ -3397,6 +3402,12 @@ function processCompletionState(completed,{type,index}) {
   return completed;
 }
 
+function processAllowedStep(current,requested,ready){
+  if(current<0)return 0;
+  if(requested<=current)return requested;
+  return ready.has(current)?Math.min(requested,current+1):current;
+}
+
 function initProcessShowcase(page, {window:win=window, document:doc=document}={}) {
   const track=page.querySelector('[data-process-showcase]');
   const buttons=[...track.querySelectorAll('[data-process-step]')];
@@ -3407,7 +3418,22 @@ function initProcessShowcase(page, {window:win=window, document:doc=document}={}
   const workspace=track.querySelector('[data-process-workspace]');
   const chats=panels.map(panel=>panel.querySelector('.process-chat-thread'));
   const completionNotes=buttons.map(button=>button.querySelector('[data-process-completion]'));
-  let completed=new Set();
+  // Captions persist across stages; each visit unlocks after its current playback.
+  let completed=new Set(),ready=new Set();
+  let active=false, pinned=false, frame=0, current=-1, start=0, distance=1, pinTop=0;
+  let rangesReady=false,panelStarts=[],panelEnds=[];
+  function updateNavigation(){
+    buttons.forEach((button,index)=>button.setAttribute('aria-disabled',String(!media.matches&&processAllowedStep(current,index,ready)!==index)));
+  }
+  function unlock(index){
+    if(!active||page.hidden||!chats[index]?.classList.contains('is-chat-playing')||(pinned&&index!==current))return;
+    ready.add(index);updateNavigation();
+  }
+  function finishChat(index){
+    const noteWasVisible=completed.has(index);
+    updateCompletion({type:'complete',index});
+    if(noteWasVisible||media.matches||!completionNotes[index])unlock(index);
+  }
   function updateCompletion(action){
     completed=processCompletionState(completed,action);
     buttons.forEach((button,index)=>{
@@ -3420,12 +3446,15 @@ function initProcessShowcase(page, {window:win=window, document:doc=document}={}
     chat.addEventListener('animationend',event=>{
       if(event.animationName!=='process-chat-arrive'||event.target!==messages.at(-1))return;
       if(!active||page.hidden||!chat.classList.contains('is-chat-playing')||(pinned&&index!==current))return;
-      updateCompletion({type:'complete',index});
+      finishChat(index);
     });
   });
+  completionNotes.forEach((note,index)=>note?.addEventListener('animationend',event=>{
+    if(event.target===note&&event.animationName==='process-note-arrive'&&completed.has(index))unlock(index);
+  }));
   chats.forEach(chat=>chat?.querySelectorAll('.process-chat-message').forEach((message,index)=>message.style.setProperty('--chat-delay',`${index*1000}ms`)));
-  let active=false, pinned=false, frame=0, current=-1, start=0, distance=1, pinTop=0;
   function resetChats(){
+    ready.clear();updateNavigation();
     panels.forEach(panel=>panel.classList.remove('is-stage-ready'));
     chats.forEach(chat=>{
       chat?.classList.remove('is-chat-playing');
@@ -3435,17 +3464,22 @@ function initProcessShowcase(page, {window:win=window, document:doc=document}={}
   function revealChats(workspaceTop){
     panels.forEach((panel,index)=>{
       const chat=chats[index];
-      if(panel.hidden||!chat||chat.classList.contains('is-chat-playing'))return;
+      if(panel.hidden||index!==current||!chat||chat.classList.contains('is-chat-playing'))return;
       const rect=chat.getBoundingClientRect();
       if(!processRevealReady({top:rect.top,bottom:rect.bottom,viewportHeight:win.innerHeight,pinTop,workspaceTop,pinned}))return;
       panel.classList.add('is-stage-ready');
       chat.classList.add('is-chat-playing');
-      if(media.matches)updateCompletion({type:'complete',index});
+      if(media.matches)finishChat(index);
     });
   }
   function show(index,force=false) {
     if(index===current&&!force)return;
     if(index===0&&current>0)resetChats();
+    if(index!==current){
+      ready.delete(index);
+      panels[index].classList.remove('is-stage-ready');
+      chats[index]?.classList.remove('is-chat-playing');
+    }
     if(index!==current)updateCompletion({type:'enter',index});
     if(pinned&&current!==index&&current>=0){
       panels[current].classList.remove('is-stage-ready');
@@ -3453,6 +3487,7 @@ function initProcessShowcase(page, {window:win=window, document:doc=document}={}
     }
     const focused=panels.some((panel,i)=>i!==index&&panel.contains(doc.activeElement));
     current=index;track.dataset.currentStep=String(index+1);
+    updateNavigation();
     buttons.forEach((button,i)=>{
       button.setAttribute('aria-current',i===index?'step':'false');
       if(pinned){button.setAttribute('aria-selected',String(i===index));button.tabIndex=i===index?0:-1;}
@@ -3466,16 +3501,29 @@ function initProcessShowcase(page, {window:win=window, document:doc=document}={}
   }
   function read(force=false) {
     if(!active||page.hidden||doc.hidden)return;
-    const workspaceTop=workspace.getBoundingClientRect().top;
-    const index=pinned?(workspaceTop>pinTop+1?0:processScrollStep({scrollY:win.scrollY,start,distance,count:panels.length})):
+    let workspaceTop=workspace.getBoundingClientRect().top;
+    const requested=pinned?(workspaceTop>pinTop+1?0:processScrollStep({scrollY:win.scrollY,start,distance,count:panels.length})):
       panels.reduce((result,panel,i)=>panel.getBoundingClientRect().top<=pinTop+win.innerHeight*.35?i:result,0);
+    const index=media.matches?requested:processAllowedStep(current,requested,ready);
     show(index,force);
+    const range=getScrollRange();
+    if(range&&win.scrollY>range.max+1){
+      win.scrollTo({top:range.max,behavior:'instant'});
+      workspaceTop=workspace.getBoundingClientRect().top;
+    }
     revealChats(workspaceTop);
+  }
+  function getScrollRange(){
+    if(!active||page.hidden||current<0||media.matches||ready.has(current)||!rangesReady)return null;
+    const max=pinned?start+distance*(current+1)/panels.length-2:
+      (panelStarts[current+1]??panelEnds[current])-win.innerHeight+24;
+    return {max:Math.max(0,max)};
   }
   function queue(){if(active&&!page.hidden&&!doc.hidden&&!frame)frame=win.requestAnimationFrame(()=>{frame=0;read();});}
   function cancel(){if(frame)win.cancelAnimationFrame(frame);frame=0;}
   function measure() {
     if(!active||page.hidden)return;
+    rangesReady=false;
     const header=doc.querySelector('.site-header')?.getBoundingClientRect().height||80;
     pinTop=header+20;
     const available=win.innerHeight-pinTop-24;
@@ -3493,9 +3541,13 @@ function initProcessShowcase(page, {window:win=window, document:doc=document}={}
     panels.forEach(panel=>panel.setAttribute('role',pinned?'tabpanel':'region'));
     start=Math.max(0,track.getBoundingClientRect().top+win.scrollY-pinTop);
     read(true);
+    panelStarts=panels.map(panel=>panel.getBoundingClientRect().top+win.scrollY);
+    panelEnds=panels.map(panel=>panel.getBoundingClientRect().bottom+win.scrollY);
+    rangesReady=true;read();
   }
   function go(index, focus=false) {
     if(!active)return;
+    if(!media.matches&&processAllowedStep(current,index,ready)!==index)return;
     const top=pinned?start+distance*(index+.1)/panels.length:
       panels[index].getBoundingClientRect().top+win.scrollY-pinTop;
     win.scrollTo({top:Math.max(0,top),behavior:media.matches?'instant':'smooth'});
@@ -3516,6 +3568,15 @@ function initProcessShowcase(page, {window:win=window, document:doc=document}={}
   });
   win.addEventListener('scroll',queue,{passive:true});
   win.addEventListener('resize',measure,{passive:true});
+  win.addEventListener('keydown',event=>{
+    if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||event.target?.closest?.('input,textarea,select,[contenteditable="true"],dialog'))return;
+    if(!['ArrowDown','PageDown','End',' '].includes(event.key))return;
+    if(event.key===' '&&event.target?.closest?.('button,a'))return;
+    const range=getScrollRange();if(!range)return;
+    const next=event.key==='End'?Infinity:win.scrollY+(event.key==='ArrowDown'?48:win.innerHeight*.9);
+    if(next<=range.max)return;
+    event.preventDefault();win.scrollTo({top:range.max,behavior:'smooth'});
+  });
   media.addEventListener('change',()=>{updateCompletion({type:'reset'});resetChats();measure();});
   doc.addEventListener('visibilitychange',()=>{cancel();if(!doc.hidden&&active)measure();});
   doc.fonts?.ready.then(()=>{if(active)measure();});
@@ -3524,10 +3585,10 @@ function initProcessShowcase(page, {window:win=window, document:doc=document}={}
     active=value;
     if(previousScrollRestoration!==undefined)win.history.scrollRestoration=value?'manual':previousScrollRestoration;
     cancel();current=-1;updateCompletion({type:'reset'});resetChats();if(value)measure();
-  },refresh:measure};
+  },refresh:measure,getScrollRange};
 }
 
-return {processScrollStep, processRevealReady, processCompletionState, initProcessShowcase};
+return {processScrollStep, processRevealReady, processCompletionState, processAllowedStep, initProcessShowcase};
 })();
 
 // script.js
@@ -3554,8 +3615,6 @@ const { initDetailInteractions } = __modules["detail-interactions.js"];
 const { initProjectFilters } = __modules["project-filters.js"];
 const { initProjectRow, projectRowMarkup } = __modules["home-project-view.js"];
 const { initProcessShowcase } = __modules["process-showcase.js"];
-initSmoothScrolling({getSectionStops:detailSectionStops});
-
 const pdfProjectNames = {
   chak: '착!(Chak!)',
   bluedog: '블루독(Blue Dog)',
@@ -3597,6 +3656,7 @@ let activeFilter = 'all';
 let projectFilterBar;
 let projectView = 'list', projectRowMotion, projectViewAnimation;
 let processIdentityMotion;
+initSmoothScrolling({getSectionStops:detailSectionStops,getScrollRange:()=>processIdentityMotion?.getScrollRange?.()});
 
 const summaries = {
   chak: '일상 속 선행을 발견하는 선행 캠페인 서비스',

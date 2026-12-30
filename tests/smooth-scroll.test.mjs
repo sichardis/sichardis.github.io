@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {initSmoothScrolling} from '../smooth-scroll.js';
 
-function surface({platform = 'Win32', stops = [], quantize = value => value} = {}) {
+function surface({platform = 'Win32', stops = [], quantize = value => value,getScrollRange=()=>null} = {}) {
   const events = () => ({
     handlers: new Map(),
     addEventListener(type, fn) { this.handlers.set(type, fn); },
@@ -21,7 +21,7 @@ function surface({platform = 'Win32', stops = [], quantize = value => value} = {
     scrollTo({top, behavior}) { assert.equal(behavior, 'instant'); this.scrollY = quantize(top); this.emit('scroll'); },
     getComputedStyle: node => ({overflowY: node.overflowY || 'visible'}),
   };
-  const dispose = initSmoothScrolling({window: win, document: doc, getSectionStops:()=>stops});
+  const dispose = initSmoothScrolling({window: win, document: doc, getSectionStops:()=>stops,getScrollRange});
   const wheel = (overrides = {}) => {
     const event = {deltaX: 0, deltaY: 100, deltaMode: 0, cancelable: true, target: doc.body,
       prevented: false, preventDefault() { this.prevented = true; }, ...overrides};
@@ -45,6 +45,25 @@ test('wheel input eases into a slightly shorter distance and settles without dri
   s.advance(80);
   assert.equal(s.win.scrollY, 476);
   assert.equal(s.frames.size, 0);
+});
+
+test('an animation gate stops wheel momentum and unlocks without moving the reader automatically',()=>{
+  let range={max:500};
+  const s=surface({getScrollRange:()=>range});
+  s.wheel({deltaY:500});s.advance(80);
+  assert.equal(s.win.scrollY,500);
+  assert.equal(s.wheel({deltaY:300}).prevented,true);
+  s.advance(20);assert.equal(s.win.scrollY,500);
+  range=null;s.advance(20);assert.equal(s.win.scrollY,500);
+  s.wheel({deltaY:100});s.advance(80);assert(s.win.scrollY>500);
+});
+
+test('a gate introduced during an easing tail caps that tail and still permits reverse scrolling',()=>{
+  let range=null;
+  const s=surface({getScrollRange:()=>range});
+  s.wheel({deltaY:500});s.advance();
+  range={max:460};s.advance(80);assert.equal(s.win.scrollY,460);
+  s.wheel({deltaY:-100});s.advance(80);assert(s.win.scrollY<460);
 });
 
 test('detail boundaries stop at the next heading without swallowing a fresh gesture', () => {

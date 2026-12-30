@@ -1,6 +1,6 @@
 /* A short easing tail for precision input, with a longer tail for mouse notches.
    One frame loop, cached page bounds, and native control inside scrollable UI. */
-export function initSmoothScrolling({window: win = window, document: doc = document, getSectionStops = () => []} = {}) {
+export function initSmoothScrolling({window: win = window, document: doc = document, getSectionStops = () => [],getScrollRange=()=>null} = {}) {
   const nativeMotion = win.matchMedia('(prefers-reduced-motion: reduce), (hover: none), (pointer: coarse)');
   let frame = 0;
   let target = win.scrollY;
@@ -33,7 +33,7 @@ export function initSmoothScrolling({window: win = window, document: doc = docum
   }
 
   function tick(time) {
-    target = clamp(target, 0, pageMaximum);
+    target = clamp(target, 0, Math.min(pageMaximum,getScrollRange()?.max??pageMaximum));
     const elapsed = clamp(time - previousTime, 1, 32);
     previousTime = time;
     const distance = target - win.scrollY;
@@ -87,7 +87,9 @@ export function initSmoothScrolling({window: win = window, document: doc = docum
     // Change direction immediately; do not spend time finishing the old target.
     if (!frame || Math.sign(delta) !== Math.sign(target - current)) target = current;
     const lead = wheelKind === 'precision' ? Math.min(180, Math.max(96, win.innerHeight * 0.18)) : Math.min(600, Math.max(240, win.innerHeight * 0.6));
-    let next = clamp(clamp(target + delta, current - lead, current + lead), 0, pageMaximum);
+    const range=getScrollRange();
+    const ceiling=Math.min(pageMaximum,range?.max??pageMaximum);
+    let next = clamp(clamp(target + delta, current - lead, current + lead), 0, ceiling);
     let stop;
     if (delta > 0) stop = sectionStops.find(top => top > current + 2 && top <= next);
     else {
@@ -98,7 +100,10 @@ export function initSmoothScrolling({window: win = window, document: doc = docum
       next = stop;
       boundary = {direction:Math.sign(delta)};
     }
-    if (next === current && !frame) return;
+    if (next === current && !frame) {
+      if(range&&delta>0&&current>=ceiling-2)event.preventDefault();
+      return;
+    }
     event.preventDefault();
     target = next;
     if (!frame) {

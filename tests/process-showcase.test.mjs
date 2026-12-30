@@ -1,11 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {processScrollStep,processRevealReady,processCompletionState} from '../process-showcase.js';
+import {processScrollStep,processRevealReady,processCompletionState,processAllowedStep} from '../process-showcase.js';
 
 test('scroll stages follow document position in both directions and hold the final stage',()=>{
   const step=scrollY=>processScrollStep({scrollY,start:900,distance:2400});
   assert.deepEqual([0,900,1699,1700,2499,2500,3300,9000].map(step),[0,0,0,1,1,2,2,2]);
   assert.deepEqual([3300,2500,2400,1700,1600,900].map(step),[2,2,1,1,0,0]);
+});
+
+test('forward navigation waits for the active stage and never skips an unseen stage',()=>{
+  const ready=new Set();
+  assert.equal(processAllowedStep(-1,2,ready),0);
+  assert.equal(processAllowedStep(0,1,ready),0);
+  assert.equal(processAllowedStep(0,2,ready),0);
+  ready.add(0);
+  assert.equal(processAllowedStep(0,1,ready),1);
+  assert.equal(processAllowedStep(0,2,ready),1);
+  assert.equal(processAllowedStep(1,2,ready),1);
+  assert.equal(processAllowedStep(1,0,ready),0);
+  ready.add(1);
+  assert.equal(processAllowedStep(1,2,ready),2);
+  assert.equal(processAllowedStep(2,1,new Set()),1);
 });
 
 test('completed stage captions persist through later stages until returning to stage one',()=>{

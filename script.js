@@ -21,8 +21,6 @@ import { initProjectFilters } from './project-filters.js';
 import { initProjectRow, projectRowMarkup } from './home-project-view.js';
 import { initProcessShowcase } from './process-showcase.js';
 
-initSmoothScrolling({getSectionStops:detailSectionStops});
-
 const pdfProjectNames = {
   chak: '착!(Chak!)',
   bluedog: '블루독(Blue Dog)',
@@ -64,6 +62,7 @@ let activeFilter = 'all';
 let projectFilterBar;
 let projectView = 'list', projectRowMotion, projectViewAnimation;
 let processIdentityMotion;
+initSmoothScrolling({getSectionStops:detailSectionStops,getScrollRange:()=>processIdentityMotion?.getScrollRange?.()});
 
 const summaries = {
   chak: '일상 속 선행을 발견하는 선행 캠페인 서비스',
