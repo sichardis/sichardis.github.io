@@ -14,6 +14,12 @@ body:has([data-page="home"]:not([hidden]))>.site-footer{margin-top:clamp(72px,6v
 
 #content [data-page="about"] .profile-rail .document-links .document-menu .document-button{justify-content:flex-start;text-align:left;padding-inline:16px 10px;}
 #content [data-page="about"] .profile-rail .document-download-menu>a{padding-left:16px;}
+#content .hero-document-links .document-menu :is(.document-button,.document-download-menu>a),
+#content [data-page="about"] .profile-rail .document-menu :is(.document-button,.document-download-menu>a){font-size:var(--document-text-size,14px);line-height:1.5;}
+@media(max-width:680px){
+ #content .hero-document-links,
+ #content [data-page="about"] .profile-rail .document-links{--document-text-size:12px;}
+}
 #content [data-page="about"] .chatgpt-tool-mark{display:block;width:100%;height:100%;background:#ff5a1f;mask:url('./assets/chatgpt-mark.png') center/contain no-repeat;-webkit-mask:url('./assets/chatgpt-mark.png') center/contain no-repeat;}
 
 /* Extend the upper dropdown across the complete lower control, including its gap. */

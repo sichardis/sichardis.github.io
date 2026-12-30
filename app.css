@@ -3368,16 +3368,15 @@ body.is-over-project-hero > .site-header{background:transparent;}
 .project-hero::before{content:'';position:absolute;z-index:-1;inset:-32px;background:linear-gradient(180deg,#fff 0%,rgba(255,255,255,.97) 20%,rgba(255,255,255,.78) 35%,rgba(255,255,255,.3) 48%,rgba(255,255,255,0) 58%),linear-gradient(110deg,rgba(255,255,255,.87),rgba(255,255,255,.78));pointer-events:none;}
 .project-hero-inner{min-height:calc(100svh - 160px);display:flex;flex-direction:column;justify-content:space-between;padding-top:calc(var(--header-height) + var(--page-heading-top));padding-bottom:40px;gap:clamp(24px,2vw,32px);}
 .project-hero-intro{max-width:1200px;}
-.project-hero-intro .hero-document-links{--accent:#ff5a1f;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,716px);max-width:none;gap:12px;align-items:start;margin:24px 0 0;}
+.project-hero-intro .hero-document-links{--accent:#ff5a1f;display:flex;flex-direction:row;flex-wrap:nowrap;width:fit-content;max-width:100%;gap:12px;align-items:flex-start;margin:24px 0 0;}
 #content .hero-document-links .document-menu .document-button{min-height:40px;padding:10px 10px 10px 16px;font-size:14px;line-height:1.5;justify-content:flex-start;text-align:left;}
 #content .hero-document-links .document-menu .document-button::after{content:none;display:none;}
 .hero-document-links .document-menu-toggle{min-height:40px;}
 @media(max-width:680px){
  .project-hero-intro .hero-document-links{gap:10px;}
  .hero-document-links .document-menu{--document-action-width:28px;}
- #content .hero-document-links .document-menu .document-button{font-size:12px;padding-inline:12px 6px;}
+ #content .hero-document-links .document-menu .document-button{padding-inline:12px 6px;}
 }
-@media(max-width:400px){#content .hero-document-links .document-menu .document-button{font-size:11px;}}
 .home-catalogue .project-hero-heading{margin-bottom:16px;}
 .project-hero-track{display:grid;overflow:visible;}
 .project-hero-image{touch-action:pan-y;cursor:grab;}
@@ -4169,6 +4168,12 @@ body:has([data-page="home"]:not([hidden]))>.site-footer{margin-top:clamp(72px,6v
 
 #content [data-page="about"] .profile-rail .document-links .document-menu .document-button{justify-content:flex-start;text-align:left;padding-inline:16px 10px;}
 #content [data-page="about"] .profile-rail .document-download-menu>a{padding-left:16px;}
+#content .hero-document-links .document-menu :is(.document-button,.document-download-menu>a),
+#content [data-page="about"] .profile-rail .document-menu :is(.document-button,.document-download-menu>a){font-size:var(--document-text-size,14px);line-height:1.5;}
+@media(max-width:680px){
+ #content .hero-document-links,
+ #content [data-page="about"] .profile-rail .document-links{--document-text-size:12px;}
+}
 #content [data-page="about"] .chatgpt-tool-mark{display:block;width:100%;height:100%;background:#ff5a1f;mask:url('./assets/chatgpt-mark.png') center/contain no-repeat;-webkit-mask:url('./assets/chatgpt-mark.png') center/contain no-repeat;}
 
 /* Extend the upper dropdown across the complete lower control, including its gap. */
