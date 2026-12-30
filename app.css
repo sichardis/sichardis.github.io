@@ -4109,7 +4109,7 @@ body:has([data-page="about"]:not([hidden])) #contact-title .section-title-icon{c
 }
 
 /* Stage 01: the conversation stays inside the original left column. */
-.process-chat-layout{align-content:center;}
+.process-chat-layout{align-content:start;}
 .process-chat-layout>.process-brief{justify-content:flex-start;}
 .process-chat-thread{min-width:0;align-self:stretch;display:grid;grid-template-rows:auto repeat(2,minmax(min-content,1fr));gap:36px;padding:24px;background:#f7f7f7;border-radius:8px;}
 .process-chat-caption{margin:0;font-size:14px;line-height:1.6;color:#858585;}
