@@ -2,6 +2,7 @@
 export const caseStudies = {
   "bridge": {
     "video": {
+      "src": "./assets/videos/bridge-intro.mp4",
       "url": "https://youtu.be/_S4M2Rp4wis",
       "title": "브릿지 서비스 소개 영상",
       "description": "사용자의 경험을 커리어 프로필로 연결하는 서비스의 구성을 영상으로 소개합니다."
@@ -854,6 +855,11 @@ export const caseStudies = {
     ]
   },
   "chak": {
+    "video": {
+      "src": "./assets/videos/chak-intro.mp4",
+      "hasAudio": false,
+      "title": "착! 서비스 소개 영상"
+    },
     "experience": {
       "url": "https://chak-page3-review.poket353.chatgpt.site/#splash",
       "title": "작은 선행을 고르고, 나의 착!을 기록해 보세요.",

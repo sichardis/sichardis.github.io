@@ -36,3 +36,15 @@ body:has([data-page="home"]:not([hidden]))>.site-footer{margin-top:clamp(72px,6v
 
 #content [data-page="about"] .profile-layout{padding-top:64px;}
 #content :is([data-page="home"],[data-page="projects"]) .home-project-toolbar{min-height:52px;}
+
+/* Detail actions use a shared centered SVG, without interpolating the text color. */
+#content .project-detail .chak-editorial :is(.detail-pdf,.bridge-download,.chak-evidence-link,.experience-link,.project-video-link,.process-card,.chak-details>summary){transition:background-color 220ms ease,border-color 220ms ease;}
+#content .project-detail .chak-editorial .detail-control-icon{display:block;flex:0 0 16px;width:16px;height:16px;color:inherit;}
+#content .project-detail .chak-editorial .chak-details>summary{justify-content:flex-start;gap:12px;background:#fff;border-color:var(--control-line);color:#303238;}
+#content .project-detail .chak-editorial .chak-details>summary .detail-control-icon{margin-left:auto;}
+#content .project-detail .chak-editorial .chak-details>summary:is(:hover,:focus-visible),
+#content .project-detail .chak-editorial .chak-details[open]:not(.is-closing)>summary{background:#ff5a1f;border-color:#ff5a1f;color:#fff;}
+#content .project-detail .chak-editorial .chak-details.is-closing>summary:not(:hover):not(:focus-visible){background:#fff;border-color:var(--control-line);color:#303238;}
+#content .project-detail .chak-editorial .process-grid[data-process-layout="list"]>.process-card::after{content:none;}
+#content .project-detail .chak-editorial .process-grid[data-process-layout="list"]>.process-card>span{transition:none;}
+#content .project-detail .chak-editorial .process-grid[data-process-layout="list"]>.process-card:is(:hover,:focus-visible){background:#ff5a1f;color:#fff;}

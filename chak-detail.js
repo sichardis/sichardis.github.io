@@ -1,13 +1,9 @@
-import { processCardsMarkup, pdfDownloadMarkup, teamPhotosMarkup, detailEditorialMarkup, detailStageHeading, caseEvidenceMarkup, summaryMarkup } from './case-study.js';
+import { processCardsMarkup, pdfDownloadMarkup, teamPhotosMarkup, detailEditorialMarkup, detailStageHeading, caseEvidenceMarkup, summaryMarkup, detailControlIcon, projectVideoMarkup } from './case-study.js';
 
 // Focus the project story on service planning, campaign participation and observed MVP operations.
 export function chakDetailMarkup(project, hero, escape) {
   const nav = [['summary','한눈에 보기'],['background','실마리 찾기'],['mvp','실 엮기'],['result','매듭 짓기'],['process','전체 과정']];
-  const paths = {
-    arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
-    plus:'<path d="M12 5v14M5 12h14"/>',
-  };
-  const icon = name => `<svg class="chak-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
+  const icon = detailControlIcon;
   const details = (title, body) => `<details class="chak-details"><summary>${title}${icon('plus')}</summary><div class="chak-details-body">${body}</div></details>`;
   const observations = [
     ['쌓인 기록을 돌아보기','다시 기록할 계기와 내 기록을 모아볼 공간이 부족했습니다.','캘린더 · 월간 리포트'],
@@ -47,6 +43,7 @@ export function chakDetailMarkup(project, hero, escape) {
         <p class="chak-section-lead">캠페인·앱·SNS의 참여 구조와 두 차례 운영 결과를 정리했습니다. 다음에는 같은 조건에서 기록과 재참여를 함께 살펴보려 합니다.</p>
         ${details('다음 검증 과제 보기', `<p>후속 설문은 1차 3명·2차 5명의 응답을 참고했습니다. 제안한 후속 기능의 효과는 아직 검증하지 않았습니다.</p><ul><li>같은 운영 조건에서 기록 과정과 다른 날의 재참여를 함께 살펴보기</li><li>그룹 스티커판과 리포트가 실제로 다시 참여할 계기가 되는지 확인하기</li><li>받은 공감을 확인한 뒤 다시 참여하는지 살펴보기</li></ul>`)}
         <div id="chak-experience" class="chak-experience-callout"><div><h3>직접 착!을 기록해 보세요.</h3><p>${escape(project.experience.description)}</p></div><a class="experience-link" href="${escape(project.experience.url)}" target="_blank" rel="noopener noreferrer" aria-label="착! 체험하기 (새 탭)">착! 체험하기 ${icon('arrow')}</a></div>
+        ${projectVideoMarkup(project,escape)}
       </section>
       <section id="chak-process" class="bridge-section chak-resources" tabindex="-1"><h2>전체 과정</h2>
         <div class="process-grid" data-process-layout="list">${processCardsMarkup(project,escape,{showImages:false})}</div>

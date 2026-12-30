@@ -151,9 +151,156 @@ const featuredIds = ["chak", "bridge", "lotte"];
 return {projects, featuredIds};
 })();
 
+// project-video.js
+__modules["project-video.js"] = (() => {
+function videoTimeLabel(value) {
+  const seconds = Math.max(0, Math.floor(Number.isFinite(value) ? value : 0));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+function projectVideoPlayerMarkup(project, escape) {
+  const {video} = project;
+  if (!video?.src) return '';
+  const icon = (name, paths) => `<svg data-video-icon="${name}" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+  return `<div class="project-video-player" data-project-video>
+    <video class="project-video-media" data-video-src="${escape(video.src)}" poster="${escape(video.poster || project.cover || '')}" width="1280" height="720" muted playsinline preload="none" aria-label="${escape(video.title)}"></video>
+    <div class="project-video-controls" role="group" aria-label="${escape(video.title)} 재생 설정">
+      <button class="project-video-toggle" type="button" data-video-toggle aria-label="소개 영상 재생">${icon('play','<path d="m9 5 11 7-11 7Z"/>')}${icon('pause','<path d="M8 5v14M16 5v14"/>')}</button>
+      <input class="project-video-seek" data-video-seek type="range" min="0" max="1000" value="0" step="1" aria-label="영상 재생 위치" aria-valuetext="0:00 / 0:00" disabled>
+      <output class="project-video-time" data-video-time>0:00 / 0:00</output>
+      <button class="project-video-sound" type="button" data-video-sound aria-pressed="false" aria-label="${video.hasAudio === false ? '원본 영상에 소리가 없습니다' : '영상 소리 켜기'}"${video.hasAudio === false ? ' disabled' : ''}>${icon('sound','<path d="m11 5-6 4H2v6h3l6 4Z"/><path data-video-sound-on d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path data-video-sound-off d="m16 9 5 6m0-6-5 6"/>')}<span data-video-sound-label>${video.hasAudio === false ? '소리 없음' : '소리 켜기'}</span></button>
+    </div>
+    <p class="project-video-error" data-video-error role="status" hidden>영상을 불러오지 못했습니다. <a href="${escape(video.src)}" target="_blank" rel="noopener noreferrer">영상 직접 열기</a></p>
+  </div>`;
+}
+
+// Load only the visible film. Leaving the section, changing tabs or routing away pauses it.
+function initProjectVideos(root, {window:win=window, document:doc=document}={}) {
+  let observer;
+  let players = [];
+  const reset = () => {
+    observer?.disconnect();
+    observer = undefined;
+    players.forEach(player => player.destroy());
+    players = [];
+  };
+  const refresh = () => {
+    reset();
+    players = [...root.querySelectorAll('[data-project-video]')].map(panel => {
+      const video = panel.querySelector('video');
+      const toggle = panel.querySelector('[data-video-toggle]');
+      const sound = panel.querySelector('[data-video-sound]');
+      const soundLabel = panel.querySelector('[data-video-sound-label]');
+      const seek = panel.querySelector('[data-video-seek]');
+      const time = panel.querySelector('[data-video-time]');
+      const error = panel.querySelector('[data-video-error]');
+      const listeners = [];
+      let visible = false, userPaused = false, disposed = false, starting = false;
+      const on = (target, name, callback) => {
+        target.addEventListener(name, callback);
+        listeners.push(() => target.removeEventListener(name, callback));
+      };
+      video.muted = true;
+      video.defaultMuted = true;
+      const load = () => {
+        if (!video.getAttribute('src')) {
+          video.src = video.dataset.videoSrc;
+          video.load();
+        }
+      };
+      const updatePlayback = () => {
+        const playing = !video.paused && !video.ended;
+        panel.dataset.playing = String(playing);
+        toggle.setAttribute('aria-label', playing ? '소개 영상 일시 정지' : '소개 영상 재생');
+      };
+      const updateSound = () => {
+        panel.dataset.sound = String(!video.muted);
+        if (sound.disabled) return;
+        soundLabel.textContent = video.muted ? '소리 켜기' : '소리 끄기';
+        sound.setAttribute('aria-pressed', String(!video.muted));
+        sound.setAttribute('aria-label', `영상 ${soundLabel.textContent}`);
+      };
+      const updateTime = () => {
+        const duration = Number.isFinite(video.duration) ? video.duration : 0;
+        const position = duration ? Math.min(1000, Math.max(0, video.currentTime / duration * 1000)) : 0;
+        seek.disabled = !duration;
+        seek.value = String(Math.round(position));
+        seek.style.setProperty('--video-progress', `${position / 10}%`);
+        const label = `${videoTimeLabel(video.currentTime)} / ${videoTimeLabel(duration)}`;
+        time.textContent = label;
+        seek.setAttribute('aria-valuetext', label);
+      };
+      const play = () => {
+        if (disposed || starting) return;
+        load();
+        starting = true;
+        Promise.resolve(video.play()).catch(() => {}).finally(() => {
+          starting = false;
+          if (disposed || !visible || doc.hidden || userPaused) video.pause();
+          if (!disposed) updatePlayback();
+        });
+      };
+      const sync = () => {
+        if (visible && !doc.hidden && !userPaused && !video.ended) play();
+        else video.pause();
+      };
+      on(toggle, 'click', () => {
+        if (!video.paused && !video.ended) { userPaused = true; video.pause(); }
+        else {
+          userPaused = false;
+          visible = true;
+          if (video.ended) video.currentTime = 0;
+          play();
+        }
+      });
+      on(sound, 'click', () => { video.muted = !video.muted; updateSound(); });
+      on(seek, 'input', () => {
+        if (Number.isFinite(video.duration) && video.duration > 0) {
+          video.currentTime = Math.max(0, Math.min(1000, Number(seek.value))) / 1000 * video.duration;
+          updateTime();
+        }
+      });
+      ['loadedmetadata','durationchange','timeupdate','seeked'].forEach(name => on(video, name, updateTime));
+      ['play','pause','ended'].forEach(name => on(video, name, updatePlayback));
+      on(video, 'volumechange', updateSound);
+      on(video, 'error', () => { error.hidden = false; });
+      on(doc, 'visibilitychange', sync);
+      updatePlayback(); updateSound(); updateTime();
+      return {
+        panel,
+        setVisible(value) { visible = value; sync(); },
+        destroy() {
+          disposed = true;
+          listeners.forEach(remove => remove());
+          video.pause();
+          video.removeAttribute('src');
+          video.load();
+        },
+      };
+    });
+    if (win.IntersectionObserver && players.length) {
+      const byPanel = new Map(players.map(player => [player.panel, player]));
+      observer = new win.IntersectionObserver(entries => entries.forEach(entry => {
+        byPanel.get(entry.target)?.setVisible(entry.isIntersecting && entry.intersectionRatio >= .35);
+      }), {threshold:[0,.35]});
+      players.forEach(player => observer.observe(player.panel));
+    }
+  };
+  return {refresh, reset};
+}
+
+return {videoTimeLabel, projectVideoPlayerMarkup, initProjectVideos};
+})();
+
 // case-study.js
 __modules["case-study.js"] = (() => {
+const { projectVideoPlayerMarkup } = __modules["project-video.js"];
 const teamPhotosLabel = '팀 활동 사진';
+
+function detailControlIcon(name) {
+  const paths = {plus:'<path d="M12 5v14M5 12h14"/>',arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',external:'<path d="M6 18 18 6M6 6h12v12"/>'};
+  return `<svg class="chak-icon detail-control-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
+}
 
 function adjacentProjectId(items, id, direction) {
   const readable = items.filter(item => !item.hidden && !item.cardOnly && !item.pending);
@@ -281,6 +428,7 @@ function projectExperienceMarkup(project, escape) {
 
 function projectVideoMarkup(project, escape) {
   if (!project.video) return '';
+  if (project.video.src) return `<div id="${escape(project.id)}-video" class="project-video"><h3>${escape(project.video.title)}</h3>${projectVideoPlayerMarkup(project,escape)}</div>`;
   return `<section id="${escape(project.id)}-video" class="bridge-section project-video" tabindex="-1"><h2>서비스 소개 영상</h2><div class="project-video-card"><h3>${escape(project.video.title)}</h3><p>${escape(project.video.description)}</p><a class="project-video-link" href="${escape(project.video.url)}" target="_blank" rel="noopener noreferrer">소개 영상 보기<span class="sr-only"> (YouTube, 새 탭)</span></a><small>YouTube에서 새 탭으로 열립니다.</small></div></section>`;
 }
 
@@ -290,7 +438,7 @@ function processCardsMarkup(project, escape, {showImages = true} = {}) {
     const step = project.steps[i];
     const label = `${String(cardIndex + 1).padStart(2, '0')} ${escape(step.title)}`;
     return `<button type="button" class="process-card" data-process="${i}" aria-label="${label} 상세 보기">
-      ${showImages ? processMedia(step, escape, {loading:'lazy', placeholder:project.processImagePlaceholder}) : ''}<span>${label}</span>
+      ${showImages ? processMedia(step, escape, {loading:'lazy', placeholder:project.processImagePlaceholder}) : ''}<span>${label}</span>${showImages ? '' : detailControlIcon('external')}
     </button>`;
   }).join('');
 }
@@ -348,8 +496,8 @@ function planningStoryMarkup(project, hero, escape) {
   const article = `
       <section id="${id}-summary" class="bridge-section" tabindex="-1"><h2>한눈에 보기</h2>${summaryMarkup(project,escape,{includeFacts:false})}</section>
       <section id="${id}-background" class="bridge-section" tabindex="-1">${detailStageHeading('research', escape(headings[0]))}<p class="chak-section-lead">${escape(project.goal)}</p><div class="chak-problems" style="--story-columns:${Math.min(project.background.length,3)}">${project.background.map((text,i)=>`<article><h3>${escape(backgroundLabels[i] || '기획 방향')}</h3><p>${escape(text)}</p></article>`).join('')}</div></section>
-      <section id="${id}-approach" class="bridge-section" tabindex="-1">${detailStageHeading('iteration', escape(headings[1]))}<div class="chak-touchpoints">${decisions.map(([title,text])=>`<article><h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join('')}</div>${caseEvidenceMarkup(project,evidenceIndex,escape)}<details class="chak-details"><summary>담당한 일 자세히 보기<span aria-hidden="true">+</span></summary><div class="chak-details-body"><ul>${project.contributions.map(text=>`<li>${escape(text)}</li>`).join('')}</ul></div></details></section>
-      <section id="${id}-result" class="bridge-section planning-result" tabindex="-1">${detailStageHeading('outcome', escape(headings[2]))}<div class="case-result-copy">${resultText}</div>${caseEvidenceMarkup(project,resultEvidenceIndex,escape)}${project.resultNote ? `<details class="chak-details"><summary>평가 결과의 해석 기준<span aria-hidden="true">+</span></summary><div class="chak-details-body"><p>${escape(project.resultNote)}</p></div></details>` : ''}${project.prototype ? `<a class="chak-evidence-link" href="${escape(project.prototype)}" target="_blank" rel="noopener noreferrer">프로토타입 풀어보기 ↗</a>` : ''}${projectVideoMarkup(project,escape)}${projectExperienceMarkup(project,escape)}</section>
+      <section id="${id}-approach" class="bridge-section" tabindex="-1">${detailStageHeading('iteration', escape(headings[1]))}<div class="chak-touchpoints">${decisions.map(([title,text])=>`<article><h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join('')}</div>${caseEvidenceMarkup(project,evidenceIndex,escape)}<details class="chak-details"><summary>담당한 일 자세히 보기${detailControlIcon('plus')}</summary><div class="chak-details-body"><ul>${project.contributions.map(text=>`<li>${escape(text)}</li>`).join('')}</ul></div></details></section>
+      <section id="${id}-result" class="bridge-section planning-result" tabindex="-1">${detailStageHeading('outcome', escape(headings[2]))}<div class="case-result-copy">${resultText}</div>${caseEvidenceMarkup(project,resultEvidenceIndex,escape)}${project.resultNote ? `<details class="chak-details"><summary>평가 결과의 해석 기준${detailControlIcon('plus')}</summary><div class="chak-details-body"><p>${escape(project.resultNote)}</p></div></details>` : ''}${project.prototype ? `<a class="chak-evidence-link" href="${escape(project.prototype)}" target="_blank" rel="noopener noreferrer">프로토타입 풀어보기 ${detailControlIcon('external')}</a>` : ''}${projectExperienceMarkup(project,escape)}${projectVideoMarkup(project,escape)}</section>
       <section id="${id}-process" class="bridge-section chak-resources" tabindex="-1"><h2>전체 과정</h2><div class="process-grid" data-process-layout="list">${processCardsMarkup(project,escape,{showImages:false})}</div>${pdfDownloadMarkup(project,escape)}</section>
       ${!['bridge','korail'].includes(id) ? teamPhotosMarkup(id,project.teamPhotos,escape) : ''}
   `;
@@ -402,7 +550,7 @@ function caseProcessMarkup(project, steps, index, escape) {
     ${media}`;
 }
 
-return {nextProjectId, previousProjectId, pdfPreviewMarkup, nextProjectPreviewMarkup, detailIndexButtons, awardMarkup, summaryMarkup, detailFactsMarkup, detailEditorialMarkup, pdfDownloadMarkup, teamPhotosMarkup, projectExperienceMarkup, projectVideoMarkup, processCardsMarkup, detailStageHeading, caseEvidenceMarkup, caseStudyMarkup, caseProcessMarkup};
+return {detailControlIcon, nextProjectId, previousProjectId, pdfPreviewMarkup, nextProjectPreviewMarkup, detailIndexButtons, awardMarkup, summaryMarkup, detailFactsMarkup, detailEditorialMarkup, pdfDownloadMarkup, teamPhotosMarkup, projectExperienceMarkup, projectVideoMarkup, processCardsMarkup, detailStageHeading, caseEvidenceMarkup, caseStudyMarkup, caseProcessMarkup};
 })();
 
 // bridge.js
@@ -447,6 +595,7 @@ __modules["case-studies.js"] = (() => {
 const caseStudies = {
   "bridge": {
     "video": {
+      "src": "./assets/videos/bridge-intro.mp4",
       "url": "https://youtu.be/_S4M2Rp4wis",
       "title": "브릿지 서비스 소개 영상",
       "description": "사용자의 경험을 커리어 프로필로 연결하는 서비스의 구성을 영상으로 소개합니다."
@@ -1299,6 +1448,11 @@ const caseStudies = {
     ]
   },
   "chak": {
+    "video": {
+      "src": "./assets/videos/chak-intro.mp4",
+      "hasAudio": false,
+      "title": "착! 서비스 소개 영상"
+    },
     "experience": {
       "url": "https://chak-page3-review.poket353.chatgpt.site/#splash",
       "title": "작은 선행을 고르고, 나의 착!을 기록해 보세요.",
@@ -1921,15 +2075,11 @@ return {caseStudies};
 
 // chak-detail.js
 __modules["chak-detail.js"] = (() => {
-const { processCardsMarkup, pdfDownloadMarkup, teamPhotosMarkup, detailEditorialMarkup, detailStageHeading, caseEvidenceMarkup, summaryMarkup } = __modules["case-study.js"];
+const { processCardsMarkup, pdfDownloadMarkup, teamPhotosMarkup, detailEditorialMarkup, detailStageHeading, caseEvidenceMarkup, summaryMarkup, detailControlIcon, projectVideoMarkup } = __modules["case-study.js"];
 // Focus the project story on service planning, campaign participation and observed MVP operations.
 function chakDetailMarkup(project, hero, escape) {
   const nav = [['summary','한눈에 보기'],['background','실마리 찾기'],['mvp','실 엮기'],['result','매듭 짓기'],['process','전체 과정']];
-  const paths = {
-    arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
-    plus:'<path d="M12 5v14M5 12h14"/>',
-  };
-  const icon = name => `<svg class="chak-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
+  const icon = detailControlIcon;
   const details = (title, body) => `<details class="chak-details"><summary>${title}${icon('plus')}</summary><div class="chak-details-body">${body}</div></details>`;
   const observations = [
     ['쌓인 기록을 돌아보기','다시 기록할 계기와 내 기록을 모아볼 공간이 부족했습니다.','캘린더 · 월간 리포트'],
@@ -1969,6 +2119,7 @@ function chakDetailMarkup(project, hero, escape) {
         <p class="chak-section-lead">캠페인·앱·SNS의 참여 구조와 두 차례 운영 결과를 정리했습니다. 다음에는 같은 조건에서 기록과 재참여를 함께 살펴보려 합니다.</p>
         ${details('다음 검증 과제 보기', `<p>후속 설문은 1차 3명·2차 5명의 응답을 참고했습니다. 제안한 후속 기능의 효과는 아직 검증하지 않았습니다.</p><ul><li>같은 운영 조건에서 기록 과정과 다른 날의 재참여를 함께 살펴보기</li><li>그룹 스티커판과 리포트가 실제로 다시 참여할 계기가 되는지 확인하기</li><li>받은 공감을 확인한 뒤 다시 참여하는지 살펴보기</li></ul>`)}
         <div id="chak-experience" class="chak-experience-callout"><div><h3>직접 착!을 기록해 보세요.</h3><p>${escape(project.experience.description)}</p></div><a class="experience-link" href="${escape(project.experience.url)}" target="_blank" rel="noopener noreferrer" aria-label="착! 체험하기 (새 탭)">착! 체험하기 ${icon('arrow')}</a></div>
+        ${projectVideoMarkup(project,escape)}
       </section>
       <section id="chak-process" class="bridge-section chak-resources" tabindex="-1"><h2>전체 과정</h2>
         <div class="process-grid" data-process-layout="list">${processCardsMarkup(project,escape,{showImages:false})}</div>
@@ -3618,6 +3769,7 @@ const { initHomeCatalogue, homeProjectEntry, initSharpPreviews } = __modules["ho
 const { initHeroHeader } = __modules["project-hero.js"];
 const { initReadingProgress } = __modules["reading-progress.js"];
 const { initDetailInteractions } = __modules["detail-interactions.js"];
+const { initProjectVideos } = __modules["project-video.js"];
 const { initProjectFilters } = __modules["project-filters.js"];
 const { initProjectRow, projectRowMarkup } = __modules["home-project-view.js"];
 const { initProcessShowcase } = __modules["process-showcase.js"];
@@ -3741,6 +3893,7 @@ function detailHero(project, {beforeCover = ''} = {}) {
 }
 
 function renderDetail(id) {
+  projectVideos.reset();
   const baseProject = projects.find((project) => project.id === id);
   const project = baseProject && {
     ...baseProject,
@@ -3773,17 +3926,20 @@ function renderDetail(id) {
     $('#detail-content').innerHTML = bridgeMarkup(facts => detailHero(project, {beforeCover:facts}), project, escape);
     initChakDetails($('#detail-content'));
     detailInteractions.refresh();
+    projectVideos.refresh();
     return project.title;
   }
   if (id === 'chak') {
     $('#detail-content').innerHTML = chakDetailMarkup(project, facts => detailHero(project, {beforeCover:facts}), escape);
     initChakDetails($('#detail-content'));
     detailInteractions.refresh();
+    projectVideos.refresh();
     return project.title;
   }
   $('#detail-content').innerHTML = caseStudyMarkup(project, facts => detailHero(project, {beforeCover:facts}), escape);
   initChakDetails($('#detail-content'));
   detailInteractions.refresh();
+  projectVideos.refresh();
   return project.title;
 }
 
@@ -3888,7 +4044,7 @@ function renderRoute({ focus = false } = {}) {
   const page = detail ? 'detail' : ['projects','about','moments'].includes(route[0]) ? route[0] : 'home';
   document.querySelectorAll('[data-page]').forEach((element) => { element.hidden = element.dataset.page !== page; });
   $('#contact-section').hidden = !['home', 'about'].includes(page);
-  if (page !== 'detail') detailInteractions.reset();
+  if (page !== 'detail') { detailInteractions.reset(); projectVideos.reset(); }
   document.querySelectorAll('[data-nav]').forEach((link) => {
     if (link.dataset.nav === page || (detail && link.dataset.nav === 'projects')) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
@@ -4132,6 +4288,7 @@ initHomeCatalogue($('[data-page="home"]'), {projects, featuredIds, caseStudies, 
 const heroHeader = initHeroHeader($('.project-hero'), $('[data-page="home"]'), $('.site-header'));
 const readingProgress = initReadingProgress($('[data-reading-progress]'));
 const detailInteractions = initDetailInteractions($('#detail-content'));
+const projectVideos = initProjectVideos($('#detail-content'));
 initSharpPreviews($('#content'));
 const homeReveals = initHomeReveals($('[data-page="home"]'), $('#contact-section'));
 const pageReveals = initPageReveals($('[data-page="about"]'), $('[data-page="projects"]'), $('#contact-section'));
