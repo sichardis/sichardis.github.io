@@ -856,8 +856,8 @@ export const caseStudies = {
   },
   "chak": {
     "video": {
-      "src": "./assets/videos/chak-intro.mp4",
-      "hasAudio": false,
+      "src": "./assets/videos/chak-intro.mp4?v=8bf444e85d62",
+      "hasAudio": true,
       "title": "착! 서비스 소개 영상"
     },
     "experience": {
