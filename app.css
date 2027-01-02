@@ -3245,8 +3245,8 @@ h1, h2, h3, h4,
 #content [data-page="home"] .home-profile{margin-top:112px;}
 #content [data-page="home"] .home-profile>.home-catalogue-heading{align-items:center;margin-bottom:32px;}
 #content [data-page="home"] .home-profile-lead{margin-top:10px;color:#72747a;font-size:16px;line-height:1.7;}
-#content [data-page="home"] .home-profile-link{display:inline-flex;align-items:center;gap:10px;flex:none;font-size:15px;line-height:1.6;white-space:nowrap;text-underline-offset:5px;}
-#content [data-page="home"] .home-profile-link:is(:hover,:focus-visible){color:#ff5a1f;text-decoration:underline;}
+#content [data-page="home"] .home-profile-link{position:relative;display:inline-flex;align-items:center;gap:8px;flex:none;padding-bottom:5px;color:#231b23;font-size:15px;line-height:1.6;white-space:nowrap;text-decoration:none;}
+#content [data-page="home"] .home-profile-link:is(:hover,:focus-visible){color:#231b23;text-decoration:none;}
 #content [data-page="home"] .home-profile-main{display:grid;grid-template-columns:260px minmax(0,1fr);align-items:start;gap:56px;}
 #content [data-page="home"] .home-profile-photo{display:block;width:100%;height:auto;aspect-ratio:600/751;object-fit:cover;border-radius:8px;}
 #content [data-page="home"] .home-profile-principles{min-width:0;}
@@ -3440,9 +3440,9 @@ body.is-over-project-hero > .site-header{background:transparent;}
 .project-hero-description{max-width:none;margin:16px 0 24px;font-size:clamp(15px,1.05vw,19px);line-height:1.7;letter-spacing:-.025em;color:#393039;word-break:keep-all;}
 .project-hero-description > span{display:block;}
 .project-hero-link{position:relative;display:inline-flex;align-items:center;gap:8px;margin-top:auto;padding:12px 0 5px;font-size:16px;line-height:1.6;letter-spacing:-.015em;color:#231b23;text-decoration:none;}
-.project-hero-link::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform 220ms ease;}
-.project-hero-link:is(:hover,:focus-visible){text-decoration:none;}
-.project-hero-link:is(:hover,:focus-visible)::after{transform:scaleX(1);}
+:is(.project-hero-link,.home-profile-link)::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform 220ms ease;}
+:is(.project-hero-link,.home-profile-link):is(:hover,:focus-visible){text-decoration:none;}
+:is(.project-hero-link,.home-profile-link):is(:hover,:focus-visible)::after{transform:scaleX(1);}
 .project-hero-carousel{padding-bottom:32px;}
 .project-hero-controls:not([hidden]){position:absolute;z-index:2;left:0;right:0;bottom:0;height:4px;}
 .project-hero-pagination{--hero-index:0;position:relative;display:flex;width:100%;height:4px;background:rgba(255,255,255,.5);}
@@ -3460,7 +3460,7 @@ body.is-over-project-hero > .site-header{background:transparent;}
 @media(max-width:760px){.project-hero-inner{min-height:0;padding-top:calc(var(--header-height) + var(--page-heading-top));padding-bottom:40px;}.project-hero-slide{grid-template-columns:minmax(0,1fr);gap:24px;}.project-hero-category{margin-bottom:12px;}.project-hero-copy h3{font-size:28px;}.project-hero-definition{font-size:18px;}.project-hero-description{font-size:15px;}.project-hero-link{font-size:15px;padding-top:4px;}.home-cinematic .home-all-projects{margin-top:56px;}}
 @media(prefers-reduced-motion:reduce){.project-hero-image img{transition:none;}.project-hero-track{scroll-behavior:auto;}}
 @media(max-width:760px){.project-hero-carousel{padding-bottom:24px;}}
-@media(prefers-reduced-motion:reduce){.project-hero-slide,.project-hero-background,.project-hero-link::after{transition:none;transform:none;}.project-hero-indicator{transition:none;}}
+@media(prefers-reduced-motion:reduce){.project-hero-slide,.project-hero-background{transition:none;transform:none;}:is(.project-hero-link,.home-profile-link)::after{transition:none;}.project-hero-indicator{transition:none;}}
 
 /* Brief crossfades run only when changing pages. */
 ::view-transition-old(root){animation:route-fade-out 140ms ease-out both;}

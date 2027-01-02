@@ -57,8 +57,8 @@
 #content [data-page="home"] .home-profile{margin-top:112px;}
 #content [data-page="home"] .home-profile>.home-catalogue-heading{align-items:center;margin-bottom:32px;}
 #content [data-page="home"] .home-profile-lead{margin-top:10px;color:#72747a;font-size:16px;line-height:1.7;}
-#content [data-page="home"] .home-profile-link{display:inline-flex;align-items:center;gap:10px;flex:none;font-size:15px;line-height:1.6;white-space:nowrap;text-underline-offset:5px;}
-#content [data-page="home"] .home-profile-link:is(:hover,:focus-visible){color:#ff5a1f;text-decoration:underline;}
+#content [data-page="home"] .home-profile-link{position:relative;display:inline-flex;align-items:center;gap:8px;flex:none;padding-bottom:5px;color:#231b23;font-size:15px;line-height:1.6;white-space:nowrap;text-decoration:none;}
+#content [data-page="home"] .home-profile-link:is(:hover,:focus-visible){color:#231b23;text-decoration:none;}
 #content [data-page="home"] .home-profile-main{display:grid;grid-template-columns:260px minmax(0,1fr);align-items:start;gap:56px;}
 #content [data-page="home"] .home-profile-photo{display:block;width:100%;height:auto;aspect-ratio:600/751;object-fit:cover;border-radius:8px;}
 #content [data-page="home"] .home-profile-principles{min-width:0;}
